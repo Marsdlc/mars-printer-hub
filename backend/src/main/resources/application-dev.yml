@@ -1,0 +1,5 @@
+bambu:
+  # MQTT 连接配置
+  mqtt:
+    # 是否初始化所有设备
+    init-all: true

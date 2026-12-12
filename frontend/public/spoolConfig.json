@@ -1,0 +1,22 @@
+{
+  "brands": [
+    {"name":"Bambu Lab"},
+    {"name":"Polymaker"},
+    {"name":"eSUN"},
+    {"name":"Overture"},
+    {"name":"Fiberon"},
+    {"name":"SUNLU"}
+  ],
+  "materialTypes": ["PLA", "PETG", "ABS", "ASA", "TPU", "PC", "PA", "PVA", "ABS-GF", "ASA-AERO", "ASA-CF", "BVOH", "EVA", "HIPS", "PA-CF", "PA-GF", "PA6-CF", "PCTG", "PE", "PE-CF", "PET-CF", "PETG-CF", "PHA", "PLA-AERO", "PLA-CF", "PP", "PP-CF", "PP-GF", "PPA-CF", "PPA-GF", "PPS", "PPS-CF", "TPU-AMS"],
+  "appearances": [
+    {"id":1,"label":"普通","color":"#334155","style":{"color":"#334155","backgroundColor":"#e2e8f0"}},
+    {"id":2,"label":"丝绸","color":"#7e22ce","style":{"color":"#7e22ce","backgroundColor":"#f3e8ff"}},
+    {"id":3,"label":"金属","color":"#3f3f46","style":{"color":"#3f3f46","backgroundColor":"#e4e4e7"}},
+    {"id":4,"label":"哑光","color":"#44403c","style":{"color":"#44403c","backgroundColor":"#e7e5e4"}},
+    {"id":5,"label":"透明","color":"#0369a1","style":{"color":"#0369a1","backgroundColor":"#e0f2fe"}},
+    {"id":6,"label":"荧光","color":"#3f6212","style":{"color":"#3f6212","backgroundColor":"#ecfccb"}},
+    {"id":7,"label":"变色","color":"#a21caf","style":{"color":"#a21caf","backgroundColor":"#fae8ff"}},
+    {"id":8,"label":"大理石","color":"#475569","style":{"color":"#475569","backgroundColor":"#f1f5f9"}},
+    {"id":9,"label":"木质","color":"#92400e","style":{"color":"#92400e","backgroundColor":"#fef3c7"}}
+  ]
+}

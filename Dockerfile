@@ -1,0 +1,25 @@
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS web
+WORKDIR /build/frontend
+COPY frontend/package*.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run lint && npm test && npm run build
+
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build/backend
+COPY backend/pom.xml ./
+COPY backend/src/ src/
+COPY --from=web /build/frontend/dist/ /build/frontend/dist/
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Pweb clean verify && cp target/mars-printer-hub-*.jar /tmp/app.jar
+
+FROM eclipse-temurin:21-jre-noble AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/logs && chown 10001:10001 /app/logs
+WORKDIR /app
+ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseContainerSupport" \
+    SPRING_PROFILES_ACTIVE=prod
+COPY --from=build /tmp/app.jar ./app.jar
+USER 10001:10001
+EXPOSE 8123
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} -jar /app/app.jar"]

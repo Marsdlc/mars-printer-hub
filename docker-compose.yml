@@ -1,0 +1,55 @@
+services:
+  app:
+    image: ${HUB_IMAGE:-mars-printer-hub:local}
+    restart: unless-stopped
+    ports:
+      - "${HUB_BIND_ADDRESS:-127.0.0.1}:${HUB_PORT:-8123}:8123"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mars_printer_hub?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: printer_hub
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Run scripts/init-env.sh}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD:?Run scripts/init-env.sh}
+      HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:?Run scripts/init-env.sh}
+      HUB_LEGACY_KEY: ${HUB_LEGACY_KEY:-}
+      BAMBU_INTRANET: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mars_printer_hub
+      MYSQL_USER: printer_hub
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Run scripts/init-env.sh}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/init-env.sh}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u printer_hub mars_printer_hub -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${SPRING_DATA_REDIS_PASSWORD:?Run scripts/init-env.sh}
+    command: ["sh", "-ec", "exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\""]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-data:
+  redis-data:
