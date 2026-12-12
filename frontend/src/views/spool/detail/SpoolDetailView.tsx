@@ -13,9 +13,6 @@ import {
     Loader2,
     ImageIcon,
     ArrowRightLeft,
-    Link2,
-    CheckCircle2,
-    ScanLine,
     Info,
     Scale,
     Clock,
@@ -37,19 +34,8 @@ import {
     DialogDescription,
     DialogTrigger,
 } from '@/components/ui/dialog'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { getSpool, useSpool as applySpoolUsage, getAllAvailableSpools } from '@/api/spool'
 import { listSpoolUsedRecordBySpoolId, listSpoolUsedSnapshot, transferSpoolUsedRecord } from '@/api/record'
-import { bindSlotSpool, getCompleteInfo, listPrinters } from '@/api/device'
 import { FormattedTime } from '@/components/ui/formatted-time'
 import { showRequestError } from '@/request'
 import {
@@ -64,7 +50,6 @@ import { Combobox } from '@/components/ui/combobox'
 import AddSpoolModal from '@/components/spool/AddSpoolModal'
 import CalibrateModal from '@/components/spool/CalibrateModal'
 import { SpoolAppearanceTag } from '@/components/spool/SpoolAppearanceTag'
-import HomeScanDialog from '@/components/home/HomeScanDialog'
 import { useSpoolCalibration } from '@/hooks/useSpoolCalibration'
 import { cn } from '@/lib/utils'
 
@@ -172,14 +157,6 @@ function StatCard({ label, value, suffix, accent }: { label: string; value: numb
     )
 }
 
-const getSlotDisplayName = (amsNo?: number, slotNo?: number) => {
-    if (slotNo === undefined) return '-'
-    if (amsNo === 254 || amsNo === 255) return '外挂'
-    if (amsNo !== undefined && amsNo >= 0 && amsNo <= 3) return `${String.fromCharCode(65 + amsNo)}${slotNo + 1}`
-    if (amsNo !== undefined && amsNo >= 128 && amsNo <= 136) return `${String.fromCharCode(65 + amsNo - 128)}${slotNo + 1}`
-    return `S${slotNo + 1}`
-}
-
 export default function SpoolDetailView() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
@@ -214,17 +191,6 @@ export default function SpoolDetailView() {
     const [snapshotOpen, setSnapshotOpen] = useState(false)
     const [snapshotLoading, setSnapshotLoading] = useState(false)
     const [snapshots, setSnapshots] = useState<API.SpoolUsedSnapshots[]>([])
-
-    /* ── Quick bind modal ── */
-    const [quickBindOpen, setQuickBindOpen] = useState(false)
-    const [quickBindPrintersLoading, setQuickBindPrintersLoading] = useState(false)
-    const [quickBindSlotsLoading, setQuickBindSlotsLoading] = useState(false)
-    const [quickBindSubmittingKey, setQuickBindSubmittingKey] = useState<string | null>(null)
-    const [quickBindPrinters, setQuickBindPrinters] = useState<API.DeviceSimpleVO[]>([])
-    const [quickBindPrinterId, setQuickBindPrinterId] = useState('')
-    const [quickBindDeviceInfo, setQuickBindDeviceInfo] = useState<API.DeviceCompleteVO | null>(null)
-    const [overwriteTarget, setOverwriteTarget] = useState<{ ams: API.AmsVO; slot: API.AmsSlotsVO } | null>(null)
-    const [slotScanOpen, setSlotScanOpen] = useState(false)
 
     /* ── Record detail modal ── */
     const [recordDetailOpen, setRecordDetailOpen] = useState(false)
@@ -313,14 +279,6 @@ export default function SpoolDetailView() {
         () => `${location.pathname}${location.search}${location.hash}`,
         [location.hash, location.pathname, location.search]
     )
-    const quickBindPrinterOptions = useMemo(
-        () => quickBindPrinters.map((printer) => ({
-            label: printer.name || `设备-${printer.id}`,
-            value: String(printer.id),
-        })),
-        [quickBindPrinters]
-    )
-    const quickBindAmsList = useMemo(() => quickBindDeviceInfo?.amsList ?? [], [quickBindDeviceInfo])
 
     /* ── Use spool handler ── */
     const handleUse = useCallback(async () => {
@@ -417,168 +375,6 @@ export default function SpoolDetailView() {
             showRequestError(error, '下载二维码失败')
         }
     }, [spool?.id])
-
-    const loadQuickBindSlots = useCallback(async (printerId: number) => {
-        setQuickBindSlotsLoading(true)
-        try {
-            const res = await getCompleteInfo({ deviceId: printerId })
-            setQuickBindDeviceInfo(res.data?.data ?? { amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() })
-        } catch (error) {
-            setQuickBindDeviceInfo({ amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() })
-            showRequestError(error, '获取设备槽位失败')
-        } finally {
-            setQuickBindSlotsLoading(false)
-        }
-    }, [])
-
-    const openQuickBindModal = useCallback(async () => {
-        if (!spool?.id) return
-
-        setQuickBindPrintersLoading(true)
-        try {
-            const printersRes = await listPrinters()
-            const printers = printersRes.data?.data ?? []
-            setQuickBindPrinters(printers)
-            setQuickBindDeviceInfo(null)
-            setQuickBindOpen(true)
-
-            const firstPrinterId = printers[0]?.id
-            if (firstPrinterId != null) {
-                setQuickBindPrinterId(String(firstPrinterId))
-                await loadQuickBindSlots(firstPrinterId)
-            } else {
-                setQuickBindPrinterId('')
-            }
-        } catch (error) {
-            showRequestError(error, '加载设备列表失败')
-        } finally {
-            setQuickBindPrintersLoading(false)
-        }
-    }, [loadQuickBindSlots, spool?.id])
-
-    const handleQuickBindPrinterChange = useCallback(async (value: string) => {
-        setQuickBindPrinterId(value)
-        setQuickBindDeviceInfo(null)
-
-        const printerId = Number(value)
-        if (!printerId) return
-
-        await loadQuickBindSlots(printerId)
-    }, [loadQuickBindSlots])
-
-    const handleQuickBindSlot = useCallback(async (ams: API.AmsVO, slot: API.AmsSlotsVO) => {
-        if (!spool?.id || !slot.amsId || slot.slotNo == null) {
-            toast.error('当前槽位信息不完整，无法绑定')
-            return
-        }
-
-        const slotKey = `${slot.amsId}-${slot.slotNo}`
-        setQuickBindSubmittingKey(slotKey)
-        try {
-            const payload: API.AmsBindRequest = {
-                amsId: slot.amsId,
-                slotNo: slot.slotNo,
-                spoolId: spool.id,
-                syncUpdateDevice: false,
-            }
-            if (slot.trayInfoIdx) {
-                payload.trayInfoIdx = slot.trayInfoIdx
-            }
-
-            await bindSlotSpool(payload)
-
-            toast.success(`已绑定到 ${ams.amsName || 'AMS'} ${getSlotDisplayName(ams.amsNo, slot.slotNo)}`)
-            setQuickBindOpen(false)
-            if (quickBindPrinterId) {
-                await loadQuickBindSlots(Number(quickBindPrinterId))
-            }
-            await fetchDetail()
-        } catch (error) {
-            showRequestError(error, '绑定失败')
-        } finally {
-            setQuickBindSubmittingKey(null)
-        }
-    }, [fetchDetail, loadQuickBindSlots, quickBindPrinterId, spool?.id])
-
-    const handleQuickBindSlotClick = useCallback((ams: API.AmsVO, slot: API.AmsSlotsVO) => {
-        if (slot.spoolId) {
-            setOverwriteTarget({ ams, slot })
-            return
-        }
-
-        void handleQuickBindSlot(ams, slot)
-    }, [handleQuickBindSlot])
-
-    const handleScannedSlotBind = useCallback(async (rawText: string) => {
-        const text = rawText.trim()
-        if (!text) {
-            toast.error('未识别到二维码内容')
-            return
-        }
-        let amsId: number | null = null
-        let slotNo: number | null = null
-
-        const extractFromUrl = (value: URL) => {
-            const pathMatched = value.pathname === '/ams/slot'
-            if (!pathMatched) return
-            const nextAmsId = Number(value.searchParams.get('amsId'))
-            const nextSlotNo = Number(value.searchParams.get('slotNo'))
-            if (!Number.isNaN(nextAmsId) && !Number.isNaN(nextSlotNo)) {
-                amsId = nextAmsId
-                slotNo = nextSlotNo
-            }
-        }
-
-        try {
-            if (text.startsWith('/')) {
-                extractFromUrl(new URL(text, window.location.origin))
-            } else {
-                extractFromUrl(new URL(text))
-            }
-        } catch {
-            amsId = null
-            slotNo = null
-        }
-
-        if (amsId == null || slotNo == null) {
-            toast.error('这不是有效的槽位二维码')
-            return
-        }
-
-        const printersRes = await listPrinters()
-        const printers = printersRes.data?.data ?? []
-
-        for (const printer of printers) {
-            if (printer.id == null) continue
-
-            try {
-                const detailRes = await getCompleteInfo({ deviceId: printer.id })
-                const deviceInfo = detailRes.data?.data
-                const matchedAms = deviceInfo?.amsList?.find((item) => Number(item.id) === amsId)
-                const matchedSlot = matchedAms?.slots?.find((item) => Number(item.slotNo) === slotNo)
-
-                if (!matchedAms || !matchedSlot || !matchedSlot.amsId || matchedSlot.slotNo == null) {
-                    continue
-                }
-
-                setQuickBindOpen(false)
-                setSlotScanOpen(false)
-
-                if (matchedSlot.spoolId) {
-                    setOverwriteTarget({ ams: matchedAms, slot: matchedSlot })
-                    return
-                }
-
-                await handleQuickBindSlot(matchedAms, matchedSlot)
-                return
-            } catch {
-                // Keep trying other printers until a matching slot is found.
-            }
-        }
-
-        toast.error('未找到对应的 AMS 槽位')
-    }, [handleQuickBindSlot])
-
 
     /* ── Loading skeleton ── */
     if (loading && !spool) {
@@ -688,23 +484,18 @@ export default function SpoolDetailView() {
                 <div className="space-y-6">
                     <SectionCard icon={Gauge} title="剩余百分比">
                         <CircularProgress percentage={pct} color={getRemainingColor(pct)} />
-                        <div className="mt-6 space-y-2">
-                            <div className="grid grid-cols-2 gap-2">
-                                <Button onClick={openUse} disabled={!spool || pct === 0} className="cursor-pointer">
-                                    <FlaskConical size={14} /> 使用
-                                </Button>
-                                <Button variant="outline" onClick={openCalibrate} disabled={!spool} className="cursor-pointer">
-                                    <Crosshair size={14} /> 校准
-                                </Button>
-                                <Button variant="outline" onClick={openClone} disabled={!spool} className="cursor-pointer">
-                                    <Copy size={14} /> 克隆
-                                </Button>
-                                <Button variant="outline" onClick={openEdit} disabled={!spool} className="cursor-pointer">
-                                    <Edit size={14} /> 编辑
-                                </Button>
-                            </div>
-                            <Button variant="outline" onClick={openQuickBindModal} disabled={!spool} className="w-full cursor-pointer">
-                                <Link2 size={14} /> 快速绑定 AMS
+                        <div className="mt-6 grid grid-cols-2 gap-2">
+                            <Button onClick={openUse} disabled={!spool || pct === 0} className="cursor-pointer">
+                                <FlaskConical size={14} /> 使用
+                            </Button>
+                            <Button variant="outline" onClick={openCalibrate} disabled={!spool} className="cursor-pointer">
+                                <Crosshair size={14} /> 校准
+                            </Button>
+                            <Button variant="outline" onClick={openClone} disabled={!spool} className="cursor-pointer">
+                                <Copy size={14} /> 克隆
+                            </Button>
+                            <Button variant="outline" onClick={openEdit} disabled={!spool} className="cursor-pointer">
+                                <Edit size={14} /> 编辑
                             </Button>
                         </div>
                     </SectionCard>
@@ -821,160 +612,6 @@ export default function SpoolDetailView() {
             )}
 
             {/* ═══ MODALS ═══ */}
-            <Dialog open={quickBindOpen} onOpenChange={setQuickBindOpen}>
-                <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col overflow-hidden p-4 sm:p-6">
-                    <DialogHeader>
-                        <DialogTitle>快速绑定 AMS</DialogTitle>
-                        <DialogDescription>
-                            为当前耗材选择设备和空槽位，点击槽位后会立即完成绑定。
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
-                        <div className="rounded-xl border bg-card/40 p-4">
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                                <span className="text-muted-foreground">当前耗材</span>
-                                <span className="font-medium text-foreground">
-                                    #{spool?.id} {spool?.name || '未命名耗材'}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-3">
-                                <Label>选择设备</Label>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setSlotScanOpen(true)}
-                                    className="cursor-pointer"
-                                >
-                                    <ScanLine size={14} className="mr-1" /> 二维码
-                                </Button>
-                            </div>
-                            <Combobox
-                                options={quickBindPrinterOptions}
-                                value={quickBindPrinterId}
-                                onChange={(value) => void handleQuickBindPrinterChange(value || '')}
-                                placeholder={quickBindPrintersLoading ? '正在加载设备...' : '请选择设备'}
-                                searchPlaceholder="搜索设备"
-                                emptyText="暂无设备"
-                            />
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <Label>选择空槽位</Label>
-                                {quickBindSlotsLoading && (
-                                    <span className="inline-flex items-center text-xs text-muted-foreground">
-                                        <Loader2 size={12} className="mr-1 animate-spin" /> 正在加载槽位
-                                    </span>
-                                )}
-                            </div>
-
-                            {!quickBindPrinterId ? (
-                                <div className="rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground">
-                                    请先选择设备
-                                </div>
-                            ) : quickBindAmsList.length === 0 && !quickBindSlotsLoading ? (
-                                <div className="rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground">
-                                    当前设备暂无 AMS 信息
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    {quickBindAmsList.map((ams) => (
-                                        <div key={ams.id ?? ams.amsNo} className="rounded-2xl border bg-card/30 p-4">
-                                            <div className="mb-3 flex items-center justify-between">
-                                                <div>
-                                                    <p className="font-medium text-foreground">{ams.amsName || 'AMS'}</p>
-                                                </div>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                                {ams.slots?.map((slot) => {
-                                                    const occupied = Boolean(slot.spoolId)
-                                                    const slotKey = `${slot.amsId}-${slot.slotNo}`
-                                                    const isSubmitting = quickBindSubmittingKey === slotKey
-
-                                                    return (
-                                                        <button
-                                                            key={slotKey}
-                                                            type="button"
-                                                            disabled={Boolean(quickBindSubmittingKey)}
-                                                            onClick={() => handleQuickBindSlotClick(ams, slot)}
-                                                            className={`rounded-xl border p-3 text-left transition ${
-                                                                occupied
-                                                                    ? 'cursor-pointer border-amber-200 bg-amber-50/70 hover:border-amber-300 hover:bg-amber-100/60 dark:border-amber-900/50 dark:bg-amber-950/20'
-                                                                    : 'cursor-pointer border-border bg-background hover:border-primary/50 hover:bg-primary/5'
-                                                            }`}
-                                                        >
-                                                            <div className="flex items-center justify-between gap-2">
-                                                                <span className="font-semibold text-foreground">
-                                                                    {getSlotDisplayName(ams.amsNo, slot.slotNo)}
-                                                                </span>
-                                                                {isSubmitting ? (
-                                                                    <Loader2 size={14} className="animate-spin text-primary" />
-                                                                ) : occupied ? (
-                                                                    <span className="text-xs text-amber-600 dark:text-amber-400">将覆盖</span>
-                                                                ) : (
-                                                                    <CheckCircle2 size={14} className="text-emerald-500" />
-                                                                )}
-                                                            </div>
-                                                            <div className="mt-2 text-xs text-muted-foreground">
-                                                                {occupied
-                                                                    ? [slot.spool?.id ? `#${slot.spool.id}` : '', slot.spool?.name || '已绑定耗材'].filter(Boolean).join(' ')
-                                                                    : '点击绑定到该槽位'}
-                                                            </div>
-                                                        </button>
-                                                    )
-                                                })}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                </DialogContent>
-            </Dialog>
-
-            <AlertDialog open={Boolean(overwriteTarget)} onOpenChange={(open) => !open && setOverwriteTarget(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>确认覆盖绑定？</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {overwriteTarget
-                                ? `该槽位当前已绑定耗材 ${overwriteTarget.slot.spool?.name || '未命名耗材'}。继续后，将改为绑定当前耗材 ${spool?.name || `#${spool?.id}` }。`
-                                : '继续后将覆盖该槽位当前绑定的耗材。'}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel onClick={() => setOverwriteTarget(null)} className="cursor-pointer">
-                            取消
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={() => {
-                                if (!overwriteTarget) return
-                                void handleQuickBindSlot(overwriteTarget.ams, overwriteTarget.slot)
-                                setOverwriteTarget(null)
-                            }}
-                            className="cursor-pointer"
-                        >
-                            确认覆盖
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-
-            <HomeScanDialog
-                open={slotScanOpen}
-                onOpenChange={setSlotScanOpen}
-                onScanResult={(text) => void handleScannedSlotBind(text)}
-                title="扫码绑定槽位"
-                description="扫描 AMS 槽位二维码后，会将当前耗材直接绑定到对应槽位。"
-            />
-
             {/* ── Use modal ── */}
             <Dialog open={useOpen} onOpenChange={setUseOpen}>
                 <DialogContent className="max-w-md">
