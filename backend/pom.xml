@@ -199,6 +199,18 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- 迁移与老库接管测试，本机没有 Docker 时自动跳过 -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <dependencyManagement>
@@ -224,7 +236,8 @@
                             <include>application.yml</include>
                             <include>logback-spring.xml</include>
                             <include>hms_zh_cn.json</include>
-                            <include>db/migration/*.sql</include>
+                            <include>db/**</include>
+                            <include>META-INF/**</include>
                             <include>mapper/**/*.xml</include>
                             <include>static/**</include>
                         </includes>

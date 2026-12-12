@@ -1,0 +1,2 @@
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+cn.mars.marsprinterhub.config.flyway.SchemaStartupFailureAnalyzer

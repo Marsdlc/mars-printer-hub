@@ -41,7 +41,7 @@ docker build -t mars-printer-hub:local .
 ./mvnw test
 ```
 
-They cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
+Migration and legacy takeover tests (`config/flyway/`) use Testcontainers MySQL and are skipped when Docker is unavailable. `src/test/resources/legacy/` holds a schema-only V34 snapshot with synthetic history. The other tests cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
 
 ## Architecture
 
@@ -75,7 +75,7 @@ Base package: `cn.mars.marsprinterhub`
 
 - **Layered architecture:** Controller -> Service -> Mapper. Use `manager/` for cross-service orchestration.
 - **Lombok everywhere:** All entities/DTOs use Lombok annotations (`@Data`, `@Builder`, etc.).
-- **Flyway migrations:** Schema changes go in `src/main/resources/db/migration/` as `V{N}__description.sql`. FlywayConfig runs `repair()` before `migrate()` to auto-fix checksum mismatches.
+- **Flyway migrations:** Schema changes go in `src/main/resources/db/migration/mysql/` as `V{N}__description.sql` (V1__init is the squashed v4.0.x V1–V35; next is V2). History lives in `mph_schema_history`. Never edit an applied migration and never call `repair()`. `config/flyway/LegacySchemaTakeover` baselines v4.0.x databases (legacy `flyway_schema_history` at V34/V35, read-only) after checking the schema against `db/schema/mysql-v1.schema`. That manifest is the frozen V1 baseline; new migrations do not change it.
 - **Object storage strategy:** Conditional bean loading picks the first available backend (COS > R2 > RustFS > NoOp).
 - **MQTT connection strategy:** Prefers local network connection to printers; falls back to Bambu cloud MQTT.
 - **Auth exclusions:** See SaTokenConfig for public routes. Open API routes use a separate API key check except /api/open/ping. SSE validates the login in its controller.

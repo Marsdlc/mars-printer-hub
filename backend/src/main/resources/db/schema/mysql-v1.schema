@@ -1,0 +1,208 @@
+# 由 MysqlInitSchemaTest 根据 db/migration/mysql/V1__init.sql 生成，请勿手改。
+# 接管基线 V1 的结构，用于校验从 v4.0.x 接管的老库。新增迁移不改变本文件。
+
+table ams
+column ams.ams_no int NOT NULL
+column ams.create_time datetime NOT NULL
+column ams.humidity_entity_id varchar(255) NULL
+column ams.id bigint NOT NULL
+column ams.printer_id bigint NOT NULL
+column ams.temperature_entity_id varchar(255) NULL
+column ams.update_time datetime NOT NULL
+column ams.user_id bigint NOT NULL
+unique ams(id)
+unique ams(printer_id,ams_no)
+
+table ams_slots
+column ams_slots.ams_id bigint NOT NULL
+column ams_slots.create_time datetime NOT NULL
+column ams_slots.id bigint NOT NULL
+column ams_slots.slot_no int NOT NULL
+column ams_slots.spool_id bigint NULL
+column ams_slots.update_time datetime NOT NULL
+column ams_slots.user_id bigint NOT NULL
+unique ams_slots(ams_id,slot_no)
+unique ams_slots(id)
+
+table order_info
+column order_info.create_time datetime NOT NULL
+column order_info.customer_name varchar(255) NULL
+column order_info.customer_source varchar(255) NULL
+column order_info.design_cost decimal(10,2) NULL
+column order_info.electricity_cost decimal(10,2) NULL
+column order_info.end_time datetime NULL
+column order_info.id bigint NOT NULL
+column order_info.images json NULL
+column order_info.is_delete tinyint(1) NULL
+column order_info.labor_cost decimal(10,2) NULL
+column order_info.logistics_cost decimal(10,2) NULL
+column order_info.material_cost decimal(10,2) NULL
+column order_info.models json NULL
+column order_info.order_name varchar(255) NULL
+column order_info.other_cost decimal(10,2) NULL
+column order_info.quantity int NOT NULL
+column order_info.remark text NULL
+column order_info.start_time datetime NULL
+column order_info.status tinyint NULL
+column order_info.total_income decimal(10,2) NULL
+column order_info.tracking_number varchar(255) NULL
+column order_info.update_time datetime NOT NULL
+column order_info.user_id bigint NOT NULL
+unique order_info(id)
+
+table printers
+column printers.access_code varchar(20) NULL
+column printers.chamber_temp_entity_id varchar(255) NULL
+column printers.create_time datetime NOT NULL
+column printers.custom_camera_rtsp_url varchar(500) NULL
+column printers.device_id varchar(100) NOT NULL
+column printers.id bigint NOT NULL
+column printers.ip_address varchar(45) NULL
+column printers.location varchar(50) NULL
+column printers.model varchar(50) NULL
+column printers.name varchar(100) NOT NULL
+column printers.power_entity_id varchar(255) NULL
+column printers.sort int NULL
+column printers.update_time datetime NOT NULL
+column printers.user_id bigint NOT NULL
+unique printers(device_id)
+unique printers(id)
+
+table spool_used_records
+column spool_used_records.actual_weight decimal(10,2) NULL
+column spool_used_records.ams_ref int NULL
+column spool_used_records.cost decimal(10,2) NULL
+column spool_used_records.cover_url varchar(255) NULL
+column spool_used_records.create_time datetime NOT NULL
+column spool_used_records.depreciation_cost decimal(10,2) NULL
+column spool_used_records.device_id varchar(100) NULL
+column spool_used_records.electricity_cost decimal(10,2) NULL
+column spool_used_records.end_time datetime NULL
+column spool_used_records.id bigint NOT NULL
+column spool_used_records.is_delete tinyint(1) NOT NULL
+column spool_used_records.order_id bigint NULL
+column spool_used_records.print_progress tinyint unsigned NULL
+column spool_used_records.spool_id bigint NULL
+column spool_used_records.start_time datetime NULL
+column spool_used_records.status tinyint NOT NULL
+column spool_used_records.task_id bigint NULL
+column spool_used_records.task_weight decimal(10,2) NULL
+column spool_used_records.title varchar(200) NULL
+column spool_used_records.update_time datetime NOT NULL
+column spool_used_records.user_id bigint NOT NULL
+unique spool_used_records(id)
+unique spool_used_records(task_id,ams_ref)
+
+table spool_used_snapshots
+column spool_used_snapshots.create_time datetime NOT NULL
+column spool_used_snapshots.id bigint NOT NULL
+column spool_used_snapshots.image_url varchar(500) NOT NULL
+column spool_used_snapshots.percent tinyint NOT NULL
+column spool_used_snapshots.record_id bigint NOT NULL
+unique spool_used_snapshots(id)
+unique spool_used_snapshots(record_id,percent)
+
+table spools
+column spools.appearance int NULL
+column spools.brand varchar(100) NULL
+column spools.color varchar(50) NULL
+column spools.create_time datetime NOT NULL
+column spools.first_used_time datetime NULL
+column spools.id bigint NOT NULL
+column spools.is_delete tinyint NULL
+column spools.last_used_time datetime NULL
+column spools.location varchar(50) NULL
+column spools.material_type varchar(50) NULL
+column spools.name varchar(100) NOT NULL
+column spools.net_weight float NULL
+column spools.price float NULL
+column spools.remark varchar(500) NULL
+column spools.spool_weight float NULL
+column spools.update_time datetime NOT NULL
+column spools.used_weight float NULL
+column spools.user_id bigint NOT NULL
+unique spools(id)
+
+table sys_app_config
+column sys_app_config.config_key varchar(64) NOT NULL
+column sys_app_config.config_value varchar(1024) NULL
+unique sys_app_config(config_key)
+
+table sys_notification_config
+column sys_notification_config.channel varchar(32) NOT NULL
+column sys_notification_config.config text NULL
+column sys_notification_config.create_time datetime NULL
+column sys_notification_config.enabled tinyint(1) NOT NULL
+column sys_notification_config.id bigint NOT NULL
+column sys_notification_config.name varchar(64) NOT NULL
+column sys_notification_config.sort int NOT NULL
+column sys_notification_config.update_time datetime NULL
+unique sys_notification_config(channel)
+unique sys_notification_config(id)
+
+table user
+column user.avatar varchar(255) NULL
+column user.bambu_region varchar(16) NOT NULL
+column user.bambu_token text NULL
+column user.bambu_token_expire_time datetime NULL
+column user.bambu_user_id varchar(50) NULL
+column user.bambu_username varchar(100) NULL
+column user.ban_reason varchar(255) NULL
+column user.ban_time datetime NULL
+column user.create_time datetime NOT NULL
+column user.email varchar(100) NULL
+column user.id bigint NOT NULL
+column user.is_banned tinyint NULL
+column user.is_delete tinyint NULL
+column user.last_login_time datetime NULL
+column user.nickname varchar(50) NULL
+column user.password varchar(100) NOT NULL
+column user.phone varchar(20) NULL
+column user.role varchar(10) NULL
+column user.update_time datetime NOT NULL
+column user.username varchar(50) NOT NULL
+unique user(id)
+unique user(username)
+
+table user_api_key
+column user_api_key.create_time datetime NOT NULL
+column user_api_key.create_user_id bigint NULL
+column user_api_key.id bigint NOT NULL
+column user_api_key.key_prefix varchar(20) NOT NULL
+column user_api_key.last_used_ip varchar(45) NULL
+column user_api_key.last_used_time datetime NULL
+column user_api_key.name varchar(100) NOT NULL
+column user_api_key.secret_hash varchar(128) NOT NULL
+column user_api_key.status tinyint NOT NULL
+column user_api_key.update_time datetime NOT NULL
+column user_api_key.user_id bigint NOT NULL
+unique user_api_key(id)
+unique user_api_key(secret_hash)
+unique user_api_key(user_id)
+
+table user_config
+column user_config.config_json json NOT NULL
+column user_config.create_time datetime NOT NULL
+column user_config.id bigint NOT NULL
+column user_config.update_time datetime NOT NULL
+column user_config.user_id bigint NOT NULL
+unique user_config(id)
+unique user_config(user_id)
+
+table user_passkey_credential
+column user_passkey_credential.aaguid varchar(64) NULL
+column user_passkey_credential.attachment varchar(32) NULL
+column user_passkey_credential.create_time datetime NOT NULL
+column user_passkey_credential.credential_id varchar(512) NOT NULL
+column user_passkey_credential.id bigint NOT NULL
+column user_passkey_credential.is_delete tinyint NULL
+column user_passkey_credential.last_used_time datetime NULL
+column user_passkey_credential.nickname varchar(100) NULL
+column user_passkey_credential.public_key_cose text NOT NULL
+column user_passkey_credential.signature_count bigint NOT NULL
+column user_passkey_credential.transports varchar(255) NULL
+column user_passkey_credential.update_time datetime NOT NULL
+column user_passkey_credential.user_handle varchar(255) NOT NULL
+column user_passkey_credential.user_id bigint NOT NULL
+unique user_passkey_credential(credential_id)
+unique user_passkey_credential(id)
