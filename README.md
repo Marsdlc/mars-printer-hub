@@ -111,4 +111,8 @@ Vite 监听 5173，将 `/api` 和 `/filaments.json` 代理到 8123。新增页�
 
 GitHub Actions 的 CI 在每次推送和合并请求时按 SQLite、MySQL 各运行一遍后端测试，包括结构一致性和老库接管测试。发布流程在合并请求和手动触发时仅验证构建。仓库配置 `DOCKER_USERNAME` 和 `DOCKER_PASSWORD` 后，推送符合 `v主版本.次版本.修订号` 的标签会向 Docker Hub 的 `<命名空间>/mars-printer-hub` 推送版本号和 `latest` 两个标签，支持 `linux/amd64` 和 `linux/arm64`。请使用专用发布令牌，并确保仓库名和账号符合对外署名需求。
 
-发布前请检查 [隐私和数据说明](PRIVACY.md)。项目级许可证尚未选定，第三方材料的声明见 [第三方说明](THIRD_PARTY_NOTICES.md)。
+发布前请检查 [隐私和数据说明](PRIVACY.md)。
+
+## 许可证
+
+本项目以 [MIT 许可证](LICENSE) 发布。第三方数据和依赖的声明见 [第三方说明](THIRD_PARTY_NOTICES.md)。本项目与拓竹（Bambu Lab）没有关联，相关名称和商标归其所有者。

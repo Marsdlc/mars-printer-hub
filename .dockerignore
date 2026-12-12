@@ -13,6 +13,8 @@
 !backend/pom.xml
 !backend/src/
 !backend/src/**
+!LICENSE
+!THIRD_PARTY_NOTICES.md
 **/.DS_Store
 **/.env*
 **/application-*.yml

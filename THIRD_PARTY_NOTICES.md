@@ -1,8 +1,12 @@
 # Third-party notices
 
-## ha-bambulab test fixtures
+## ha-bambulab data
 
-The two anonymized JSON files in [backend/src/test/resources/bambu](backend/src/test/resources/bambu/README.md) come from [ha-bambulab](https://github.com/greghesp/ha-bambulab). The following notice applies to those fixtures.
+The following files are based on data from [ha-bambulab](https://github.com/greghesp/ha-bambulab) and may have been trimmed or reformatted. The notice below applies to them.
+
+- [backend/src/main/resources/hms_zh_cn.json](backend/src/main/resources/hms_zh_cn.json): Chinese HMS error messages.
+- [backend/src/main/resources/static/filaments.json](backend/src/main/resources/static/filaments.json): Bambu filament IDs and properties.
+- The two anonymized device payloads in [backend/src/test/resources/bambu](backend/src/test/resources/bambu/README.md), used as test fixtures.
 
 MIT License
 
@@ -25,3 +29,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Trademarks
+
+Bambu Lab and related product names are trademarks of their respective owners. This project is not affiliated with or endorsed by Bambu Lab.
+
+## Runtime dependencies
+
+The backend JAR and the Docker image bundle open-source libraries under their own licenses, listed in `backend/pom.xml` and `frontend/package-lock.json`. MySQL Connector/J is distributed under GPLv2 with the Universal FOSS Exception, which permits its use with this MIT-licensed project. The Docker image installs FFmpeg and the Java runtime from their upstream distributions.

@@ -21,6 +21,7 @@ WORKDIR /app
 ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseContainerSupport" \
     SPRING_PROFILES_ACTIVE=prod
 COPY --from=build /tmp/app.jar ./app.jar
+COPY LICENSE THIRD_PARTY_NOTICES.md ./
 USER 10001:10001
 # 默认 SQLite 数据库位于 /data/mars-printer-hub.db，请挂载到本机磁盘，不要用 SMB 或 NFS 共享
 VOLUME ["/data"]
