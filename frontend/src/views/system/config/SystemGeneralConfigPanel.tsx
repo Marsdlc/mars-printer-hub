@@ -212,7 +212,7 @@ function DatabaseSection() {
                 )}
             </div>
             <p className="text-[11px] text-muted-foreground">
-                备份含账号、设备和订单数据，请妥善保管。Home Assistant 密钥等加密配置需配合原 HUB_CONFIG_KEY 使用，会话和进行中的任务保存在 Redis，不在备份内。
+                备份含账号、设备和订单数据，请妥善保管。Home Assistant 令牌和阿里云市场 AppCode 需配合原来的配置密钥（数据目录中的 hub-config.key 或 HUB_CONFIG_KEY）才能读取。会话和进行中的任务保存在 Redis，不在备份内。
             </p>
         </SectionCard>
     )

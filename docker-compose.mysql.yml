@@ -1,0 +1,61 @@
+# Mars Printer Hub：应用 + MySQL 8 + Redis。
+# 用法：把这个文件放进一个空目录，生成数据库密码后启动：
+#   echo "MYSQL_PASSWORD=$(openssl rand -hex 16)" > .env
+#   docker compose -f docker-compose.mysql.yml up -d
+# .env 中的密码在数据库初始化后不要再改。MySQL 和 Redis 都不对外发布端口。
+services:
+  app:
+    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:5.0.1
+    restart: unless-stopped
+    ports:
+      - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mars_printer_hub?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: printer_hub
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      SPRING_DATA_REDIS_HOST: redis
+      BAMBU_INTRANET: "true"
+      # 加密 Home Assistant 令牌和阿里云市场 AppCode 的密钥。留空时自动生成到 ./data/hub-config.key
+      HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
+    volumes:
+      # 配置密钥文件，与数据库备份分开保存
+      - ./data:/data
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mars_printer_hub
+      MYSQL_USER: printer_hub
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u printer_hub mars_printer_hub -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 15s
+
+  # 保存会话、进行中的打印任务和订单草稿：开启 AOF，不要设置 maxmemory。
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-data:
+  redis-data:

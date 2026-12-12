@@ -83,8 +83,8 @@ public class DatabaseConfig {
         private static SchemaStartupException unwritable(Path directory, IOException cause) {
             return new SchemaStartupException(
                     "SQLite 数据目录 " + directory + " 无法写入",
-                    "让该目录对应用的运行用户可写。Docker 部署请用 scripts/init-env.sh 生成的 HUB_UID/HUB_GID 运行容器，"
-                            + "或将挂载目录的所有者改为容器用户；也可以用 MPH_SQLITE_PATH 指定其他位置。",
+                    "让该目录对应用的运行用户可写。Docker 镜像默认以挂载目录所有者的身份运行，"
+                            + "用 --user 指定了其他用户时请检查目录权限；也可以用 MPH_SQLITE_PATH 指定其他位置。",
                     cause);
         }
     }

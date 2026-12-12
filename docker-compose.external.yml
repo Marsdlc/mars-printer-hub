@@ -1,29 +1,32 @@
-# 使用自己部署的 MySQL 和 Redis：只启动应用，连接信息全部来自 .env。
-# scripts/init-env.sh external 会写入 COMPOSE_FILE=docker-compose.external.yml 和待填写的变量。
-# SPRING_DATASOURCE_URL 留空时数据库仍是 ./data 下的 SQLite，只使用自己的 Redis。
+# Mars Printer Hub：只启动应用，连接你已有的 Redis 和 MySQL。
+# 用法：把这个文件放进一个空目录，改好下面标注的连接信息，然后运行：
+#   docker compose -f docker-compose.external.yml up -d
+# 地址：MySQL、Redis 在这台机器的 Docker 中并已发布端口时用 host.docker.internal，
+# 在其他机器上时填它的 IP 或主机名。它们需要允许来自容器的连接。
+# 值里有 $ 时写成 $$。
 services:
   app:
-    image: ${HUB_IMAGE:-mars-printer-hub:local}
+    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:5.0.1
     restart: unless-stopped
-    # 使用 SQLite 时以 ./data 所有者的身份运行才能写入数据库文件。
-    user: "${HUB_UID:?Run scripts/init-env.sh external}:${HUB_GID:?Run scripts/init-env.sh external}"
     ports:
-      - "${HUB_BIND_ADDRESS:-127.0.0.1}:${HUB_PORT:-8123}:8123"
-    # 服务在本机上时用 host.docker.internal 访问，Linux 上也可用。
+      - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      MPH_DB_TYPE: ${MPH_DB_TYPE:-}
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-}
-      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST:?Set SPRING_DATA_REDIS_HOST in .env}
-      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
-      SPRING_DATA_REDIS_DATABASE: ${SPRING_DATA_REDIS_DATABASE:-1}
-      SPRING_DATA_REDIS_USERNAME: ${SPRING_DATA_REDIS_USERNAME:-}
-      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD:-}
-      HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:?Run scripts/init-env.sh external}
-      HUB_LEGACY_KEY: ${HUB_LEGACY_KEY:-}
+      # Redis（必填）。需开启持久化，不要设置 maxmemory 淘汰策略
+      SPRING_DATA_REDIS_HOST: host.docker.internal
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_DATABASE: 1          # 库号。从 v4.0.x 升级时填原来使用的库号
+      SPRING_DATA_REDIS_PASSWORD: ""         # 没有密码就保持为空
+      # MySQL 8（可选）。删除这三行则使用 ./data 下的 SQLite
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/mars_printer_hub?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: printer_hub
+      SPRING_DATASOURCE_PASSWORD: change-me
       BAMBU_INTRANET: "true"
+      # 加密 Home Assistant 令牌和阿里云市场 AppCode 的密钥。留空时自动生成到 ./data/hub-config.key
+      HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
+      # 从 v4.0.x 升级且要读取旧的 Home Assistant 令牌或 AppCode 时，临时填入旧版的 16 位密钥，重新保存后删除
+      # HUB_LEGACY_KEY: ""
     volumes:
+      # 配置密钥文件；不用 MySQL 时还存放 SQLite 数据库。必须在本机磁盘上
       - ./data:/data
