@@ -4,10 +4,11 @@
 
 ## 首次部署
 
-需要 Docker、Compose v2、POSIX shell 和 OpenSSL。先选择数据库，两种方式都只需一次 `docker compose up -d`：
+需要 Docker、Compose v2、POSIX shell 和 OpenSSL。先选择部署方式，每种都只需一次 `docker compose up -d`：
 
 - **SQLite（默认）**：应用和 Redis 两个容器，业务数据是 `./data/mars-printer-hub.db` 一个文件，可在系统设置中下载备份。适合个人或小团队单机使用。
-- **MySQL**：应用、MySQL 8 和 Redis 三个容器。适合已经在用 MySQL、需要用数据库工具备份或从 v4.0.x 升级的部署。
+- **MySQL**：应用、MySQL 8 和 Redis 三个容器。适合需要用数据库工具备份或从 v4.0.x 升级的部署。
+- **自己的 MySQL 和 Redis**：只启动应用，连接已有的 Redis 和 MySQL。不填 MySQL 时数据库仍是 SQLite，只使用自己的 Redis。
 
 在仓库根目录执行：
 
@@ -21,13 +22,19 @@ docker compose up -d
 ./scripts/init-env.sh mysql
 docker build -t mars-printer-hub:local .
 docker compose up -d
+
+# 或者自己的 MySQL 和 Redis：先在 .env 中填写连接信息，再启动
+./scripts/init-env.sh external
+docker build -t mars-printer-hub:local .
+docker compose up -d
 ```
 
 初始化脚本只创建一次 `.env`，其中包含 Redis、配置加密和（MySQL 模式下）数据库所需的随机密钥。请单独备份并限制访问。
 
 - SQLite 模式会创建 `./data`，并在 `.env` 中写入当前用户的 `HUB_UID`、`HUB_GID`，容器以该身份运行，才能写入数据库文件。以 root 运行脚本时，改为将 `./data` 交给容器默认用户 10001。
 - MySQL 模式会在 `.env` 中写入 `COMPOSE_FILE=docker-compose.full.yml`，之后的 `docker compose` 命令都会使用 MySQL 版的 Compose 文件。
-- 两种模式的数据互不相通。部署后不要改动 `.env` 切换模式，否则应用会连接到一个空数据库。已有数据库的部署请先阅读下方升级说明。
+- 自有服务模式会写入 `COMPOSE_FILE=docker-compose.external.yml`，只生成 `HUB_CONFIG_KEY`，并在 `.env` 中留出待填写的连接变量，见下文“使用自己的 MySQL 和 Redis”。
+- 各模式的数据互不相通。部署后不要改动 `.env` 切换模式，否则应用会连接到一个空数据库。已有数据库的部署请先阅读下方升级说明。
 
 打开 [初始化页面](http://localhost:8123/setup) 创建管理员，访问 [健康检查](http://localhost:8123/api/health/check) 应返回 `ok`。首次启动会执行 Flyway 迁移，启动日志中的“存储：”一行说明当前使用的数据库。可用 `docker compose logs -f app` 查看启动情况。
 
@@ -36,8 +43,16 @@ docker compose up -d
 - SQLite 数据库文件必须放在本机磁盘上，不要放在 SMB 或 NFS 网络共享上，否则文件锁不可靠，可能损坏数据库。
 - Redis 7 开启 AOF 持久化，数据保存在命名卷中。Redis 中有会话、进行中的打印任务和订单草稿，不要为它设置 `maxmemory` 淘汰策略。MySQL 数据同样保存在命名卷中。数据库和 Redis 都不向宿主机发布端口。`docker compose down` 保留 `./data` 和数据卷。
 - 已有镜像时可以跳过本地构建，将完整镜像名和固定版本写入 `.env` 的 `HUB_IMAGE`，执行 `docker compose pull app` 和 `docker compose up -d`。镜像同时包含 SQLite 和 MySQL 驱动。
-- 已有外部 MySQL 时，单独启动应用并配置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT`、`SPRING_DATA_REDIS_PASSWORD` 和 `HUB_CONFIG_KEY`。应用在空数据库内建表。
 - 数据库由 `MPH_DB_TYPE` 选择，可取 `sqlite`（默认）或 `mysql`。未设置时，若 `SPRING_DATASOURCE_URL` 是 MySQL 地址则按 MySQL 处理，沿用旧配置升级不会切换到空的 SQLite 库。SQLite 数据库文件默认为 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
+
+## 使用自己的 MySQL 和 Redis
+
+执行 `./scripts/init-env.sh external` 后，在 `.env` 中填写：
+
+- Redis（必填）：`SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT`（默认 6379）、`SPRING_DATA_REDIS_DATABASE`（库号，默认 1）、`SPRING_DATA_REDIS_PASSWORD`，使用 ACL 用户时再填 `SPRING_DATA_REDIS_USERNAME`。Redis 需开启持久化，不要设置 `maxmemory` 淘汰策略。
+- MySQL（可选）：`SPRING_DATASOURCE_URL`，例如 `jdbc:mysql://host.docker.internal:3306/mars_printer_hub?useSSL=false&allowPublicKeyRetrieval=true`，以及 `SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。需要 MySQL 8.0 或更高版本，数据库需提前创建，字符集用 `utf8mb4`。应用在空库内建表，连接 v4.0.x 的老库时按下方升级说明接管。留空则使用 `./data` 下的 SQLite。
+
+MySQL 或 Redis 运行在同一台机器上时，用 `host.docker.internal` 作为地址。它们需要监听容器能访问到的地址，只监听 `127.0.0.1` 时容器连不上；MySQL 账号的来源主机也要允许容器网段。改为监听其他地址时，用防火墙限制只有本机和容器可以访问。填写完成后执行 `docker compose up -d`，启动日志中的“存储：”一行会显示实际连接的数据库。
 
 ## 备份与恢复
 
@@ -66,7 +81,7 @@ v4.0.x 使用 MySQL，升级后继续使用 MySQL。本版本不能自动把数�
 
 1. 备份 MySQL、Redis 和已有环境配置。先在数据库副本上验证迁移。旧版本和新版本不要同时连接同一组打印机。数据库必须已由 v4.0.4 迁移到 V34。更早的版本请先用 v4.0.4 镜像连接数据库启动一次，迁移完成后停止，再升级到本版本。
 2. 选择数据库位置：
-   - 继续使用原来的 MySQL：按上文“已有外部 MySQL”配置 `SPRING_DATASOURCE_*`，应用会自动按 MySQL 启动。
+   - 继续使用原来的 MySQL 和 Redis：按上文“使用自己的 MySQL 和 Redis”配置，`SPRING_DATA_REDIS_DATABASE` 填原来的库号，应用会自动按 MySQL 启动。
    - 改用本仓库的 MySQL Compose：执行 `./scripts/init-env.sh mysql` 和 `docker compose up -d --wait mysql redis`，导入旧库的完整导出（需包含 `flyway_schema_history` 表），再执行 `docker compose up -d`：
 
      ```sh
