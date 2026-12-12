@@ -16,6 +16,7 @@ import * as objectStorage from "./objectStorage";
 import * as bambuCloud from "./bambuCloud";
 import * as bambuTask from "./bambuTask";
 import * as bambuMqtt from "./bambuMqtt";
+import * as sysDatabase from "./sysDatabase";
 import * as open from "./open";
 import * as home from "./home";
 import * as health from "./health";
@@ -35,6 +36,7 @@ export default {
   bambuCloud,
   bambuTask,
   bambuMqtt,
+  sysDatabase,
   open,
   home,
   health,

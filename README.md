@@ -4,31 +4,78 @@
 
 ## 首次部署
 
-在仓库根目录执行以下命令。需要 Docker、Compose v2、POSIX shell 和 OpenSSL。
+需要 Docker、Compose v2、POSIX shell 和 OpenSSL。先选择数据库，两种方式都只需一次 `docker compose up -d`：
+
+- **SQLite（默认）**：应用和 Redis 两个容器，业务数据是 `./data/mars-printer-hub.db` 一个文件，可在系统设置中下载备份。适合个人或小团队单机使用。
+- **MySQL**：应用、MySQL 8 和 Redis 三个容器。适合已经在用 MySQL、需要用数据库工具备份或从 v4.0.x 升级的部署。
+
+在仓库根目录执行：
 
 ```sh
+# SQLite
 ./scripts/init-env.sh
+docker build -t mars-printer-hub:local .
+docker compose up -d
+
+# 或者 MySQL
+./scripts/init-env.sh mysql
 docker build -t mars-printer-hub:local .
 docker compose up -d
 ```
 
-初始化脚本只创建一次 `.env`，其中包含数据库、Redis 和配置加密所需的随机密钥。请单独备份并限制访问。已有数据库的部署请先阅读下方升级说明。
+初始化脚本只创建一次 `.env`，其中包含 Redis、配置加密和（MySQL 模式下）数据库所需的随机密钥。请单独备份并限制访问。
 
-打开 [初始化页面](http://localhost:8123/setup) 创建管理员，访问 [健康检查](http://localhost:8123/api/health/check) 应返回 `ok`。首次启动会等待数据库就绪并执行 Flyway 迁移。可用 `docker compose logs -f app` 查看启动情况。
+- SQLite 模式会创建 `./data`，并在 `.env` 中写入当前用户的 `HUB_UID`、`HUB_GID`，容器以该身份运行，才能写入数据库文件。以 root 运行脚本时，改为将 `./data` 交给容器默认用户 10001。
+- MySQL 模式会在 `.env` 中写入 `COMPOSE_FILE=docker-compose.full.yml`，之后的 `docker compose` 命令都会使用 MySQL 版的 Compose 文件。
+- 两种模式的数据互不相通。部署后不要改动 `.env` 切换模式，否则应用会连接到一个空数据库。已有数据库的部署请先阅读下方升级说明。
+
+打开 [初始化页面](http://localhost:8123/setup) 创建管理员，访问 [健康检查](http://localhost:8123/api/health/check) 应返回 `ok`。首次启动会执行 Flyway 迁移，启动日志中的“存储：”一行说明当前使用的数据库。可用 `docker compose logs -f app` 查看启动情况。
 
 - 默认仅监听宿主机 `127.0.0.1:8123`。在可信环境完成初始化后，可在 `.env` 中设置 `HUB_BIND_ADDRESS` 和 `HUB_PORT`，再运行 `docker compose up -d`。
 - 在反向代理后使用时，将整个站点转到应用的 8123 端口。保留 `/api` 前缀，关闭 SSE 缓冲，上传请求上限至少为 120 MB。使用 Passkey 时同步设置域名、HTTPS 来源和 RP ID。
-- Compose 提供独立的 MySQL 8 和 Redis 7，数据保存在命名卷中。它们不向宿主机发布端口。`docker compose down` 保留数据卷。
-- 已有镜像时可以跳过本地构建，将完整镜像名和固定版本写入 `.env` 的 `HUB_IMAGE`，执行 `docker compose pull app` 和 `docker compose up -d`。
-- 已有外部数据库时，单独启动应用并配置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT`、`SPRING_DATA_REDIS_PASSWORD` 和 `HUB_CONFIG_KEY`。应用在空数据库内建表。
-- 数据库由 `MPH_DB_TYPE` 选择，可取 `sqlite`（默认）或 `mysql`。未设置时，若 `SPRING_DATASOURCE_URL` 是 MySQL 地址则按 MySQL 处理，沿用旧配置升级不会切换到空的 SQLite 库。SQLite 数据库文件默认为 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。请将其放在本机磁盘上，不要放在 SMB 或 NFS 网络共享上。启动日志会输出一行“存储：”说明当前使用的数据库。
+- SQLite 数据库文件必须放在本机磁盘上，不要放在 SMB 或 NFS 网络共享上，否则文件锁不可靠，可能损坏数据库。
+- Redis 7 开启 AOF 持久化，数据保存在命名卷中。Redis 中有会话、进行中的打印任务和订单草稿，不要为它设置 `maxmemory` 淘汰策略。MySQL 数据同样保存在命名卷中。数据库和 Redis 都不向宿主机发布端口。`docker compose down` 保留 `./data` 和数据卷。
+- 已有镜像时可以跳过本地构建，将完整镜像名和固定版本写入 `.env` 的 `HUB_IMAGE`，执行 `docker compose pull app` 和 `docker compose up -d`。镜像同时包含 SQLite 和 MySQL 驱动。
+- 已有外部 MySQL 时，单独启动应用并配置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT`、`SPRING_DATA_REDIS_PASSWORD` 和 `HUB_CONFIG_KEY`。应用在空数据库内建表。
+- 数据库由 `MPH_DB_TYPE` 选择，可取 `sqlite`（默认）或 `mysql`。未设置时，若 `SPRING_DATASOURCE_URL` 是 MySQL 地址则按 MySQL 处理，沿用旧配置升级不会切换到空的 SQLite 库。SQLite 数据库文件默认为 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
+
+## 备份与恢复
+
+备份时连同 `.env` 一起保存。Home Assistant 密钥和阿里云市场 AppCode 用 `HUB_CONFIG_KEY` 加密，换了密钥就无法读取。Redis 中的会话和进行中的任务不在数据库备份内，丢失后需要重新登录，进行中的打印任务可能无法自动记录耗材用量，未保存的订单草稿也会丢失。
+
+**SQLite**：管理员在“系统设置 → 数据库”中点击“下载备份”。应用用 `VACUUM INTO` 生成运行中数据库的一致性快照，不影响正常使用。不要直接复制正在运行的数据库文件，可能得到不完整的数据。也可以先执行 `docker compose stop app`，再复制整个 `./data` 目录。恢复步骤：
+
+```sh
+docker compose stop app
+cp mars-printer-hub-<时间>.db data/mars-printer-hub.db
+rm -f data/mars-printer-hub.db-wal data/mars-printer-hub.db-shm
+docker compose start app
+```
+
+复制后的文件需保持原来的所有者，即 `.env` 中的 `HUB_UID`。
+
+**MySQL**：用 `mysqldump` 备份。`-T` 不能省略，否则终端会改写导出内容。
+
+```sh
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump --single-transaction -u root mars_printer_hub' > mysql-backup.sql
+```
 
 ## 从分开部署的版本升级
 
+v4.0.x 使用 MySQL，升级后继续使用 MySQL。本版本不能自动把数据迁移到 SQLite。
+
 1. 备份 MySQL、Redis 和已有环境配置。先在数据库副本上验证迁移。旧版本和新版本不要同时连接同一组打印机。数据库必须已由 v4.0.4 迁移到 V34。更早的版本请先用 v4.0.4 镜像连接数据库启动一次，迁移完成后停止，再升级到本版本。
-2. 保留原站点域名、数据库、Redis 库号及 Passkey 配置。独立部署使用 `BAMBU_INTRANET=true`。检查原部署的外部配置，移除 `server.servlet.context-path` 和 `SERVER_SERVLET_CONTEXT_PATH`，避免重复加上 `/api`。
-3. 用 `openssl rand -hex 32` 生成新的 `HUB_CONFIG_KEY` 并保存。在旧版已保存 Home Assistant 密钥或阿里云市场 AppCode 时，可临时通过 `HUB_LEGACY_KEY` 传入旧版 16 字节原始密钥。登录后分别重新保存这两项，确认新值可读取，再移除旧密钥并重启。不需要旧值时可直接重新配置。该兼容项只用于读取旧数据。
-4. 停止原前后端，启动合并后的应用。复查登录、视频、SSE、远程配置和开放接口。变更后重新加载页面以更新 PWA。回退到旧版时同时恢复升级前的数据库和密钥备份。
+2. 选择数据库位置：
+   - 继续使用原来的 MySQL：按上文“已有外部 MySQL”配置 `SPRING_DATASOURCE_*`，应用会自动按 MySQL 启动。
+   - 改用本仓库的 MySQL Compose：执行 `./scripts/init-env.sh mysql` 和 `docker compose up -d --wait mysql redis`，导入旧库的完整导出（需包含 `flyway_schema_history` 表），再执行 `docker compose up -d`：
+
+     ```sh
+     docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u printer_hub mars_printer_hub' < old-backup.sql
+     ```
+
+3. 保留原站点域名、Redis 库号及 Passkey 配置。独立部署使用 `BAMBU_INTRANET=true`。检查原部署的外部配置，移除 `server.servlet.context-path` 和 `SERVER_SERVLET_CONTEXT_PATH`，避免重复加上 `/api`。
+4. 使用新的 `HUB_CONFIG_KEY`（初始化脚本已生成，也可用 `openssl rand -hex 32` 生成）并保存。在旧版已保存 Home Assistant 密钥或阿里云市场 AppCode 时，可临时通过 `HUB_LEGACY_KEY` 传入旧版 16 字节原始密钥。登录后分别重新保存这两项，确认新值可读取，再移除旧密钥并重启。不需要旧值时可直接重新配置。该兼容项只用于读取旧数据。
+5. 停止原前后端，启动合并后的应用。复查登录、视频、SSE、远程配置和开放接口。变更后重新加载页面以更新 PWA。回退到旧版时同时恢复升级前的数据库和密钥备份。
 
 本版本将旧迁移合并为一个初始化脚本，迁移记录改存在 `mph_schema_history` 表。首次连接老库时，应用读取旧表 `flyway_schema_history`，确认其中没有失败记录、版本为 V34 或 V35，并比对表、列、类型、可空性和唯一索引。检查通过后写入基线记录，旧表保持不变。不满足条件时应用拒绝启动，日志中列出原因和处理办法，数据库不做修改。连接没有迁移记录的非空数据库同样会被拒绝。
 

@@ -264,6 +264,12 @@ declare namespace API {
     message?: string;
   };
 
+  type BaseResponseDatabaseInfoVO = {
+    code?: number;
+    data?: DatabaseInfoVO;
+    message?: string;
+  };
+
   type BaseResponseDeviceCompleteVO = {
     code?: number;
     data?: DeviceCompleteVO;
@@ -575,6 +581,11 @@ declare namespace API {
     date?: string;
     count?: number;
     amount?: number;
+  };
+
+  type DatabaseInfoVO = {
+    type?: string;
+    backupDownloadSupported?: boolean;
   };
 
   type DataBody = {

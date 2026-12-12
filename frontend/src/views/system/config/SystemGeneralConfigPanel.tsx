@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Check, Edit, ExternalLink, Fingerprint, Globe, Home, KeyRound, Link2, Loader2, ShoppingBag, UserPlus, X } from 'lucide-react'
+import { Check, Database, Download, Edit, ExternalLink, Fingerprint, Globe, Home, KeyRound, Link2, Loader2, ShoppingBag, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
     getAliyunMarketAppCodeInfo,
@@ -14,6 +14,7 @@ import {
     savePasskeyConfig,
     savePublicAccessUrl,
 } from '@/api/sysConfig'
+import { downloadBackup, getDatabaseInfo } from '@/api/sysDatabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,6 +22,7 @@ import { Switch } from '@/components/ui/switch'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
 import { showRequestError } from '@/request'
 import { cn } from '@/lib/utils'
+import { filenameFromContentDisposition, readBlobErrorMessage, saveBlob } from '@/utils/fileDownload'
 
 type FormState = {
     appCode: string
@@ -148,6 +150,71 @@ function FieldLabel({ children, hint }: { children: React.ReactNode; hint?: stri
             <Label className="text-xs font-medium text-foreground">{children}</Label>
             {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
         </div>
+    )
+}
+
+/** ─────────── database ─────────── */
+
+function DatabaseSection() {
+    const [info, setInfo] = useState<API.DatabaseInfoVO | null>(null)
+    const [downloading, setDownloading] = useState(false)
+
+    useEffect(() => {
+        getDatabaseInfo()
+            .then((res) => setInfo(res.data?.data ?? null))
+            .catch((error) => showRequestError(error, '获取数据库信息失败'))
+    }, [])
+
+    const handleDownload = useCallback(async () => {
+        setDownloading(true)
+        try {
+            const res = await downloadBackup({ responseType: 'blob', timeout: 10 * 60 * 1000 })
+            const blob = res.data as Blob
+            const errorMessage = await readBlobErrorMessage(blob)
+            if (errorMessage) {
+                toast.error(errorMessage)
+                return
+            }
+            saveBlob(blob, filenameFromContentDisposition(res.headers['content-disposition'], 'mars-printer-hub.db'))
+            toast.success('备份已生成')
+        } catch (error) {
+            showRequestError(error, '下载备份失败')
+        } finally {
+            setDownloading(false)
+        }
+    }, [])
+
+    if (!info) return null
+    const isSqlite = info.type === 'sqlite'
+
+    return (
+        <SectionCard icon={Database} title="数据库">
+            <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0 space-y-0.5">
+                    <p className="text-sm text-foreground">当前 · {isSqlite ? 'SQLite' : 'MySQL'}</p>
+                    <p className="text-xs text-muted-foreground">
+                        {isSqlite
+                            ? '下载的是运行中数据库的一致性快照，可在停止应用后替换数据文件恢复。'
+                            : '请用 mysqldump 等数据库工具备份。'}
+                    </p>
+                </div>
+                {info.backupDownloadSupported && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 cursor-pointer"
+                        disabled={downloading}
+                        onClick={() => void handleDownload()}
+                    >
+                        {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                        下载备份
+                    </Button>
+                )}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+                备份含账号、设备和订单数据，请妥善保管。Home Assistant 密钥等加密配置需配合原 HUB_CONFIG_KEY 使用，会话和进行中的任务保存在 Redis，不在备份内。
+            </p>
+        </SectionCard>
     )
 }
 
@@ -577,6 +644,9 @@ export default function SystemGeneralConfigPanel() {
                     修改 RP ID 后，已绑定的 Passkey 可能需要重新绑定。
                 </p>
             </SectionCard>
+
+            {/* ── 数据库 ── */}
+            <DatabaseSection />
         </div>
     )
 }

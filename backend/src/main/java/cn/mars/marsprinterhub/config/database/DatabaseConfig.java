@@ -1,5 +1,6 @@
 package cn.mars.marsprinterhub.config.database;
 
+import cn.mars.marsprinterhub.config.flyway.SchemaStartupException;
 import com.baomidou.mybatisplus.autoconfigure.ConfigurationCustomizer;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
@@ -11,7 +12,6 @@ import org.springframework.core.env.Environment;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,17 +63,29 @@ public class DatabaseConfig {
                 @Override
                 public Object postProcessBeforeInitialization(Object bean, String beanName) {
                     if (bean instanceof DataSource) {
-                        Path parent = Path.of(environment.getRequiredProperty("mph.sqlite.path")).getParent();
+                        Path parent = Path.of(environment.getRequiredProperty("mph.sqlite.path"))
+                                .toAbsolutePath().getParent();
                         try {
                             Files.createDirectories(parent);
                         } catch (IOException e) {
-                            throw new UncheckedIOException("无法创建 SQLite 数据目录 " + parent
-                                    + "，请检查权限或用 MPH_SQLITE_PATH 指定其他位置", e);
+                            throw unwritable(parent, e);
+                        }
+                        // WAL 模式需要在同一目录创建 -wal 和 -shm 文件，只有数据库文件可写也不够。
+                        if (!Files.isWritable(parent)) {
+                            throw unwritable(parent, null);
                         }
                     }
                     return bean;
                 }
             };
+        }
+
+        private static SchemaStartupException unwritable(Path directory, IOException cause) {
+            return new SchemaStartupException(
+                    "SQLite 数据目录 " + directory + " 无法写入",
+                    "让该目录对应用的运行用户可写。Docker 部署请用 scripts/init-env.sh 生成的 HUB_UID/HUB_GID 运行容器，"
+                            + "或将挂载目录的所有者改为容器用户；也可以用 MPH_SQLITE_PATH 指定其他位置。",
+                    cause);
         }
     }
 }
