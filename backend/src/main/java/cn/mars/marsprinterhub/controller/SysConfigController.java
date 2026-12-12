@@ -1,7 +1,6 @@
 package cn.mars.marsprinterhub.controller;
 
 import cn.mars.marsprinterhub.common.BaseResponse;
-import cn.mars.marsprinterhub.model.dto.sysconfig.AliyunMarketAppCodeSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.HomeAssistantConfigSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.OpenRegistrationConfigSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.PasskeyConfigSaveDTO;
@@ -26,21 +25,6 @@ public class SysConfigController {
 
     @Resource
     private AccessControlService accessControlService;
-
-    @Operation(summary = "获取阿里云市场 AppCode 配置状态")
-    @GetMapping("/aliyun-market-app-code")
-    public BaseResponse<SysConfigService.AliyunMarketAppCodeVO> getAliyunMarketAppCodeInfo() {
-        accessControlService.checkAdmin();
-        return success(sysConfigService.getAliyunMarketAppCodeInfo());
-    }
-
-    @Operation(summary = "保存阿里云市场 AppCode")
-    @PutMapping("/aliyun-market-app-code")
-    public BaseResponse<Boolean> saveAliyunMarketAppCode(@Valid @RequestBody AliyunMarketAppCodeSaveDTO dto) {
-        accessControlService.checkAdmin();
-        sysConfigService.saveAliyunMarketAppCode(dto.getAppCode());
-        return success(true);
-    }
 
     @Operation(summary = "获取 Home Assistant 配置状态")
     @GetMapping("/home-assistant")

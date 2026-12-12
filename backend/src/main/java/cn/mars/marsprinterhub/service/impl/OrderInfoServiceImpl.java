@@ -177,23 +177,6 @@ public class OrderInfoServiceImpl extends ServiceImpl<OrderInfoMapper, OrderInfo
     }
 
     @Override
-    public OrderInfo updateTrackingNumber(OrderTrackingNumberUpdateDTO updateDTO) {
-        ThrowUtils.throwIf(updateDTO.getId() == null, ErrorCode.PARAMS_ERROR, "订单 ID 不能为空");
-
-        Long currentUserId = userService.getCurrentUserId();
-        validOrder(updateDTO.getId(), currentUserId);
-
-        OrderInfo updateOrderInfo = new OrderInfo();
-        updateOrderInfo.setId(updateDTO.getId());
-        updateOrderInfo.setTrackingNumber(updateDTO.getTrackingNumber());
-
-        boolean update = this.updateById(updateOrderInfo);
-        ThrowUtils.throwIf(!update, ErrorCode.SYSTEM_ERROR, "更新物流单号失败");
-
-        return this.getById(updateDTO.getId());
-    }
-
-    @Override
     public OrderInfo adjustQuantity(OrderQuantityAdjustDTO adjustDTO) {
         ThrowUtils.throwIf(adjustDTO.getOrderId() == null, ErrorCode.PARAMS_ERROR, "订单 ID 不能为空");
         ThrowUtils.throwIf(adjustDTO.getQuantity() == null || adjustDTO.getQuantity() <= 0, ErrorCode.PARAMS_ERROR, "数量必须大于 0");

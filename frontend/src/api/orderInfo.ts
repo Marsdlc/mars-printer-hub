@@ -153,24 +153,6 @@ export async function getAllProcessingOrders(options?: { [key: string]: any }) {
   });
 }
 
-/** 查询物流信息 GET /order/logistics */
-export async function queryLogistics(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.queryLogisticsParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.BaseResponseAliyunMarketExpressQueryResponseDTO>(
-    "/order/logistics",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
 /** 获取订单汇总信息 GET /order/summary */
 export async function getOrderSummary(options?: { [key: string]: any }) {
   return request<API.BaseResponseOrderSummaryDTO>("/order/summary", {
@@ -245,21 +227,6 @@ export async function adjustQuantity(
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponseOrderVO>("/order/update/quantity", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    data: body,
-    ...(options || {}),
-  });
-}
-
-/** 更新订单物流单号 PUT /order/update/tracking-number */
-export async function updateTrackingNumber(
-  body: API.OrderTrackingNumberUpdateDTO,
-  options?: { [key: string]: any }
-) {
-  return request<API.BaseResponseOrderVO>("/order/update/tracking-number", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

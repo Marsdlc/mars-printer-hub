@@ -25,7 +25,6 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: false
-    # v4.0.x 的旧记录表 flyway_schema_history 只读取，由 LegacySchemaTakeover 接管
     table: mph_schema_history
   # Redis 配置
   data:

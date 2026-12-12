@@ -11,7 +11,7 @@ services:
       MPH_DB_TYPE: sqlite
       SPRING_DATA_REDIS_HOST: redis
       BAMBU_INTRANET: "true"
-      # 加密 Home Assistant 令牌和阿里云市场 AppCode 的密钥。留空时自动生成到 ./data/hub-config.key
+      # 加密 Home Assistant 令牌的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
     volumes:
       # SQLite 数据库和配置密钥。必须在本机磁盘上，不要用 SMB 或 NFS 共享

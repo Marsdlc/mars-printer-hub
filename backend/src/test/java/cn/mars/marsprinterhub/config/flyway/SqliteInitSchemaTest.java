@@ -22,31 +22,15 @@ import java.util.TreeSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * SQLite 的 V1__init 与 MySQL 版等价：表、列、可空性和唯一索引一致，类型按映射规则比对。
- * MySQL 一侧使用 {@value MysqlSchema#MANIFEST}，不需要 Docker。
+ * SQLite 执行 V1__init 后的初始数据，不需要 Docker。与 MySQL 版的结构比对见 {@link MysqlInitSchemaTest}。
  */
 class SqliteInitSchemaTest {
 
+    static final String LOCAL_REMOTE_CONFIG =
+            "{\"colorUrl\":\"/color.json\",\"filamentsUrl\":\"/filaments.json\",\"spoolUrl\":\"/spoolConfig.json\"}";
+
     @TempDir
     Path dir;
-
-    @Test
-    void sqliteInitMatchesMysqlManifest() throws Exception {
-        String url = "jdbc:sqlite:" + dir.resolve("schema.db");
-        Flyway.configure().dataSource(url, "", "")
-                .table("mph_schema_history")
-                .locations("classpath:db/migration/sqlite")
-                .target("1")
-                .load()
-                .migrate();
-
-        MysqlSchema expected = toSqliteTypes(MysqlSchema.loadManifest());
-        try (Connection connection = DriverManager.getConnection(url)) {
-            MysqlSchema actual = readSqlite(connection);
-            assertThat(expected.differencesFrom(actual)).isEmpty();
-            assertThat(expected.extraTablesIn(actual)).isEmpty();
-        }
-    }
 
     @Test
     void sqliteInitContainsSameInitialData() throws Exception {
@@ -56,7 +40,7 @@ class SqliteInitSchemaTest {
         try (Connection connection = DriverManager.getConnection(url);
              Statement statement = connection.createStatement()) {
             assertThat(rows(statement, "SELECT config_key, config_value FROM sys_app_config"))
-                    .containsExactly("remote_config_urls|" + LegacySchemaTakeover.LOCAL_REMOTE_CONFIG);
+                    .containsExactly("remote_config_urls|" + LOCAL_REMOTE_CONFIG);
             assertThat(rows(statement, "SELECT channel, name, enabled, sort FROM sys_notification_config ORDER BY sort"))
                     .containsExactly("bark|Bark|0|10", "feishu|飞书|0|20", "telegram|Telegram|0|30", "gotify|Gotify|0|40");
         }
@@ -79,14 +63,14 @@ class SqliteInitSchemaTest {
         return mysqlType;
     }
 
-    private static MysqlSchema toSqliteTypes(MysqlSchema mysql) {
+    static MysqlSchema toSqliteTypes(MysqlSchema mysql) {
         Map<String, MysqlSchema.Column> columns = new TreeMap<>();
         mysql.columns().forEach((name, column) ->
                 columns.put(name, new MysqlSchema.Column(sqliteType(column.type()), column.nullable())));
         return new MysqlSchema(mysql.tables(), columns, mysql.uniqueKeys());
     }
 
-    private static MysqlSchema readSqlite(Connection connection) throws SQLException {
+    static MysqlSchema readSqlite(Connection connection) throws SQLException {
         Set<String> tables = new TreeSet<>();
         try (Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery("""

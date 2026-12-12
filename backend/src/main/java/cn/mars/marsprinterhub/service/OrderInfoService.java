@@ -5,7 +5,6 @@ import cn.mars.marsprinterhub.model.dto.order.OrderQuantityAdjustDTO;
 import cn.mars.marsprinterhub.model.dto.order.OrderQueryDTO;
 import cn.mars.marsprinterhub.model.dto.order.OrderStatusUpdateDTO;
 import cn.mars.marsprinterhub.model.dto.order.OrderSummaryDTO;
-import cn.mars.marsprinterhub.model.dto.order.OrderTrackingNumberUpdateDTO;
 import cn.mars.marsprinterhub.model.entity.OrderInfo;
 import cn.mars.marsprinterhub.model.vo.OrderVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -67,14 +66,6 @@ public interface OrderInfoService extends IService<OrderInfo> {
      * @return 更新后的订单信息
      */
     OrderInfo updateOrderAssets(OrderAssetsUpdateDTO updateDTO);
-
-    /**
-     * 更新物流单号
-     *
-     * @param updateDTO 物流单号更新DTO
-     * @return 更新后的订单信息
-     */
-    OrderInfo updateTrackingNumber(OrderTrackingNumberUpdateDTO updateDTO);
 
     /**
      * 调整订单数量

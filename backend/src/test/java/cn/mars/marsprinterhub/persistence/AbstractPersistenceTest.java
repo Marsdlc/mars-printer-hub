@@ -1,6 +1,5 @@
 package cn.mars.marsprinterhub.persistence;
 
-import cn.mars.marsprinterhub.config.FlywayConfig;
 import cn.mars.marsprinterhub.config.MyBatisPlusConfig;
 import cn.mars.marsprinterhub.config.database.AuditTimeMetaObjectHandler;
 import cn.mars.marsprinterhub.config.database.DatabaseConfig;
@@ -53,7 +52,7 @@ abstract class AbstractPersistenceTest {
             TransactionAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
             FlywayAutoConfiguration.class, MybatisPlusAutoConfiguration.class
     })
-    @Import({DatabaseConfig.class, MyBatisPlusConfig.class, FlywayConfig.class, AuditTimeMetaObjectHandler.class})
+    @Import({DatabaseConfig.class, MyBatisPlusConfig.class, AuditTimeMetaObjectHandler.class})
     static class PersistenceConfig {
     }
 

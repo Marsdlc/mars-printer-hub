@@ -62,11 +62,6 @@ public class OrderVO {
     private BigDecimal logisticsCost;
 
     /**
-     * 物流单号
-     */
-    private String trackingNumber;
-
-    /**
      * 设计成本
      */
     private BigDecimal designCost;

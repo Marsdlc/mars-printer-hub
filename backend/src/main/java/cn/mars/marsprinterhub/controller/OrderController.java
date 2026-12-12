@@ -3,11 +3,9 @@ package cn.mars.marsprinterhub.controller;
 import cn.hutool.core.bean.BeanUtil;
 import cn.mars.marsprinterhub.common.BaseResponse;
 import cn.mars.marsprinterhub.model.dto.order.*;
-import cn.mars.marsprinterhub.model.dto.system.AliyunMarketExpressQueryResponseDTO;
 import cn.mars.marsprinterhub.model.entity.OrderInfo;
 import cn.mars.marsprinterhub.model.enums.OrderStatusEnum;
 import cn.mars.marsprinterhub.model.vo.OrderVO;
-import cn.mars.marsprinterhub.service.AliyunMarketExpressService;
 import cn.mars.marsprinterhub.service.OrderDraftService;
 import cn.mars.marsprinterhub.service.OrderInfoService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -40,9 +38,6 @@ public class OrderController {
 
     @Resource
     private OrderDraftService orderDraftService;
-
-    @Resource
-    private AliyunMarketExpressService aliyunMarketExpressService;
 
     @Operation(summary = "创建订单")
     @PostMapping("/add")
@@ -86,13 +81,6 @@ public class OrderController {
     @PutMapping("/update/assets")
     public BaseResponse<OrderVO> updateOrderAssets(@Valid @RequestBody OrderAssetsUpdateDTO updateDTO) {
         OrderInfo orderInfo = orderInfoService.updateOrderAssets(updateDTO);
-        return success(orderInfoService.convertToVO(orderInfo));
-    }
-
-    @Operation(summary = "更新订单物流单号")
-    @PutMapping("/update/tracking-number")
-    public BaseResponse<OrderVO> updateTrackingNumber(@Valid @RequestBody OrderTrackingNumberUpdateDTO updateDTO) {
-        OrderInfo orderInfo = orderInfoService.updateTrackingNumber(updateDTO);
         return success(orderInfoService.convertToVO(orderInfo));
     }
 
@@ -140,12 +128,6 @@ public class OrderController {
             @Parameter(description = "订单 ID", required = true)
             @PathVariable Long id) {
         return success(orderInfoService.getOrderPrintDuration(id));
-    }
-
-    @Operation(summary = "查询物流信息")
-    @GetMapping("/logistics")
-    public BaseResponse<AliyunMarketExpressQueryResponseDTO> queryLogistics(@Valid @ParameterObject OrderLogisticsQueryDTO queryDTO) {
-        return success(aliyunMarketExpressService.queryExpress(queryDTO.getNumber(), queryDTO.getType(), queryDTO.getMobile()));
     }
 
     @Operation(summary = "分页获取订单列表")

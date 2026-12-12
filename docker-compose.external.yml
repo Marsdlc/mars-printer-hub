@@ -16,17 +16,15 @@ services:
       # Redis（必填）。需开启持久化，不要设置 maxmemory 淘汰策略
       SPRING_DATA_REDIS_HOST: host.docker.internal
       SPRING_DATA_REDIS_PORT: 6379
-      SPRING_DATA_REDIS_DATABASE: 1          # 库号。从 v4.0.x 升级时填原来使用的库号
+      SPRING_DATA_REDIS_DATABASE: 1          # 库号
       SPRING_DATA_REDIS_PASSWORD: ""         # 没有密码就保持为空
       # MySQL 8（可选）。删除这三行则使用 ./data 下的 SQLite
       SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/mars_printer_hub?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: printer_hub
       SPRING_DATASOURCE_PASSWORD: change-me
       BAMBU_INTRANET: "true"
-      # 加密 Home Assistant 令牌和阿里云市场 AppCode 的密钥。留空时自动生成到 ./data/hub-config.key
+      # 加密 Home Assistant 令牌的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
-      # 从 v4.0.x 升级且要读取旧的 Home Assistant 令牌或 AppCode 时，临时填入旧版的 16 位密钥，重新保存后删除
-      # HUB_LEGACY_KEY: ""
     volumes:
       # 配置密钥文件；不用 MySQL 时还存放 SQLite 数据库。必须在本机磁盘上
       - ./data:/data

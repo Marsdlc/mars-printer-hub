@@ -1,6 +1,5 @@
--- Mars Printer Hub MySQL 初始结构，等价于 v4.0.x 迁移 V1~V35 执行后的最终状态。
--- 新迁移写在本目录，版本号从 V2 开始，并在 sqlite/ 中同步一份（阶段二）。
--- 老库由 LegacySchemaTakeover 接管，不会执行本脚本。
+-- Mars Printer Hub MySQL 初始结构，与 ../sqlite/V1__init.sql 等价。
+-- 新迁移必须在 mysql/ 和 sqlite/ 中各写一份，版本号一致。
 
 SET NAMES utf8mb4;
 
@@ -41,7 +40,6 @@ CREATE TABLE `order_info` (
   `material_cost` decimal(10,2) DEFAULT '0.00' COMMENT '耗材成本',
   `electricity_cost` decimal(10,2) DEFAULT '0.00' COMMENT '电力成本',
   `logistics_cost` decimal(10,2) DEFAULT '0.00' COMMENT '物流成本',
-  `tracking_number` varchar(255) DEFAULT NULL COMMENT '物流单号',
   `design_cost` decimal(10,2) DEFAULT '0.00' COMMENT '设计成本',
   `labor_cost` decimal(10,2) DEFAULT '0.00' COMMENT '人工成本',
   `other_cost` decimal(10,2) DEFAULT '0.00' COMMENT '其他成本',

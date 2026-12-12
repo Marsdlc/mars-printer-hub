@@ -24,7 +24,7 @@ jobs:
           # 单元测试、SQLite 持久层测试和整应用测试
           - db: sqlite
             groups: -DexcludedGroups=mysql
-          # MySQL 持久层、结构一致性、老库接管和整应用测试
+          # MySQL 持久层、结构一致性和整应用测试
           - db: mysql
             groups: -Dgroups=mysql,app,docker
     env:

@@ -47,7 +47,6 @@ CREATE TABLE order_info
     material_cost NUMERIC(10,2) DEFAULT 0.00, -- 耗材成本
     electricity_cost NUMERIC(10,2) DEFAULT 0.00, -- 电力成本
     logistics_cost NUMERIC(10,2) DEFAULT 0.00, -- 物流成本
-    tracking_number VARCHAR(255), -- 物流单号
     design_cost NUMERIC(10,2) DEFAULT 0.00, -- 设计成本
     labor_cost NUMERIC(10,2) DEFAULT 0.00, -- 人工成本
     other_cost NUMERIC(10,2) DEFAULT 0.00, -- 其他成本

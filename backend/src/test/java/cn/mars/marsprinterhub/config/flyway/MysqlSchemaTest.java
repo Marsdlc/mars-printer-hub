@@ -8,7 +8,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 结构清单的解析和比对，不需要数据库。 */
+/** 结构比对，不需要数据库。 */
 class MysqlSchemaTest {
 
     @Test
@@ -20,13 +20,6 @@ class MysqlSchemaTest {
         assertThat(MysqlSchema.normalizeType("tinyint(1)")).isEqualTo("tinyint(1)");
         assertThat(MysqlSchema.normalizeType("decimal(10,2)")).isEqualTo("decimal(10,2)");
         assertThat(MysqlSchema.normalizeType("varchar(100)")).isEqualTo("varchar(100)");
-    }
-
-    @Test
-    void manifestRoundTrips() {
-        MysqlSchema manifest = MysqlSchema.loadManifest();
-        assertThat(manifest.tables()).contains("user", "printers", "spools", "order_info");
-        assertThat(MysqlSchema.parse(manifest.format().lines().toList())).isEqualTo(manifest);
     }
 
     @Test

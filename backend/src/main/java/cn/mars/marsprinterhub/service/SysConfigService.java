@@ -39,7 +39,6 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
     private static final String NOTIFICATION_TEMPLATE_SETTINGS_KEY = "notification_template_settings";
     private static final String DEVICE_SETTINGS_KEY = "device_settings";
     private static final String REMOTE_CONFIG_URLS_KEY = "remote_config_urls";
-    private static final String ALIYUN_MARKET_APP_CODE = "aliyun_market_app_code";
     private static final String HOME_ASSISTANT_BASE_URL = "home_assistant_base_url";
     private static final String HOME_ASSISTANT_API_KEY = "home_assistant_api_key";
     private static final String HOME_ASSISTANT_SCALE_ENTITY_ID = "home_assistant_scale_entity_id";
@@ -176,34 +175,6 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
         Map<String, String> existingUrls = loadFromDb(REMOTE_CONFIG_URLS_KEY, new TypeReference<>() {});
         existingUrls.putAll(urls);
         saveToDb(REMOTE_CONFIG_URLS_KEY, existingUrls);
-    }
-
-    // ==================== 阿里云市场 AppCode 配置 ====================
-
-    public void saveAliyunMarketAppCode(String appCode) {
-        if (StrUtil.isNotBlank(appCode)) {
-            SysAppConfig config = new SysAppConfig();
-            config.setConfigKey(ALIYUN_MARKET_APP_CODE);
-            config.setConfigValue(encryptAppCode(appCode));
-            boolean saved = this.saveOrUpdate(config);
-            ThrowUtils.throwIf(!saved, ErrorCode.SYSTEM_ERROR, "保存 AppCode 失败");
-        }
-    }
-
-    public AliyunMarketAppCodeVO getAliyunMarketAppCodeInfo() {
-        SysAppConfig config = this.getById(ALIYUN_MARKET_APP_CODE);
-        if (config == null || StrUtil.isBlank(config.getConfigValue())) {
-            return new AliyunMarketAppCodeVO(null);
-        }
-
-        String rawAppCode = decryptAppCode(config.getConfigValue());
-        return new AliyunMarketAppCodeVO(MaskUtils.mask(rawAppCode));
-    }
-
-    public String getAliyunMarketAppCode() {
-        SysAppConfig config = this.getById(ALIYUN_MARKET_APP_CODE);
-        ThrowUtils.throwIf(config == null || StrUtil.isBlank(config.getConfigValue()), ErrorCode.NOT_FOUND_ERROR, "阿里云市场 AppCode 未配置");
-        return decryptAppCode(config.getConfigValue());
     }
 
     // ==================== Home Assistant 配置 ====================
@@ -376,14 +347,6 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
         saveToDb(configKey, settings);
     }
 
-    private String encryptAppCode(String appCode) {
-        return crypto.encrypt(appCode);
-    }
-
-    private String decryptAppCode(String encryptedAppCode) {
-        return decryptSecret(encryptedAppCode, "读取 AppCode 失败", "解密阿里云市场 AppCode 失败");
-    }
-
     private void savePlainConfig(String configKey, String value, String errorMessage) {
         SysAppConfig config = new SysAppConfig();
         config.setConfigKey(configKey);
@@ -487,12 +450,6 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
         private String key;
         private String name;
         private Boolean enabled;
-    }
-
-    @Data
-    @AllArgsConstructor
-    public static class AliyunMarketAppCodeVO {
-        private String appCode;
     }
 
     @Data

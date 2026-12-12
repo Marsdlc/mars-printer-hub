@@ -27,7 +27,6 @@ import {
     ArrowUpFromLine,
     Info,
     Wallet,
-    Truck,
     FolderOpen,
     History,
     Settings,
@@ -59,7 +58,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import {
     getOrder, updateOrder, deleteOrder, updateStatus, getOrderPrintDuration,
-    updateOrderOtherCost, bindRecords, unbindRecord, updateOrderAssets, updateTrackingNumber, queryLogistics, adjustQuantity
+    updateOrderOtherCost, bindRecords, unbindRecord, updateOrderAssets, adjustQuantity
 } from '@/api/orderInfo'
 import { listSpoolUsedRecordByOrderId, listSpoolUsedRecordPage } from '@/api/record'
 import { FormattedTime } from '@/components/ui/formatted-time'
@@ -108,24 +107,6 @@ function SectionCard({
             <div className={cn('flex-1 p-5', contentClassName)}>{children}</div>
         </section>
     )
-}
-
-const formatLogisticsTimestamp = (time?: number, timeDesc?: string | null) => {
-    if (timeDesc) return timeDesc
-    if (typeof time !== 'number' || Number.isNaN(time)) return '-'
-
-    const date = new Date(time)
-    if (Number.isNaN(date.getTime())) return '-'
-
-    const pad = (value: number) => String(value).padStart(2, '0')
-    const year = date.getFullYear()
-    const month = pad(date.getMonth() + 1)
-    const day = pad(date.getDate())
-    const hours = pad(date.getHours())
-    const minutes = pad(date.getMinutes())
-    const seconds = pad(date.getSeconds())
-
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
 }
 
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -200,12 +181,6 @@ export default function OrderDetailView() {
     const [costLoading, setCostLoading] = useState(false)
     const [printDuration, setPrintDuration] = useState(0)
     const [costForm, setCostForm] = useState<{ powerConsumption?: number, electricityFee?: number, laborHourlyRate?: number, logisticsCost?: number, designCost?: number, otherCost?: number }>({ powerConsumption: 300, electricityFee: 0.5, laborHourlyRate: 0, logisticsCost: 0, designCost: 0, otherCost: 0 })
-    const [trackingNumber, setTrackingNumber] = useState('')
-    const [trackingEdit, setTrackingEdit] = useState(false)
-    const [trackingSaveLoading, setTrackingSaveLoading] = useState(false)
-    const [logisticsLoading, setLogisticsLoading] = useState(false)
-    const [logisticsDialogOpen, setLogisticsDialogOpen] = useState(false)
-    const [logisticsResult, setLogisticsResult] = useState<API.DataBody | null>(null)
 
     /* ── Batch bind modal ── */
     const [batchOpen, setBatchOpen] = useState(false)
@@ -273,10 +248,6 @@ export default function OrderDetailView() {
         () => currentPageRecordIds.length > 0 && currentPageRecordIds.every((id) => selectedIds.includes(id)),
         [currentPageRecordIds, selectedIds],
     )
-    const primaryExpressInfo = useMemo(
-        () => logisticsResult?.info?.[0] ?? null,
-        [logisticsResult],
-    )
 
     const statusText = getStatusText(order?.status)
     const canChangeStatus = order?.status === 1 || order?.status === 4
@@ -300,10 +271,6 @@ export default function OrderDetailView() {
     }, [orderId])
 
     useEffect(() => { fetchDetail(); fetchHistory() }, [fetchDetail, fetchHistory])
-    useEffect(() => {
-        setTrackingNumber(order?.trackingNumber ?? '')
-        setTrackingEdit(false)
-    }, [order?.trackingNumber])
 
     /* ── Status change ── */
     const handleStatusChange = useCallback(async (newStatus: number) => {
@@ -405,67 +372,6 @@ export default function OrderDetailView() {
         } catch (error) { showRequestError(error, '保存成本失败') }
         finally { setCostLoading(false) }
     }, [order, costForm, laborCost, electricityCost, fetchDetail])
-
-    const handleSaveTrackingNumber = useCallback(async () => {
-        const nextTrackingNumber = trackingNumber.trim()
-        if (!order?.id) return
-        if ((order.trackingNumber ?? '') === nextTrackingNumber) {
-            setTrackingEdit(false)
-            return
-        }
-
-        setTrackingSaveLoading(true)
-        try {
-            await updateTrackingNumber({
-                id: order.id,
-                trackingNumber: nextTrackingNumber || undefined,
-            })
-            setOrder((prev) => prev ? { ...prev, trackingNumber: nextTrackingNumber } : prev)
-            setTrackingNumber(nextTrackingNumber)
-            setTrackingEdit(false)
-            toast.success('物流单号已保存')
-        } catch (error) {
-            showRequestError(error, '保存物流单号失败')
-        } finally {
-            setTrackingSaveLoading(false)
-        }
-    }, [order, trackingNumber])
-
-    const startEditTrackingNumber = useCallback(() => {
-        setTrackingNumber(order?.trackingNumber ?? '')
-        setTrackingEdit(true)
-    }, [order?.trackingNumber])
-
-    const cancelEditTrackingNumber = useCallback(() => {
-        setTrackingNumber(order?.trackingNumber ?? '')
-        setTrackingEdit(false)
-    }, [order?.trackingNumber])
-
-    const handleQueryLogistics = useCallback(async () => {
-        const expressNo = trackingNumber.trim()
-        if (!order?.id || !expressNo) {
-            toast.warning('请输入物流单号')
-            return
-        }
-
-        setLogisticsLoading(true)
-        try {
-            const res = await queryLogistics({ number: expressNo })
-            const logisticsData = res.data?.data
-
-            if (!logisticsData?.success || !logisticsData.data?.info?.length) {
-                toast.error(logisticsData?.msg || '查询物流信息失败')
-                return
-            }
-
-            setLogisticsResult(logisticsData.data)
-            setLogisticsDialogOpen(true)
-        } catch (error) {
-            showRequestError(error, '查询物流信息失败')
-        } finally {
-            setLogisticsLoading(false)
-        }
-    }, [order?.id, trackingNumber])
 
     /* ── Batch bind ── */
     const fetchUnbound = useCallback(async (pag = unboundPag, title = unboundSearch) => {
@@ -928,7 +834,7 @@ export default function OrderDetailView() {
                     </div>
                 </SectionCard>
 
-                <SectionCard icon={Wallet} title="财务信息" className="lg:col-span-2">
+                <SectionCard icon={Wallet} title="财务信息" className="lg:col-span-3">
                     <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <FeatureHighlight
                             title="总收入"
@@ -980,72 +886,6 @@ export default function OrderDetailView() {
                                 <span className="text-sm font-medium tabular-nums text-foreground">¥{order?.otherCost?.toFixed(2) ?? '0.00'}</span>
                             </div>
                         </div>
-                    </div>
-                </SectionCard>
-
-                <SectionCard
-                    icon={Truck}
-                    title="物流信息"
-                    action={
-                        isIntranet && (
-                            <Button variant="ghost" size="sm" onClick={handleQueryLogistics} disabled={!order || logisticsLoading} className="h-7 cursor-pointer text-xs">
-                                {logisticsLoading ? <Loader2 size={12} className="animate-spin" /> : <Search size={12} />}
-                                查询物流
-                            </Button>
-                        )
-                    }
-                >
-                    <div className="space-y-2">
-                        <Label htmlFor="tracking-number" className="text-xs text-muted-foreground">物流单号</Label>
-                        {trackingEdit ? (
-                            <div className="flex items-center gap-1.5">
-                                <Input
-                                    id="tracking-number"
-                                    value={trackingNumber}
-                                    onChange={(e) => setTrackingNumber(e.target.value)}
-                                    placeholder="请输入物流单号"
-                                    className="h-9"
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') handleSaveTrackingNumber()
-                                        if (e.key === 'Escape') cancelEditTrackingNumber()
-                                    }}
-                                    autoFocus
-                                    disabled={trackingSaveLoading}
-                                />
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 cursor-pointer text-emerald-600 hover:text-emerald-700"
-                                    onClick={handleSaveTrackingNumber}
-                                    disabled={trackingSaveLoading}
-                                >
-                                    {trackingSaveLoading ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-destructive"
-                                    onClick={cancelEditTrackingNumber}
-                                    disabled={trackingSaveLoading}
-                                >
-                                    <X size={14} />
-                                </Button>
-                            </div>
-                        ) : (
-                            <div
-                                className="group flex min-h-9 cursor-pointer items-center gap-1 rounded-md border border-input bg-background px-3 py-2 transition-colors hover:border-primary/50"
-                                onClick={startEditTrackingNumber}
-                            >
-                                {order?.trackingNumber ? (
-                                    <span className="text-sm font-medium text-foreground">{order.trackingNumber}</span>
-                                ) : (
-                                    <span className="text-sm text-muted-foreground/70 group-hover:text-muted-foreground">
-                                        点击输入物流单号
-                                    </span>
-                                )}
-                                <Edit size={13} className="ml-auto text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                            </div>
-                        )}
                     </div>
                 </SectionCard>
 
@@ -1363,99 +1203,6 @@ export default function OrderDetailView() {
                         <Button variant="outline" onClick={() => setCostOpen(false)} className="cursor-pointer">取消</Button>
                         <Button onClick={handleSaveCost} disabled={costLoading} className="cursor-pointer">{costLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} 保存</Button>
                     </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            <Dialog open={logisticsDialogOpen} onOpenChange={setLogisticsDialogOpen}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>物流信息</DialogTitle>
-                        <DialogDescription className="sr-only">查看物流最新状态和完整流程</DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                        <div className="rounded-xl border border-border bg-muted/30 p-4">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="space-y-1">
-                                    <p className="text-base font-semibold text-foreground">
-                                        {primaryExpressInfo?.logisticsStatusText || primaryExpressInfo?.logisticsStatusDesc || '暂无状态'}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {primaryExpressInfo?.theLastMessage || '暂无最新物流描述'}
-                                    </p>
-                                </div>
-                                <span className="rounded bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                                    {primaryExpressInfo?.logisticsCompanyName || '未知物流公司'}
-                                </span>
-                            </div>
-                            <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
-                                <div>物流单号：<span className="font-mono text-foreground">{primaryExpressInfo?.mailNo || trackingNumber || '-'}</span></div>
-                                <div>最后更新时间：<span className="text-foreground">{primaryExpressInfo?.theLastTime || '-'}</span></div>
-                                <div>预计耗时：<span className="text-foreground">{primaryExpressInfo?.takeTime || '-'}</span></div>
-                            </div>
-                        </div>
-
-                        <div className="themed-scrollbar max-h-[420px] overflow-y-auto pr-1">
-                            {logisticsResult?.info && logisticsResult.info.length > 0 ? (
-                                <div className="space-y-6">
-                                    {logisticsResult.info.map((expressInfo, expressIndex) => (
-                                        <div key={`${expressInfo.mailNo ?? expressIndex}`} className="space-y-3">
-                                            {logisticsResult.info!.length > 1 && (
-                                                <div className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm">
-                                                    <span className="text-muted-foreground">物流单号：</span>
-                                                    <span className="font-mono text-foreground">{expressInfo.mailNo || '-'}</span>
-                                                </div>
-                                            )}
-                                            {expressInfo.logisticsTraceDetailList && expressInfo.logisticsTraceDetailList.length > 0 ? (
-                                                <div className="space-y-0">
-                                                    {[...expressInfo.logisticsTraceDetailList]
-                                                        .sort((a, b) => (b.time ?? 0) - (a.time ?? 0))
-                                                        .map((item, index, sortedList) => (
-                                                        <div key={`${expressInfo.mailNo ?? expressIndex}-${item.timeDesc ?? item.time ?? index}`} className="flex gap-3">
-                                                            <div className="flex w-4 flex-col items-center">
-                                                                <span className={cn(
-                                                                    'mt-1 h-2.5 w-2.5 rounded-full',
-                                                                    index === 0 ? 'bg-primary' : 'bg-muted-foreground/30',
-                                                                )} />
-                                                                {index !== sortedList.length - 1 && (
-                                                                    <span className="mt-1 w-px flex-1 bg-border" />
-                                                                )}
-                                                            </div>
-                                                            <div className="flex-1 pb-5">
-                                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                                    <span className={cn(
-                                                                        'text-sm font-medium',
-                                                                        index === 0 ? 'text-foreground' : 'text-muted-foreground',
-                                                                    )}>
-                                                                        {item.desc || item.logisticsStatusText || item.subLogisticsStatusText || '暂无轨迹描述'}
-                                                                    </span>
-                                                                    {item.logisticsStatusText && (
-                                                                        <span className="rounded bg-muted text-muted-foreground px-2 py-0.5 text-[11px] text-muted-foreground">
-                                                                            {item.logisticsStatusText}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <div className="mt-1 text-xs text-muted-foreground">
-                                                                    {formatLogisticsTimestamp(item.time, item.timeDesc)}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <div className="rounded-lg border border-dashed bg-muted/20 py-6 text-center text-sm text-muted-foreground">
-                                                    暂无完整物流轨迹
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="rounded-lg border border-dashed bg-muted/20 py-10 text-center text-sm text-muted-foreground">
-                                    暂无完整物流轨迹
-                                </div>
-                            )}
-                        </div>
-                    </div>
                 </DialogContent>
             </Dialog>
 

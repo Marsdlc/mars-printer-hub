@@ -211,7 +211,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- 迁移与老库接管测试，本机没有 Docker 时自动跳过 -->
+        <!-- MySQL 迁移测试，本机没有 Docker 时自动跳过 -->
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>junit-jupiter</artifactId>

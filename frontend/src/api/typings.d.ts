@@ -24,21 +24,6 @@ declare namespace API {
     state?: number;
   };
 
-  type AliyunMarketAppCodeSaveDTO = {
-    appCode?: string;
-  };
-
-  type AliyunMarketAppCodeVO = {
-    appCode?: string;
-  };
-
-  type AliyunMarketExpressQueryResponseDTO = {
-    msg?: string;
-    success?: boolean;
-    code?: number;
-    data?: DataBody;
-  };
-
   type AmsBindRequest = {
     amsId: number;
     slotNo: number;
@@ -158,7 +143,6 @@ declare namespace API {
     versionInfo?: BambuVersionInfo;
     empty?: boolean;
     coolingFanSpeedPercentage?: number;
-    chamberFanSpeedPercentage?: number;
     auxFanSpeedPercentage?: number;
     secondaryAuxFanSpeedPercentage?: number;
     mc_percent?: number;
@@ -220,18 +204,6 @@ declare namespace API {
 
   type BambuVersionInfo = {
     modules?: Module[];
-  };
-
-  type BaseResponseAliyunMarketAppCodeVO = {
-    code?: number;
-    data?: AliyunMarketAppCodeVO;
-    message?: string;
-  };
-
-  type BaseResponseAliyunMarketExpressQueryResponseDTO = {
-    code?: number;
-    data?: AliyunMarketExpressQueryResponseDTO;
-    message?: string;
   };
 
   type BaseResponseAmsStatus = {
@@ -588,11 +560,6 @@ declare namespace API {
     backupDownloadSupported?: boolean;
   };
 
-  type DataBody = {
-    orderNo?: string;
-    info?: ExpressInfo[];
-  };
-
   type deleteDraftParams = {
     /** 草稿 ID */
     id: string;
@@ -680,21 +647,6 @@ declare namespace API {
     dryDuration?: number;
     dryFilament?: string;
     dryTemperature?: number;
-  };
-
-  type ExpressInfo = {
-    cpCode?: string;
-    theLastTime?: string;
-    mailNo?: string;
-    theLastMessage?: string;
-    cpMobile?: string;
-    logisticsCompanyName?: string;
-    cpUrl?: string;
-    takeTime?: string;
-    logisticsStatusDesc?: string;
-    logisticsStatus?: string;
-    logisticsStatusText?: string;
-    logisticsTraceDetailList?: LogisticsTraceDetail[];
   };
 
   type Extruder = {
@@ -897,24 +849,18 @@ declare namespace API {
   };
 
   type IPageOrderVO = {
-    size?: number;
-    current?: number;
     total?: number;
     records?: OrderVO[];
     pages?: number;
   };
 
   type IPageSpoolUsedRecordVO = {
-    size?: number;
-    current?: number;
     total?: number;
     records?: SpoolUsedRecordVO[];
     pages?: number;
   };
 
   type IPageSpoolVO = {
-    size?: number;
-    current?: number;
     total?: number;
     records?: SpoolVO[];
     pages?: number;
@@ -992,18 +938,6 @@ declare namespace API {
   type listSpoolUsedSnapshotParams = {
     /** 记录id */
     recordId: number;
-  };
-
-  type LogisticsTraceDetail = {
-    areaCode?: string;
-    areaName?: string;
-    subLogisticsStatus?: string;
-    time?: number;
-    timeDesc?: string;
-    logisticsStatus?: string;
-    logisticsStatusText?: string;
-    subLogisticsStatusText?: string;
-    desc?: string;
   };
 
   type Module = {
@@ -1144,11 +1078,6 @@ declare namespace API {
     totalProfit?: number;
   };
 
-  type OrderTrackingNumberUpdateDTO = {
-    id: number;
-    trackingNumber?: string;
-  };
-
   type OrderUnbindRecordDTO = {
     orderId?: number;
     recordId?: number;
@@ -1176,7 +1105,6 @@ declare namespace API {
     materialCost?: number;
     electricityCost?: number;
     logisticsCost?: number;
-    trackingNumber?: string;
     designCost?: number;
     laborCost?: number;
     otherCost?: number;
@@ -1311,12 +1239,6 @@ declare namespace API {
 
   type PublicAccessUrlVO = {
     publicAccessUrl?: string;
-  };
-
-  type queryLogisticsParams = {
-    number: string;
-    type?: string;
-    mobile?: string;
   };
 
   type readLogContentParams = {

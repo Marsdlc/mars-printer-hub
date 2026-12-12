@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Check, Database, Download, Edit, ExternalLink, Fingerprint, Globe, Home, KeyRound, Link2, Loader2, ShoppingBag, UserPlus, X } from 'lucide-react'
+import { Check, Database, Download, Edit, Fingerprint, Globe, Home, KeyRound, Link2, Loader2, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
-    getAliyunMarketAppCodeInfo,
     getHomeAssistantConfigInfo,
     getOpenRegistrationConfigInfo,
     getPasskeyConfigInfo,
     getPublicAccessUrlInfo,
-    saveAliyunMarketAppCode,
     saveHomeAssistantConfig,
     saveOpenRegistrationConfig,
     savePasskeyConfig,
@@ -25,8 +23,6 @@ import { cn } from '@/lib/utils'
 import { filenameFromContentDisposition, readBlobErrorMessage, saveBlob } from '@/utils/fileDownload'
 
 type FormState = {
-    appCode: string
-    appCodeMasked: string
     homeAssistantBaseUrl: string
     homeAssistantApiKey: string
     homeAssistantApiKeyMasked: string
@@ -212,7 +208,7 @@ function DatabaseSection() {
                 )}
             </div>
             <p className="text-[11px] text-muted-foreground">
-                备份含账号、设备和订单数据，请妥善保管。Home Assistant 令牌和阿里云市场 AppCode 需配合原来的配置密钥（数据目录中的 hub-config.key 或 HUB_CONFIG_KEY）才能读取。会话和进行中的任务保存在 Redis，不在备份内。
+                备份含账号、设备和订单数据，请妥善保管。Home Assistant 令牌需配合原来的配置密钥（数据目录中的 hub-config.key 或 HUB_CONFIG_KEY）才能读取。会话和进行中的任务保存在 Redis，不在备份内。
             </p>
         </SectionCard>
     )
@@ -224,14 +220,11 @@ export default function SystemGeneralConfigPanel() {
     const { loginUser } = useLoginUserStore()
     const isIntranet = loginUser.isIntranet === true
     const [loading, setLoading] = useState(false)
-    const [savingAliyun, setSavingAliyun] = useState(false)
     const [savingHomeAssistant, setSavingHomeAssistant] = useState(false)
     const [savingOpenRegistration, setSavingOpenRegistration] = useState(false)
     const [savingPublicAccessUrl, setSavingPublicAccessUrl] = useState(false)
     const [savingPasskey, setSavingPasskey] = useState(false)
     const [form, setForm] = useState<FormState>({
-        appCode: '',
-        appCodeMasked: '',
         homeAssistantBaseUrl: '',
         homeAssistantApiKey: '',
         homeAssistantApiKeyMasked: '',
@@ -241,7 +234,6 @@ export default function SystemGeneralConfigPanel() {
         passkeyRpId: '',
         passkeyOrigins: '',
     })
-    const [editingAliyun, setEditingAliyun] = useState(false)
     const [editingHomeAssistant, setEditingHomeAssistant] = useState(false)
     const [editingPublicAccessUrl, setEditingPublicAccessUrl] = useState(false)
     const [editingPasskey, setEditingPasskey] = useState(false)
@@ -250,16 +242,13 @@ export default function SystemGeneralConfigPanel() {
         setLoading(true)
         try {
             const requests = [
-                getAliyunMarketAppCodeInfo(),
                 isIntranet ? getHomeAssistantConfigInfo() : Promise.resolve({ data: { data: null } }),
                 getOpenRegistrationConfigInfo(),
                 getPublicAccessUrlInfo(),
                 getPasskeyConfigInfo(),
             ] as const
-            const [aliyunRes, homeAssistantRes, openRegistrationRes, publicAccessUrlRes, passkeyRes] = await Promise.all(requests)
+            const [homeAssistantRes, openRegistrationRes, publicAccessUrlRes, passkeyRes] = await Promise.all(requests)
             setForm({
-                appCode: '',
-                appCodeMasked: aliyunRes.data?.data?.appCode || '',
                 homeAssistantBaseUrl: homeAssistantRes.data?.data?.baseUrl || '',
                 homeAssistantApiKey: '',
                 homeAssistantApiKeyMasked: homeAssistantRes.data?.data?.apiKey || '',
@@ -279,27 +268,6 @@ export default function SystemGeneralConfigPanel() {
     useEffect(() => {
         fetchConfig()
     }, [fetchConfig])
-
-    const handleSaveAliyun = useCallback(async () => {
-        setSavingAliyun(true)
-        try {
-            const nextAppCode = form.appCode.trim()
-            await saveAliyunMarketAppCode({
-                appCode: nextAppCode || undefined,
-            })
-            setForm((prev) => ({
-                ...prev,
-                appCode: '',
-                appCodeMasked: nextAppCode || prev.appCodeMasked,
-            }))
-            setEditingAliyun(false)
-            toast.success('配置保存成功')
-        } catch (error) {
-            showRequestError(error, '配置保存失败')
-        } finally {
-            setSavingAliyun(false)
-        }
-    }, [form.appCode])
 
     const handleSaveHomeAssistant = useCallback(async () => {
         if (!form.homeAssistantBaseUrl.trim()) {
@@ -344,11 +312,6 @@ export default function SystemGeneralConfigPanel() {
             setSavingOpenRegistration(false)
         }
     }, [])
-
-    const cancelAliyunEdit = useCallback(async () => {
-        setEditingAliyun(false)
-        await fetchConfig()
-    }, [fetchConfig])
 
     const cancelHomeAssistantEdit = useCallback(async () => {
         setEditingHomeAssistant(false)
@@ -421,57 +384,8 @@ export default function SystemGeneralConfigPanel() {
         await fetchConfig()
     }, [fetchConfig])
 
-    const openUrl = useCallback((url: string) => {
-        window.open(url, '_blank')
-    }, [])
-
     return (
         <div className={cn('grid grid-cols-1 gap-4 p-5 xl:grid-cols-2', loading && 'opacity-70')}>
-            {/* ── 阿里云市场 ── */}
-            <SectionCard icon={ShoppingBag} title="阿里云市场">
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="cursor-pointer"
-                        onClick={() => openUrl('https://market.aliyun.com/detail/cmapi00054337#sku=yuncode4833700002')}
-                    >
-                        <ExternalLink size={13} /> 市场商品页
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="cursor-pointer"
-                        onClick={() => openUrl('https://marketnext.console.aliyun.com/bizlist')}
-                    >
-                        <ExternalLink size={13} /> AppCode 管理页
-                    </Button>
-                </div>
-
-                <div className="space-y-1.5">
-                    <FieldLabel hint="加密保存、脱敏显示">AppCode</FieldLabel>
-                    <InlineEditField
-                        icon={KeyRound}
-                        editing={editingAliyun}
-                        value={form.appCode}
-                        displayValue={form.appCodeMasked}
-                        placeholder="请输入阿里云市场 AppCode"
-                        saving={savingAliyun}
-                        disabled={loading || savingAliyun}
-                        autoFocus
-                        onStartEdit={() => {
-                            setForm((prev) => ({ ...prev, appCode: '' }))
-                            setEditingAliyun(true)
-                        }}
-                        onSave={handleSaveAliyun}
-                        onCancel={() => void cancelAliyunEdit()}
-                        onChange={(v) => setForm((prev) => ({ ...prev, appCode: v }))}
-                    />
-                </div>
-            </SectionCard>
-
             {/* ── Home Assistant ── */}
             {isIntranet && (
                 <SectionCard icon={Home} title="Home Assistant">
