@@ -2,11 +2,10 @@ package cn.mars.marsprinterhub.processor;
 
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
-import cn.mars.marsprinterhub.manager.ObjectStorageManager;
+import cn.mars.marsprinterhub.service.ObjectStorageService;
 import cn.mars.marsprinterhub.utils.RedisUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -20,8 +19,8 @@ import static cn.mars.marsprinterhub.utils.DateUtils.formatTimestamp;
 @Slf4j
 public class DeviceTaskProcessor {
 
-    @Autowired(required = false)
-    private ObjectStorageManager objectStorageManager;
+    @Resource
+    private ObjectStorageService storage;
 
     @Resource
     private RedisUtils redisUtils;
@@ -34,7 +33,7 @@ public class DeviceTaskProcessor {
      * @param coverUrl 封面URL（来自BambuCloudService获取的任务信息）
      */
     public void saveTaskCoverUrl(String deviceId, String coverUrl) {
-        if (objectStorageManager == null || !objectStorageManager.isAvailable()) {
+        if (!storage.isAvailable()) {
             log.warn("对象存储未配置，跳过封面上传");
             return;
         }
@@ -62,16 +61,10 @@ public class DeviceTaskProcessor {
         }
     }
 
-    private String uploadFromUrl(String fileUrl, String cosKey) {
+    private String uploadFromUrl(String fileUrl, String objectKey) {
         try (HttpResponse response = HttpRequest.get(fileUrl).execute();
              InputStream in = response.bodyStream()) {
-            boolean success = objectStorageManager.putObject(cosKey, in, response.contentLength());
-            if (success) {
-                return objectStorageManager.getUrl(cosKey);
-            } else {
-                log.error("上传文件失败: 对象存储操作失败");
-                return "";
-            }
+            return storage.upload(objectKey, in, response.contentLength());
         } catch (Exception e) {
             log.error("上传文件失败: {}", e.getClass().getSimpleName());
             return "";

@@ -23,7 +23,7 @@ services:
       SPRING_DATASOURCE_USERNAME: printer_hub
       SPRING_DATASOURCE_PASSWORD: change-me
       BAMBU_INTRANET: "true"
-      # 加密 Home Assistant 令牌的密钥。留空时自动生成到 ./data/hub-config.key
+      # 加密 Home Assistant 令牌和对象存储配置的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
     volumes:
       # 配置密钥文件；不用 MySQL 时还存放 SQLite 数据库。必须在本机磁盘上

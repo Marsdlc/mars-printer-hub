@@ -15,7 +15,7 @@ Mars Printer Hub is a Spring Boot backend for managing Bambu Lab 3D printers —
 - **Auth:** Sa-Token 1.44.0 + WebAuthn/Passkey (Yubico)
 - **Real-time:** MQTT (Eclipse Paho) for device comms, SSE for frontend push
 - **API Docs:** Knife4j (OpenAPI 3)
-- **Object Storage:** Tencent COS / Cloudflare R2 / RustFS (S3-compatible), auto-selected
+- **Object Storage:** Tencent COS / Cloudflare R2 / RustFS (S3-compatible), configured in system settings
 - **Deploy:** Docker (Java 21 runtime + FFmpeg)
 
 ## Build & Run Commands
@@ -77,7 +77,7 @@ Base package: `cn.mars.marsprinterhub`
 - **Lombok everywhere:** All entities/DTOs use Lombok annotations (`@Data`, `@Builder`, etc.).
 - **Database selection:** `config/database/DatabaseEnvironmentPostProcessor` fills the datasource and Flyway location from `MPH_DB_TYPE` (inferred as MySQL from a `jdbc:mysql:`/`jdbc:mariadb:` `SPRING_DATASOURCE_URL`) and `MPH_SQLITE_PATH`. Dialect-specific SQL lives in mapper XML with `databaseId="mysql"` / `databaseId="sqlite"`; never use database-specific functions in Wrappers or `.apply()`. Keep network calls (Bambu cloud, HTTP) out of transactions: an SQLite write transaction locks the whole database. `create_time`/`update_time` are filled by `AuditTimeMetaObjectHandler` (`@TableField(fill = ...)`). `SysDatabaseController` lets admins download an SQLite snapshot made with `VACUUM INTO` (`DatabaseBackupService`); MySQL deployments use database tools. `CryptoUtils` takes `HUB_CONFIG_KEY` or generates `hub-config.key` next to the SQLite file (`MPH_CONFIG_KEY_FILE` overrides); startup refusals use `SchemaStartupException` so `SchemaStartupFailureAnalyzer` prints the Chinese reason and action.
 - **Flyway migrations:** Each dialect has its own folder, `src/main/resources/db/migration/mysql/` and `db/migration/sqlite/`, with matching versions. Until the first public launch the project is treated as new: change the schema by editing both `V1__init.sql` files directly (no V2), and recreate development databases afterwards because Flyway's checksum changes. There is no upgrade path from the old split v4.0.x deployment; migrating those users will be designed separately before launch. `MysqlInitSchemaTest` checks the SQLite schema against the MySQL one with the type mapping documented in `sqlite/V1__init.sql`. History lives in `mph_schema_history`; Spring Boot's default Flyway strategy runs `migrate()`, never `repair()`.
-- **Object storage strategy:** Conditional bean loading picks the first available backend (COS > R2 > RustFS > NoOp).
+- **Object storage strategy:** `ObjectStorageService` saves one encrypted configuration in `sys_app_config` and switches the active client on save. Legacy environment settings are imported only if no row exists (COS > R2 > RustFS).
 - **MQTT connection strategy:** Prefers local network connection to printers; falls back to Bambu cloud MQTT.
 - **Auth exclusions:** See SaTokenConfig for public routes. Open API routes use a separate API key check except /api/open/ping. SSE validates the login in its controller.
 - **Long serialization:** Jackson is configured to serialize `Long` as `String` to avoid JavaScript precision loss.

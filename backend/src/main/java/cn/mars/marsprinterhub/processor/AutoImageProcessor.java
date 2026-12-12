@@ -3,18 +3,17 @@ package cn.mars.marsprinterhub.processor;
 import cn.hutool.core.util.StrUtil;
 import cn.mars.marsprinterhub.bambu.mqtt.BambuMqttService;
 import cn.mars.marsprinterhub.bambu.service.BambuImageService;
-import cn.mars.marsprinterhub.manager.ObjectStorageManager;
 import cn.mars.marsprinterhub.model.entity.Printer;
 import cn.mars.marsprinterhub.model.enums.DeviceConfigItem;
 import cn.mars.marsprinterhub.model.enums.LedNodeEnum;
 import cn.mars.marsprinterhub.model.enums.PrinterModelEnum;
+import cn.mars.marsprinterhub.service.ObjectStorageService;
 import cn.mars.marsprinterhub.service.PrinterService;
 import cn.mars.marsprinterhub.service.SysConfigService;
 import cn.mars.marsprinterhub.utils.ImageConvertUtils;
 import cn.mars.marsprinterhub.utils.RedisUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -40,8 +39,8 @@ public class AutoImageProcessor {
     );
     @Resource
     private RedisUtils redisUtils;
-    @Autowired(required = false)
-    private ObjectStorageManager objectStorageManager;
+    @Resource
+    private ObjectStorageService storage;
     @Resource
     private BambuMqttService bambuMqttService;
     @Resource
@@ -56,7 +55,7 @@ public class AutoImageProcessor {
             log.info("开始处理自动图片处理任务");
 
             // 上传图片
-            if (objectStorageManager == null || !objectStorageManager.isAvailable()) {
+            if (!storage.isAvailable()) {
                 log.error("对象存储未配置或不可用，无法上传图片");
                 return;
             }
@@ -83,23 +82,22 @@ public class AutoImageProcessor {
                 return;
             }
 
-            boolean uploadResult;
+            String url;
 
             // 根据打印机型号来获取截图
             String model = printer.getModel();
             PrinterModelEnum printerModelEnum = PrinterModelEnum.getEnumByValue(model);
             // H3C/P3C 使用 RTSP 摄像头，且后端不向其发送任何写指令（含灯光控制）
             if (PRINTER_MODEL.contains(printerModelEnum) || PrinterModelEnum.usesToolRack(model, deviceId)) {
-                uploadResult = uploadSnapshotByH2D(printer.getIpAddress(), printer.getAccessCode(), ossKey);
+                url = uploadSnapshotByH2D(printer.getIpAddress(), printer.getAccessCode(), ossKey);
             } else {
-                uploadResult = uploadSnapshot(deviceId, printer.getIpAddress(), printer.getAccessCode(), ossKey);
+                url = uploadSnapshot(deviceId, printer.getIpAddress(), printer.getAccessCode(), ossKey);
             }
 
-            if (!uploadResult) {
+            if (url == null) {
                 log.error("图片上传失败");
                 return;
             }
-            String url = objectStorageManager.getUrl(ossKey);
 
             // 存入 redis
             redisUtils.hSet(key, field, url);
@@ -117,7 +115,7 @@ public class AutoImageProcessor {
         }
     }
 
-    private boolean uploadSnapshot(String deviceId, String ipAddress, String accessCode, String ossKey) {
+    private String uploadSnapshot(String deviceId, String ipAddress, String accessCode, String ossKey) {
         boolean deviceConfigEnabled = sysConfigService.isDeviceConfigEnabled(DeviceConfigItem.P1S_AUTO_OFF_LIGHT);
         if (deviceConfigEnabled) {
             // 先开灯
@@ -137,7 +135,7 @@ public class AutoImageProcessor {
         }
         if (image == null) {
             log.error("获取图片失败");
-            return false;
+            return null;
         }
         File tempImageFile = null;
         File webpFile = null;
@@ -146,30 +144,30 @@ public class AutoImageProcessor {
             webpFile = ImageConvertUtils.convertToWebp(tempImageFile);
             if (webpFile == null) {
                 log.error("jpeg 转 webp 失败");
-                return false;
+                return null;
             }
-            return objectStorageManager.putObject(ossKey, webpFile);
+            return storage.upload(ossKey, webpFile);
         } finally {
             ImageConvertUtils.deleteQuietly(tempImageFile);
             ImageConvertUtils.deleteQuietly(webpFile);
         }
     }
 
-    private boolean uploadSnapshotByH2D(String ipAddress, String accessCode, String ossKey) {
+    private String uploadSnapshotByH2D(String ipAddress, String accessCode, String ossKey) {
         File snapshotFile = null;
         File webpFile = null;
         try {
             snapshotFile = bambuImageService.captureImageByH2D(ipAddress, accessCode);
             if (snapshotFile == null) {
                 log.error("抓取截图失败");
-                return false;
+                return null;
             }
             webpFile = ImageConvertUtils.convertToWebp(snapshotFile);
             if (webpFile == null) {
                 log.error("png 转 webp 失败");
-                return false;
+                return null;
             }
-            return objectStorageManager.putObject(ossKey, webpFile);
+            return storage.upload(ossKey, webpFile);
         } finally {
             // 确保临时文件删除
             ImageConvertUtils.deleteQuietly(snapshotFile);

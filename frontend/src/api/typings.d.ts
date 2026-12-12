@@ -386,6 +386,12 @@ declare namespace API {
     message?: string;
   };
 
+  type BaseResponseObjectStorageConfigVO = {
+    code?: number;
+    data?: ObjectStorageConfigVO;
+    message?: string;
+  };
+
   type BaseResponseOpenDeviceInfoVO = {
     code?: number;
     data?: OpenDeviceInfoVO;
@@ -965,6 +971,30 @@ declare namespace API {
     errorMessage?: string;
     sendTime?: string;
     responseData?: Record<string, any>;
+  };
+
+  type ObjectStorageConfigSaveDTO = {
+    enabled: boolean;
+    provider?: "COS" | "R2" | "RUSTFS";
+    bucket?: string;
+    region?: string;
+    endpoint?: string;
+    accountId?: string;
+    publicUrl?: string;
+    accessKey?: string;
+    secretKey?: string;
+  };
+
+  type ObjectStorageConfigVO = {
+    enabled?: boolean;
+    provider?: string;
+    bucket?: string;
+    region?: string;
+    endpoint?: string;
+    accountId?: string;
+    publicUrl?: string;
+    credentialsConfigured?: boolean;
+    loadFailed?: boolean;
   };
 
   type OpenDeviceInfoVO = {

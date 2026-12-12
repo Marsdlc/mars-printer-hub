@@ -30,6 +30,35 @@ export async function saveHomeAssistantConfig(
   });
 }
 
+/** 获取对象存储配置 GET /sys/config/object-storage */
+export async function getObjectStorageConfig(options?: { [key: string]: any }) {
+  return request<API.BaseResponseObjectStorageConfigVO>(
+    "/sys/config/object-storage",
+    {
+      method: "GET",
+      ...(options || {}),
+    }
+  );
+}
+
+/** 保存对象存储配置 PUT /sys/config/object-storage */
+export async function saveObjectStorageConfig(
+  body: API.ObjectStorageConfigSaveDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseObjectStorageConfigVO>(
+    "/sys/config/object-storage",
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** 获取开放自由注册配置 GET /sys/config/open-registration */
 export async function getOpenRegistrationConfigInfo(options?: {
   [key: string]: any;

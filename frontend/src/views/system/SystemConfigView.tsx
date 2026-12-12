@@ -2,15 +2,16 @@ import React, { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { Bell, Cloud, Settings, KeyRound } from 'lucide-react'
+import { Bell, Cloud, HardDrive, Settings, KeyRound } from 'lucide-react'
 import NotificationConfigPanel from './notify/NotificationConfigPanel'
 import DeviceConfigPanel from './device/DeviceConfigPanel'
 import RemoteConfigPanel from './remote/RemoteConfigPanel'
 import SystemGeneralConfigPanel from './config/SystemGeneralConfigPanel'
+import ObjectStoragePanel from './storage/ObjectStoragePanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
-type TabKey = 'notification' | 'device' | 'sysconfig' | 'remote'
+type TabKey = 'notification' | 'device' | 'sysconfig' | 'storage' | 'remote'
 
 const menus: Array<{
     key: TabKey
@@ -20,6 +21,7 @@ const menus: Array<{
     { key: 'notification', label: '通知配置', icon: Bell },
     { key: 'device', label: '设备配置', icon: Settings },
     { key: 'sysconfig', label: '系统配置', icon: KeyRound },
+    { key: 'storage', label: '对象存储', icon: HardDrive },
     { key: 'remote', label: '远程配置', icon: Cloud },
 ]
 
@@ -27,6 +29,7 @@ export default function SystemConfigView() {
     const [active, setActive] = useState<TabKey>('notification')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const isIntranet = useLoginUserStore((s) => s.loginUser.isIntranet === true)
+    const isAdmin = useLoginUserStore((s) => s.loginUser.role === 'admin')
 
     if (!isIntranet) {
         return <Navigate to="/" replace />
@@ -48,6 +51,7 @@ export default function SystemConfigView() {
                 <aside className="rounded-xl border bg-card text-card-foreground shadow-xs h-fit p-2">
                     <TabsList className="h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
                         {menus.map((menu) => {
+                            if (menu.key === 'storage' && !isAdmin) return null
                             const Icon = menu.icon
                             const isActive = active === menu.key
                             return (
@@ -93,6 +97,11 @@ export default function SystemConfigView() {
                     <TabsContent value="sysconfig" className="m-0">
                         <SystemGeneralConfigPanel />
                     </TabsContent>
+                    {isAdmin && (
+                        <TabsContent value="storage" className="m-0">
+                            <ObjectStoragePanel />
+                        </TabsContent>
+                    )}
                     <TabsContent value="remote" className="m-0">
                         <RemoteConfigPanel />
                     </TabsContent>

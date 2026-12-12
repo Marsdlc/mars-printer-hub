@@ -234,20 +234,3 @@ bambu:
     startup-probe-timeout: 3s
     # 停止推流后的清理延迟
     cleanup-delay: 2s
-
-# 对象存储配置
-cos:
-  client:
-    enabled: false
-
-# RustFS 对象存储配置（兼容 S3 API）
-rustfs:
-  client:
-    # 是否启用 RustFS 存储
-    enabled: false
-
-# Cloudflare R2 对象存储配置（兼容 S3 API）
-r2:
-  client:
-    # 是否启用 R2 存储
-    enabled: false

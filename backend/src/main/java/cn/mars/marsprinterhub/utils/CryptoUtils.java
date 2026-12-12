@@ -22,7 +22,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Encrypts integration credentials (Home Assistant token) with the installation key.
+ * Encrypts Home Assistant tokens and object storage settings with the installation key.
  * The key comes from {@code HUB_CONFIG_KEY}; when unset, it is generated once and kept in
  * {@code MPH_CONFIG_KEY_FILE}, by default {@code hub-config.key} next to the SQLite file ({@code /data/hub-config.key}
  * in Docker, also in MySQL mode). It stays outside the database, so database dumps alone cannot decrypt the settings.
@@ -62,7 +62,7 @@ public final class CryptoUtils {
                 String stored = Files.readString(file).trim();
                 if (!stored.matches(KEY_PATTERN)) {
                     throw new SchemaStartupException("配置加密密钥文件 " + file + " 的内容无效",
-                            "从备份恢复该文件；或删除它，启动后在系统设置中重新填写 Home Assistant 令牌。");
+                            "请从备份恢复密钥文件。若使用新密钥，需在系统设置中重新填写 Home Assistant 令牌和对象存储配置。");
                 }
                 return stored;
             }

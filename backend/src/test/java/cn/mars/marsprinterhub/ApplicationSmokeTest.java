@@ -34,7 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "mph.sqlite.path=target/test-sqlite/${random.uuid}/app.db",
-        "bambu.mqtt.init-all=false"
+        "bambu.mqtt.init-all=false",
+        "cos.client.enabled=false", "r2.client.enabled=false", "rustfs.client.enabled=false"
 })
 class ApplicationSmokeTest {
 
@@ -79,6 +80,7 @@ class ApplicationSmokeTest {
         String token = (String) call(HttpMethod.POST, "/api/user/login", admin, null).get("data");
         assertThat(token).isNotBlank();
         assertThat(data(call(HttpMethod.GET, "/api/user/current", null, token)).get("role")).isEqualTo("admin");
+        verifyObjectStorageSettings(token);
 
         Map<String, Object> spool = Map.of("name", "PLA Basic", "materialType", "PLA", "netWeight", 1000,
                 "spoolWeight", 200, "usedWeight", 123.45, "price", 59.9, "num", 2);
@@ -99,6 +101,28 @@ class ApplicationSmokeTest {
 
         assertThat(call(HttpMethod.POST, "/api/user/logout", null, token).get("code")).isEqualTo(0);
         assertThat(call(HttpMethod.GET, "/api/user/current", null, token).get("code")).isNotEqualTo(0);
+    }
+
+    private void verifyObjectStorageSettings(String token) {
+        String path = "/api/sys/config/object-storage";
+        assertThat(data(call(HttpMethod.GET, path, null, token))).containsEntry("enabled", false);
+        Map<String, Object> target = Map.of("enabled", true, "provider", "R2", "bucket", "images",
+                "accountId", "test-account", "accessKey", "synthetic-id", "secretKey", "synthetic-secret");
+        Map<String, Object> saved = data(call(HttpMethod.PUT, path, target, token));
+        assertThat(saved).containsEntry("credentialsConfigured", true).doesNotContainKeys("accessKey", "secretKey");
+        assertThat(data(call(HttpMethod.GET, path, null, token))).isEqualTo(saved);
+        assertThat(jdbc.queryForObject("SELECT config_value FROM sys_app_config WHERE config_key = 'object_storage'",
+                String.class)).startsWith("v1:").doesNotContain("synthetic-id", "synthetic-secret");
+        assertThat(data(call(HttpMethod.PUT, path, saved, token))).isEqualTo(saved);
+
+        jdbc.update("INSERT INTO user (username, password, role) SELECT 'member01', password, 'user' FROM user WHERE username = 'admin01'");
+        String member = (String) call(HttpMethod.POST, "/api/user/login",
+                Map.of("username", "member01", "password", "Synthetic#123"), null).get("data");
+        Map<String, Boolean> disable = Map.of("enabled", false);
+        assertThat(call(HttpMethod.GET, path, null, member).get("code")).isEqualTo(40101);
+        assertThat(call(HttpMethod.PUT, path, disable, member).get("code")).isEqualTo(40101);
+        assertThat(data(call(HttpMethod.PUT, path, disable, token)))
+                .containsEntry("enabled", false).containsEntry("credentialsConfigured", true);
     }
 
     private Map<String, Object> call(HttpMethod method, String path, Object body, String token) {

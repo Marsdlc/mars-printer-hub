@@ -2,10 +2,13 @@ package cn.mars.marsprinterhub.controller;
 
 import cn.mars.marsprinterhub.common.BaseResponse;
 import cn.mars.marsprinterhub.model.dto.sysconfig.HomeAssistantConfigSaveDTO;
+import cn.mars.marsprinterhub.model.dto.sysconfig.ObjectStorageConfigSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.OpenRegistrationConfigSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.PasskeyConfigSaveDTO;
 import cn.mars.marsprinterhub.model.dto.sysconfig.PublicAccessUrlSaveDTO;
+import cn.mars.marsprinterhub.model.vo.ObjectStorageConfigVO;
 import cn.mars.marsprinterhub.service.AccessControlService;
+import cn.mars.marsprinterhub.service.ObjectStorageService;
 import cn.mars.marsprinterhub.service.SysConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +28,23 @@ public class SysConfigController {
 
     @Resource
     private AccessControlService accessControlService;
+
+    @Resource
+    private ObjectStorageService objectStorageService;
+
+    @Operation(summary = "获取对象存储配置")
+    @GetMapping("/object-storage")
+    public BaseResponse<ObjectStorageConfigVO> getObjectStorageConfig() {
+        accessControlService.checkAdminIntranet();
+        return success(objectStorageService.getInfo());
+    }
+
+    @Operation(summary = "保存对象存储配置")
+    @PutMapping("/object-storage")
+    public BaseResponse<ObjectStorageConfigVO> saveObjectStorageConfig(@Valid @RequestBody ObjectStorageConfigSaveDTO dto) {
+        accessControlService.checkAdminIntranet();
+        return success(objectStorageService.save(dto));
+    }
 
     @Operation(summary = "获取 Home Assistant 配置状态")
     @GetMapping("/home-assistant")

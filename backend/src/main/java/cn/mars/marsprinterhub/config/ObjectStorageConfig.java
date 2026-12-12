@@ -1,148 +1,107 @@
 package cn.mars.marsprinterhub.config;
 
-import cn.mars.marsprinterhub.manager.CosManager;
-import cn.mars.marsprinterhub.manager.ObjectStorageManager;
-import cn.mars.marsprinterhub.manager.R2Manager;
-import cn.mars.marsprinterhub.manager.RustfsManager;
-import com.qcloud.cos.COSClient;
-import com.qcloud.cos.ClientConfig;
-import com.qcloud.cos.auth.BasicCOSCredentials;
-import com.qcloud.cos.auth.COSCredentials;
-import com.qcloud.cos.region.Region;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
+import cn.mars.marsprinterhub.exception.BusinessException;
+import cn.mars.marsprinterhub.exception.ErrorCode;
+import cn.mars.marsprinterhub.model.dto.sysconfig.ObjectStorageConfigSaveDTO;
+import cn.mars.marsprinterhub.model.vo.ObjectStorageConfigVO;
+import org.springframework.core.env.Environment;
 
-/**
- * 对象存储配置类
- * 根据配置自动装配相应的存储管理器
- */
-@Configuration
-@Slf4j
-public class ObjectStorageConfig {
+import java.net.URI;
+import java.util.List;
 
-    /**
-     * 腾讯云 COS 客户端配置
-     */
-    @Bean(destroyMethod = "shutdown")
-    @ConditionalOnProperty(prefix = "cos.client", name = "enabled", havingValue = "true")
-    public COSClient cosClient(CosClientConfig cosClientConfig) {
-        log.info("初始化腾讯云 COS 客户端");
-        COSCredentials cred = new BasicCOSCredentials(cosClientConfig.getSecretId(), cosClientConfig.getSecretKey());
-        ClientConfig clientConfig = new ClientConfig(new Region(cosClientConfig.getRegion()));
-        return new COSClient(cred, clientConfig);
+import static cn.mars.marsprinterhub.exception.ThrowUtils.throwIf;
+
+/** 保存到 sys_app_config 的对象存储配置，整条加密。 */
+public record ObjectStorageConfig(
+        boolean enabled, String provider, String bucket, String region, String endpoint,
+        String accountId, String publicUrl, String accessKey, String secretKey) {
+
+    public static final ObjectStorageConfig EMPTY =
+            new ObjectStorageConfig(false, "COS", "", "", "", "", "", "", "");
+
+    public ObjectStorageConfigVO view(boolean loadFailed) {
+        return new ObjectStorageConfigVO(enabled, provider, bucket, region, endpoint, accountId,
+                publicUrl, !accessKey.isBlank() && !secretKey.isBlank(), loadFailed);
     }
 
-    /**
-     * 腾讯云 COS 管理器
-     */
-    @Bean
-    @ConditionalOnProperty(prefix = "cos.client", name = "enabled", havingValue = "true")
-    @ConditionalOnMissingBean(name = "cosManager")
-    public CosManager cosManager(CosClientConfig cosClientConfig, COSClient cosClient) {
-        log.info("注册腾讯云 COS 存储管理器");
-        return new CosManager(cosClientConfig, cosClient);
+    @Override
+    public String toString() {
+        return "ObjectStorageConfig[redacted]";
     }
 
-    /**
-     * RustFS 管理器
-     */
-    @Bean
-    @ConditionalOnProperty(prefix = "rustfs.client", name = "enabled", havingValue = "true")
-    @ConditionalOnMissingBean(name = "rustfsManager")
-    public RustfsManager rustfsManager(RustfsConfig rustfsConfig) {
-        log.info("注册 RustFS 存储管理器");
-        return new RustfsManager(rustfsConfig);
+    public ObjectStorageConfig update(ObjectStorageConfigSaveDTO request) {
+        if (!request.enabled()) {
+            // 停用后保留原有完整配置，重新启用时无需重填凭据。
+            return new ObjectStorageConfig(false, provider, bucket, region, endpoint, accountId,
+                    publicUrl, accessKey, secretKey);
+        }
+
+        String type = clean(request.provider());
+        throwIf(!List.of("COS", "R2", "RUSTFS").contains(type), ErrorCode.PARAMS_ERROR, "请选择对象存储服务");
+        String name = clean(request.bucket());
+        throwIf(!name.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,254}"), ErrorCode.PARAMS_ERROR, "请填写有效的存储桶名称");
+        String area = "R2".equals(type) ? "" : clean(request.region());
+        if ("RUSTFS".equals(type) && area.isEmpty()) {
+            area = "us-east-1";
+        }
+        throwIf(!"R2".equals(type) && !area.matches("[A-Za-z0-9-]{1,64}"),
+                ErrorCode.PARAMS_ERROR, "请填写有效的存储区域");
+        String url = httpUrl(request.publicUrl(), "访问地址");
+        throwIf("COS".equals(type) && url.isEmpty(), ErrorCode.PARAMS_ERROR, "请填写 COS 访问地址");
+        String api = "COS".equals(type) ? "" : httpUrl(request.endpoint(), "服务端点");
+        String account = "R2".equals(type) ? clean(request.accountId()) : "";
+        throwIf("RUSTFS".equals(type) && api.isEmpty(), ErrorCode.PARAMS_ERROR, "请填写 RustFS 服务端点");
+        throwIf("R2".equals(type) && api.isEmpty() && account.isEmpty(),
+                ErrorCode.PARAMS_ERROR, "请填写 R2 账户 ID 或服务端点");
+        throwIf(!account.isEmpty() && !account.matches("[a-zA-Z0-9-]{1,64}"),
+                ErrorCode.PARAMS_ERROR, "R2 账户 ID 格式不正确");
+
+        String id = clean(request.accessKey());
+        String secret = clean(request.secretKey());
+        // 禁止将已保存的凭据复用到另一个服务端点。
+        if (id.isEmpty() && secret.isEmpty() && provider.equals(type) && region.equals(area)
+                && endpoint.equals(api) && accountId.equals(account) && bucket.equals(name)) {
+            id = accessKey;
+            secret = secretKey;
+        }
+        throwIf(id.isEmpty() || secret.isEmpty(), ErrorCode.PARAMS_ERROR, "请同时填写访问密钥 ID 和密钥");
+        return new ObjectStorageConfig(true, type, name, area, api, account, url, id, secret);
     }
 
-    /**
-     * Cloudflare R2 管理器
-     */
-    @Bean
-    @ConditionalOnProperty(prefix = "r2.client", name = "enabled", havingValue = "true")
-    @ConditionalOnMissingBean(name = "r2Manager")
-    public R2Manager r2Manager(R2Config r2Config) {
-        log.info("注册 Cloudflare R2 存储管理器");
-        return new R2Manager(r2Config);
+    private static String clean(String value) {
+        return value == null ? "" : value.strip();
     }
 
-    /**
-     * 默认对象存储管理器
-     * 优先级：COS > R2 > RustFS
-     */
-    @Bean
-    @Primary
-    @ConditionalOnMissingBean(ObjectStorageManager.class)
-    public ObjectStorageManager objectStorageManager(
-            // 使用 required = false 避免在没有配置时启动失败
-            @org.springframework.beans.factory.annotation.Autowired(required = false) CosManager cosManager,
-            @org.springframework.beans.factory.annotation.Autowired(required = false) R2Manager r2Manager,
-            @org.springframework.beans.factory.annotation.Autowired(required = false) RustfsManager rustfsManager) {
-
-        // 优先返回可用的 COS 管理器
-        if (cosManager != null && cosManager.isAvailable()) {
-            log.info("使用腾讯云 COS 作为默认对象存储管理器");
-            return cosManager;
+    private static String httpUrl(String value, String label) {
+        String url = clean(value);
+        if (url.isEmpty()) return "";
+        throwIf(url.length() > 1024, ErrorCode.PARAMS_ERROR, label + "过长");
+        try {
+            URI uri = URI.create(url);
+            if (("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                    && uri.getHost() != null && uri.getRawUserInfo() == null && uri.getRawQuery() == null
+                    && uri.getRawFragment() == null && uri.getPort() != 0 && uri.getPort() <= 65535) {
+                return url.replaceFirst("/+$", "");
+            }
+        } catch (IllegalArgumentException ignored) {
+            // URI 解析异常可能包含整个输入，不回显给调用方。
         }
-
-        // 其次返回可用的 R2 管理器
-        if (r2Manager != null && r2Manager.isAvailable()) {
-            log.info("使用 Cloudflare R2 作为默认对象存储管理器");
-            return r2Manager;
-        }
-
-        // 再次返回可用的 RustFS 管理器
-        if (rustfsManager != null && rustfsManager.isAvailable()) {
-            log.info("使用 RustFS 作为默认对象存储管理器");
-            return rustfsManager;
-        }
-
-        // 如果都不可用，返回一个空实现
-        log.warn("没有可用的对象存储管理器，返回空实现");
-        return new NoOpObjectStorageManager();
+        throw new BusinessException(ErrorCode.PARAMS_ERROR, label + "应为不含账号、参数和片段的 HTTP 或 HTTPS 地址");
     }
 
-    /**
-     * 空实现的对象存储管理器
-     * 当没有配置任何对象存储时使用
-     */
-    private static class NoOpObjectStorageManager implements ObjectStorageManager {
-
-        @Override
-        public boolean putObject(String key, java.io.File file) {
-            log.warn("对象存储未配置，putObject 操作被忽略: key={}", key);
-            return false;
+    /** 仅限数据库尚无配置时，按旧部署的优先级导入已启用的服务。 */
+    public static ObjectStorageConfigSaveDTO legacy(Environment env) {
+        for (String type : List.of("cos", "r2", "rustfs")) {
+            String prefix = type + ".client.";
+            if (!env.getProperty(prefix + "enabled", Boolean.class, false)) continue;
+            boolean cos = type.equals("cos");
+            boolean rustfs = type.equals("rustfs");
+            return new ObjectStorageConfigSaveDTO(true, type.toUpperCase(java.util.Locale.ROOT),
+                    env.getProperty(prefix + (rustfs ? "default-bucket" : "bucket")),
+                    env.getProperty(prefix + "region"), env.getProperty(prefix + "endpoint"),
+                    env.getProperty(prefix + "account-id"), env.getProperty(prefix + (cos ? "host" : "public-url")),
+                    env.getProperty(prefix + (cos ? "secret-id" : "access-key")), env.getProperty(prefix + "secret-key"));
         }
-
-        @Override
-        public boolean putObject(String key, java.io.InputStream inputStream, long length) {
-            log.warn("对象存储未配置，putObject 操作被忽略: key={}", key);
-            return false;
-        }
-
-        @Override
-        public boolean putObject(String key, byte[] bytes) {
-            log.warn("对象存储未配置，putObject 操作被忽略: key={}", key);
-            return false;
-        }
-
-        @Override
-        public String getUrl(String key) {
-            log.warn("对象存储未配置，getUrl 操作被忽略: key={}", key);
-            return null;
-        }
-
-        @Override
-        public String getStorageType() {
-            return "NONE";
-        }
-
-        @Override
-        public boolean isAvailable() {
-            return false;
-        }
+        return null;
     }
 }

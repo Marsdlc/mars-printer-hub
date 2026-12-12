@@ -3,12 +3,11 @@ package cn.mars.marsprinterhub.controller;
 import cn.mars.marsprinterhub.common.BaseResponse;
 import cn.mars.marsprinterhub.exception.ErrorCode;
 import cn.mars.marsprinterhub.exception.ThrowUtils;
-import cn.mars.marsprinterhub.manager.ObjectStorageManager;
+import cn.mars.marsprinterhub.service.ObjectStorageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -26,11 +25,10 @@ import static cn.mars.marsprinterhub.common.ResultUtils.success;
 @RestController
 @RequestMapping("/storage")
 @Tag(name = "ObjectStorage", description = "对象存储上传相关接口")
-@Slf4j
 public class ObjectStorageController {
 
     @Resource
-    private ObjectStorageManager objectStorageManager;
+    private ObjectStorageService storage;
 
     /**
      * 上传文件到对象存储
@@ -46,7 +44,7 @@ public class ObjectStorageController {
         // 参数校验
         ThrowUtils.throwIf(file.isEmpty(), ErrorCode.PARAMS_ERROR, "请选择要上传的文件");
         // 检查对象存储服务是否可用
-        ThrowUtils.throwIf(!objectStorageManager.isAvailable(), ErrorCode.SYSTEM_ERROR, "对象存储服务不可用");
+        ThrowUtils.throwIf(!storage.isAvailable(), ErrorCode.SYSTEM_ERROR, "对象存储服务不可用");
 
         // 生成存储key：文件名+时间戳，如果读取不到文件名就只使用时间戳
         String originalFilename = file.getOriginalFilename();
@@ -65,14 +63,10 @@ public class ObjectStorageController {
             key = String.valueOf(System.currentTimeMillis());
         }
 
-        // 执行上传
-        boolean success = objectStorageManager.putObject(key, file.getInputStream(), file.getSize());
-        ThrowUtils.throwIf(!success, ErrorCode.SYSTEM_ERROR, "文件上传失败");
-
-        // 获取访问URL
-        String url = objectStorageManager.getUrl(key);
-
-        log.info("文件上传成功: storageType={}", objectStorageManager.getStorageType());
-        return success(url);
+        try (var stream = file.getInputStream()) {
+            String url = storage.upload(key, stream, file.getSize());
+            ThrowUtils.throwIf(url == null, ErrorCode.SYSTEM_ERROR, "文件上传失败");
+            return success(url);
+        }
     }
 }
