@@ -34,6 +34,8 @@ SOFTWARE.
 
 Bambu Lab and related product names are trademarks of their respective owners. This project is not affiliated with or endorsed by Bambu Lab.
 
+The filament brand names, color names and logos in `frontend/public/color.json`, `frontend/public/spoolConfig.json` and `frontend/public/spool-logos/` belong to their respective owners. They are included only to identify the brands, and their use does not imply affiliation or endorsement.
+
 ## Runtime dependencies
 
 The backend JAR and the Docker image bundle open-source libraries under their own licenses, listed in `backend/pom.xml` and `frontend/package-lock.json`. MySQL Connector/J is distributed under GPLv2 with the Universal FOSS Exception, which permits its use with this MIT-licensed project. The Docker image installs FFmpeg and the Java runtime from their upstream distributions.
