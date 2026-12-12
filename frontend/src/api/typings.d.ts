@@ -320,12 +320,6 @@ declare namespace API {
     message?: string;
   };
 
-  type BaseResponseListMapStringObject = {
-    code?: number;
-    data?: Record<string, any>[];
-    message?: string;
-  };
-
   type BaseResponseListNotificationConfigDTO = {
     code?: number;
     data?: NotificationConfigDTO[];
@@ -1239,17 +1233,6 @@ declare namespace API {
 
   type PublicAccessUrlVO = {
     publicAccessUrl?: string;
-  };
-
-  type readLogContentParams = {
-    /** 日志文件名 */
-    filename: string;
-    /** 读取行数，默认500行 */
-    lines?: number;
-    /** 关键字过滤 */
-    keyword?: string;
-    /** 日志级别过滤 (ERROR, WARN, INFO, DEBUG) */
-    level?: string;
   };
 
   type refreshParams = {

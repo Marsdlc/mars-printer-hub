@@ -43,7 +43,7 @@ src/
     ├── home/       # Dashboard
     ├── order/      # Order management
     ├── spool/      # Spool manage, detail, records, summary
-    ├── system/     # System config, notifications, logs
+    ├── system/     # System, notification, device and remote settings
     └── user/       # User center, preferences, manage
 ```
 

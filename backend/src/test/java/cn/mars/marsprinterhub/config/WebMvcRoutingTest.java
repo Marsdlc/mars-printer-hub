@@ -13,7 +13,6 @@ import cn.mars.marsprinterhub.exception.GlobalExceptionHandler;
 import cn.mars.marsprinterhub.model.entity.Printer;
 import cn.mars.marsprinterhub.model.entity.UserApiKey;
 import cn.mars.marsprinterhub.openapi.OpenApiKeyInterceptor;
-import cn.mars.marsprinterhub.service.AccessControlService;
 import cn.mars.marsprinterhub.service.OpenDeviceService;
 import cn.mars.marsprinterhub.service.PrinterService;
 import cn.mars.marsprinterhub.service.UserApiKeyService;
@@ -70,8 +69,6 @@ class WebMvcRoutingTest {
     @MockitoBean
     private UserApiKeyService userApiKeyService;
     @MockitoBean
-    private AccessControlService accessControlService;
-    @MockitoBean
     private OpenDeviceService openDeviceService;
     @MockitoBean
     private SseService sseService;
@@ -102,7 +99,6 @@ class WebMvcRoutingTest {
     void publicEndpointsAndProtectedEndpointsUseDistinctAuthentication() throws Exception {
         mvc.perform(get("/filaments.json")).andExpect(status().isOk());
         mvc.perform(get("/api/health/check")).andExpect(status().isOk()).andExpect(content().string("ok"));
-        mvc.perform(get("/api/health/logs")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/sse/connect").accept(MediaType.TEXT_EVENT_STREAM))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/open/ping")).andExpect(jsonPath("$.data").value("pong"));
@@ -121,10 +117,24 @@ class WebMvcRoutingTest {
     }
 
     @Test
+    void logFilesAreNotServedEvenWhenLoggedIn() throws Exception {
+        Cookie cookie = new Cookie(StpUtil.getTokenName(), StpUtil.createLoginSession(1L));
+        try {
+            mvc.perform(get("/api/health/logs").cookie(cookie)).andExpect(status().isNotFound());
+            mvc.perform(get("/api/health/logs/content").param("filename", "test.log").cookie(cookie))
+                    .andExpect(status().isNotFound());
+        } finally {
+            StpUtil.logoutByTokenValue(cookie.getValue());
+        }
+    }
+
+    @Test
     void openApiPathsHaveExactlyOnePrefix() throws Exception {
         mvc.perform(get("/api/v3/api-docs/default"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/health/check'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/health/logs']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/health/logs/content']").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/api/health/check']").doesNotExist());
         mvc.perform(get("/api/swagger-ui.html"))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/api/swagger-ui/index.html"));

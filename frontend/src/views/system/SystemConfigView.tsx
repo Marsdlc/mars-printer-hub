@@ -2,16 +2,15 @@ import React, { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { Bell, Cloud, FileText, Settings, KeyRound } from 'lucide-react'
+import { Bell, Cloud, Settings, KeyRound } from 'lucide-react'
 import NotificationConfigPanel from './notify/NotificationConfigPanel'
 import DeviceConfigPanel from './device/DeviceConfigPanel'
-import LogViewerPanel from '@/views/system/log/LogViewerPanel'
 import RemoteConfigPanel from './remote/RemoteConfigPanel'
 import SystemGeneralConfigPanel from './config/SystemGeneralConfigPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
-type TabKey = 'notification' | 'device' | 'sysconfig' | 'logs' | 'remote'
+type TabKey = 'notification' | 'device' | 'sysconfig' | 'remote'
 
 const menus: Array<{
     key: TabKey
@@ -21,7 +20,6 @@ const menus: Array<{
     { key: 'notification', label: '通知配置', icon: Bell },
     { key: 'device', label: '设备配置', icon: Settings },
     { key: 'sysconfig', label: '系统配置', icon: KeyRound },
-    { key: 'logs', label: '系统日志', icon: FileText },
     { key: 'remote', label: '远程配置', icon: Cloud },
 ]
 
@@ -91,9 +89,6 @@ export default function SystemConfigView() {
                     </TabsContent>
                     <TabsContent value="device" className="m-0">
                         <DeviceConfigPanel />
-                    </TabsContent>
-                    <TabsContent value="logs" className="m-0">
-                        <LogViewerPanel />
                     </TabsContent>
                     <TabsContent value="sysconfig" className="m-0">
                         <SystemGeneralConfigPanel />
