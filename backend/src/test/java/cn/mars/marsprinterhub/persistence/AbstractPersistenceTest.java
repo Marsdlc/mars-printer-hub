@@ -1,12 +1,25 @@
 package cn.mars.marsprinterhub.persistence;
 
+import cn.mars.marsprinterhub.config.FlywayConfig;
+import cn.mars.marsprinterhub.config.MyBatisPlusConfig;
+import cn.mars.marsprinterhub.config.database.AuditTimeMetaObjectHandler;
+import cn.mars.marsprinterhub.config.database.DatabaseConfig;
 import cn.mars.marsprinterhub.mapper.*;
 import cn.mars.marsprinterhub.model.entity.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration;
+import org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,6 +42,20 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 子类负责提供数据库，见 {@link SqlitePersistenceTest} 和 {@link MysqlPersistenceTest}。
  */
 abstract class AbstractPersistenceTest {
+
+    /**
+     * 只装载数据源、Flyway 和 MyBatis-Plus，不需要 Redis 或打印机。
+     * 嵌套在测试类中，整应用测试的组件扫描会自动排除它。
+     */
+    @SpringBootConfiguration(proxyBeanMethods = false)
+    @ImportAutoConfiguration({
+            DataSourceAutoConfiguration.class, DataSourceTransactionManagerAutoConfiguration.class,
+            TransactionAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
+            FlywayAutoConfiguration.class, MybatisPlusAutoConfiguration.class
+    })
+    @Import({DatabaseConfig.class, MyBatisPlusConfig.class, FlywayConfig.class, AuditTimeMetaObjectHandler.class})
+    static class PersistenceConfig {
+    }
 
     private static final AtomicLong USER_IDS = new AtomicLong(1000);
 

@@ -1,6 +1,7 @@
 package cn.mars.marsprinterhub.config.flyway;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -13,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 用 V34 结构快照模拟 v4.0.x 老库，覆盖接管和拒绝启动的各种情况。数据均为合成数据。 */
+@Tag("mysql")
 @Testcontainers(disabledWithoutDocker = true)
 class LegacySchemaTakeoverTest {
 

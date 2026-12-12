@@ -41,7 +41,7 @@ docker build -t mars-printer-hub:local .
 ./mvnw test
 ```
 
-Persistence tests (`persistence/`) run the same cases on SQLite and on Testcontainers MySQL. Migration and legacy takeover tests (`config/flyway/`) also use Testcontainers MySQL; all MySQL tests are skipped when Docker is unavailable. `src/test/resources/legacy/` holds a schema-only V34 snapshot with synthetic history. The other tests cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
+Persistence tests (`persistence/`) run the same cases on SQLite and on Testcontainers MySQL. `ApplicationSmokeTest` starts the whole application on the database named by `MPH_DB_TYPE` with a Testcontainers Redis. JUnit tags select the CI matrix: `mysql` (MySQL-only tests), `app` (whole-application test) and `docker` (`DockerRequiredTest`, enabled by `MPH_REQUIRE_DOCKER=true` so CI fails instead of silently skipping container tests). CI runs `MPH_DB_TYPE=sqlite ./mvnw verify -DexcludedGroups=mysql` and `MPH_DB_TYPE=mysql ./mvnw verify -Dgroups=mysql,app,docker`; the schema equivalence and legacy takeover tests must keep running there. Migration and legacy takeover tests (`config/flyway/`) also use Testcontainers MySQL; all MySQL tests are skipped when Docker is unavailable. `src/test/resources/legacy/` holds a schema-only V34 snapshot with synthetic history. The other tests cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
 
 ## Architecture
 

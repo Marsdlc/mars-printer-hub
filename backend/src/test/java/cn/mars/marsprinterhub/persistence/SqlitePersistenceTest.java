@@ -16,7 +16,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** SQLite 文件放在 target 下的临时目录，目录由应用在首次连接前创建。 */
-@SpringBootTest(classes = PersistenceTestApplication.class, properties = {
+@SpringBootTest(classes = AbstractPersistenceTest.PersistenceConfig.class, properties = {
         "mph.db.type=sqlite",
         "mph.sqlite.path=target/test-sqlite/${random.uuid}/persistence.db"
 })

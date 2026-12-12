@@ -1,5 +1,6 @@
 package cn.mars.marsprinterhub.config.flyway;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * V1__init 已发布后不应再修改。确需重新生成 {@value MysqlSchema#MANIFEST} 时运行
  * {@code ./mvnw test -Dtest=MysqlInitSchemaTest -Dmph.updateSchemaManifest=true}。
  */
+@Tag("mysql")
 @Testcontainers(disabledWithoutDocker = true)
 class MysqlInitSchemaTest {
 

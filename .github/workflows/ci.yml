@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 单元测试、SQLite 持久层测试和整应用测试
+          - db: sqlite
+            groups: -DexcludedGroups=mysql
+          # MySQL 持久层、结构一致性、老库接管和整应用测试
+          - db: mysql
+            groups: -Dgroups=mysql,app,docker
+    env:
+      MPH_DB_TYPE: ${{ matrix.db }}
+      # Docker 不可用时让测试失败，而不是静默跳过 Testcontainers 测试
+      MPH_REQUIRE_DOCKER: 'true'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Test
+        run: ./mvnw -B -ntp verify ${{ matrix.groups }}
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-${{ matrix.db }}
+          path: backend/target/surefire-reports/
+          retention-days: 7

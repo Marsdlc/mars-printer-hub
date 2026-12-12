@@ -58,10 +58,10 @@ Vite 监听 5173，将 `/api` 和 `/filaments.json` 代理到 8123。新增页�
 (cd backend && ./mvnw -Pweb clean verify)
 ```
 
-只测试后端可以在 `backend` 运行 `./mvnw test`。持久层测试在 SQLite 和 MySQL 上各运行一遍。MySQL、迁移和老库接管测试使用 Testcontainers 启动临时 MySQL，本机没有 Docker 时自动跳过。Docker 构建会执行前端类型检查、Lint、Vitest 和 Maven 测试，最终镜像仅保留运行时依赖和 JAR。
+只测试后端可以在 `backend` 运行 `./mvnw test`。持久层测试在 SQLite 和 MySQL 上各运行一遍，整应用测试按 `MPH_DB_TYPE` 选择数据库（默认 SQLite），例如 `MPH_DB_TYPE=mysql ./mvnw test -Dgroups=mysql,app`。MySQL、迁移和老库接管测试使用 Testcontainers 启动临时 MySQL，本机没有 Docker 时自动跳过。Docker 构建会执行前端类型检查、Lint、Vitest 和 Maven 测试，最终镜像仅保留运行时依赖和 JAR。
 
 ## 发布
 
-GitHub Actions 在合并请求和手动触发时仅验证构建。仓库配置 `DOCKER_USERNAME` 和 `DOCKER_PASSWORD` 后，推送符合 `v主版本.次版本.修订号` 的标签会向 Docker Hub 的 `<命名空间>/mars-printer-hub` 推送版本号和 `latest` 两个标签，支持 `linux/amd64` 和 `linux/arm64`。请使用专用发布令牌，并确保仓库名和账号符合对外署名需求。
+GitHub Actions 的 CI 在每次推送和合并请求时按 SQLite、MySQL 各运行一遍后端测试，包括结构一致性和老库接管测试。发布流程在合并请求和手动触发时仅验证构建。仓库配置 `DOCKER_USERNAME` 和 `DOCKER_PASSWORD` 后，推送符合 `v主版本.次版本.修订号` 的标签会向 Docker Hub 的 `<命名空间>/mars-printer-hub` 推送版本号和 `latest` 两个标签，支持 `linux/amd64` 和 `linux/arm64`。请使用专用发布令牌，并确保仓库名和账号符合对外署名需求。
 
 发布前请检查 [隐私和数据说明](PRIVACY.md)。项目级许可证尚未选定，第三方材料的声明见 [第三方说明](THIRD_PARTY_NOTICES.md)。
