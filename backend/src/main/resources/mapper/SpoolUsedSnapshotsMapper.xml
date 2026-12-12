@@ -4,21 +4,20 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.mars.marsprinterhub.mapper.SpoolUsedSnapshotsMapper">
 
-    <insert id="insertBatchIgnore">
-        INSERT IGNORE INTO spool_used_snapshots
-        (
-        record_id,
-        percent,
-        image_url
-        )
+    <sql id="snapshotColumnsAndValues">
+        INTO spool_used_snapshots (record_id, percent, image_url)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (
-            #{item.recordId},
-            #{item.percent},
-            #{item.imageUrl}
-            )
+            (#{item.recordId}, #{item.percent}, #{item.imageUrl})
         </foreach>
+    </sql>
+
+    <insert id="insertBatchIgnore" databaseId="mysql">
+        INSERT IGNORE <include refid="snapshotColumnsAndValues"/>
+    </insert>
+
+    <insert id="insertBatchIgnore" databaseId="sqlite">
+        INSERT OR IGNORE <include refid="snapshotColumnsAndValues"/>
     </insert>
 
 </mapper>

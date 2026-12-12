@@ -23,7 +23,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -75,7 +75,13 @@ public class AutoSpoolProcessor {
     @Resource
     private EventPublisher eventPublisher;
 
-    @Transactional(rollbackFor = Exception.class)
+    /**
+     * 拓竹云请求可能耗时数秒，必须在事务外完成。SQLite 的写事务会锁住整个库，
+     * 事务内只做数据库读写，事件在提交后发布。
+     */
+    @Resource
+    private TransactionTemplate transactionTemplate;
+
     public void startTask(String deviceId) {
         log.info("开始处理打印任务开始事件: deviceId={}", deviceId);
 
@@ -100,6 +106,14 @@ public class AutoSpoolProcessor {
 
         BambuMqttMessage deviceMessage = getCachedMessage(deviceId);
 
+        transactionTemplate.executeWithoutResult(tx ->
+                createStartRecords(printer, deviceMessage, latestTask, status, taskId, title));
+    }
+
+    private void createStartRecords(Printer printer, BambuMqttMessage deviceMessage, BambuTaskDTO latestTask,
+                                    Integer status, Long taskId, String title) {
+        String deviceId = printer.getDeviceId();
+        Long userId = printer.getUserId();
         // 遍历每个 AMS 槽位创建记录
         for (AmsDetailMappingDTO mapping : latestTask.getAmsDetailMapping()) {
             Integer amsRef = mapping.getAms();
@@ -132,7 +146,6 @@ public class AutoSpoolProcessor {
         }
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public void execute(String deviceId, Integer mcPercent, BambuTaskDTO taskDTO) {
         log.info("==========================================");
         log.info("开始处理设备耗材更新: deviceId={}, mcPercent={}", deviceId, mcPercent);
@@ -200,11 +213,36 @@ public class AutoSpoolProcessor {
             return;
         }
         BambuMqttMessage deviceMessage = getCachedMessage(deviceId);
-        int amsSize = amsDetailMapping.size();
-        Set<Long> orderIdsToRecalculate = new HashSet<>();
-
         Long finalUserId = userId;
         Integer finalMcPercent = mcPercent;
+        Set<Long> orderIdsToRecalculate = transactionTemplate.execute(tx -> applyTaskUsage(deviceId, finalUserId,
+                finalMcPercent, printer, latestTask, amsDetailMapping, deviceMessage, title, redisTaskKey, redisSnapshotsKey));
+
+        // 提交后再通知重算订单，避免异步处理读到未提交的数据
+        if (orderIdsToRecalculate != null) {
+            orderIdsToRecalculate.forEach(orderId -> eventPublisher.publish(new OrderRecalculateEvent(orderId)));
+        }
+
+        // 删除缓存
+        redisUtils.delete(redisSummaryKeyFalse);
+        redisUtils.delete(redisSummaryKeyTrue);
+        redisUtils.delete(redisSnapshotsKey);
+        // 封面图片暂不删除，直到下一次任务开始时，自动覆盖掉
+//        redisUtils.delete(redisTaskKey);
+
+        long endTime = System.currentTimeMillis();
+        log.info("设备耗材更新处理完成: deviceId={}, 耗时={}ms", deviceId, (endTime - startTime));
+        log.info("==========================================");
+    }
+
+    /** 在一个事务中写入任务记录、扣减耗材并保存快照，返回需要重算的订单。 */
+    private Set<Long> applyTaskUsage(String deviceId, Long finalUserId, Integer finalMcPercent, Printer printer,
+                                     BambuTaskDTO latestTask, List<AmsDetailMappingDTO> amsDetailMapping,
+                                     BambuMqttMessage deviceMessage, String title,
+                                     String redisTaskKey, String redisSnapshotsKey) {
+        Long taskId = latestTask.getId();
+        int amsSize = amsDetailMapping.size();
+        Set<Long> orderIdsToRecalculate = new HashSet<>();
         amsDetailMapping.forEach(amsDetail -> {
             Integer ams = amsDetail.getAms();
             if (ams == null) return;
@@ -272,19 +310,7 @@ public class AutoSpoolProcessor {
                 createSpoolUsedSnapshots(redisSnapshotsKey, deviceId, spoolUsedRecord.getId());
             }
         });
-
-        orderIdsToRecalculate.forEach(orderId -> eventPublisher.publish(new OrderRecalculateEvent(orderId)));
-
-        // 删除缓存
-        redisUtils.delete(redisSummaryKeyFalse);
-        redisUtils.delete(redisSummaryKeyTrue);
-        redisUtils.delete(redisSnapshotsKey);
-        // 封面图片暂不删除，直到下一次任务开始时，自动覆盖掉
-//        redisUtils.delete(redisTaskKey);
-
-        long endTime = System.currentTimeMillis();
-        log.info("设备耗材更新处理完成: deviceId={}, 耗时={}ms", deviceId, (endTime - startTime));
-        log.info("==========================================");
+        return orderIdsToRecalculate;
     }
 
     // 修改 updateSpoolUsage 方法，不再负责创建记录，只负责扣减耗材

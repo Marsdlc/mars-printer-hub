@@ -3,7 +3,6 @@ package cn.mars.marsprinterhub.mapper;
 import cn.mars.marsprinterhub.model.entity.AmsSlots;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -14,15 +13,7 @@ import java.util.List;
 @Mapper
 public interface AmsSlotsMapper extends BaseMapper<AmsSlots> {
 
-    @Insert("""
-            <script>
-            INSERT INTO ams_slots (ams_id, user_id, slot_no) VALUES
-            <foreach collection="slotNos" item="slotNo" separator=",">
-                (#{amsId}, #{userId}, #{slotNo})
-            </foreach>
-            ON DUPLICATE KEY UPDATE id = id
-            </script>
-            """)
+    /** 批量插入缺失的槽位，已存在的忽略。SQL 按数据库区分，见 AmsSlotsMapper.xml。 */
     void insertIfMissing(@Param("amsId") Long amsId, @Param("userId") Long userId,
                          @Param("slotNos") List<Integer> slotNos);
 }

@@ -20,18 +20,13 @@ spring:
       max-request-size: 120MB
   application:
     name: mars-printer-hub
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/mars_printer_hub
-    username: ${SPRING_DATASOURCE_USERNAME:printer_hub}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+  # 数据源和 Flyway 目录由 DatabaseEnvironmentPostProcessor 按 MPH_DB_TYPE（sqlite / mysql）补齐
   # Flyway configuration
   flyway:
     enabled: true
     baseline-on-migrate: false
     # v4.0.x 的旧记录表 flyway_schema_history 只读取，由 LegacySchemaTakeover 接管
     table: mph_schema_history
-    locations: classpath:db/migration/mysql
   # Redis 配置
   data:
     redis:
@@ -57,9 +52,6 @@ spring:
           min-idle: 0
   profiles:
     default: local
-  session:
-    store-type: redis
-    timeout: 30d
 
 # 日志配置
 logging:

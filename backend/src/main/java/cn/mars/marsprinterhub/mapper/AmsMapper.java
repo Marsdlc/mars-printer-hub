@@ -3,7 +3,6 @@ package cn.mars.marsprinterhub.mapper;
 import cn.mars.marsprinterhub.model.entity.Ams;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -12,10 +11,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface AmsMapper extends BaseMapper<Ams> {
 
-    @Insert("""
-            INSERT INTO ams (printer_id, user_id, ams_no)
-            VALUES (#{printerId}, #{userId}, #{amsNo})
-            ON DUPLICATE KEY UPDATE id = id
-            """)
+    /** 不存在时插入，已存在时忽略。SQL 按数据库区分，见 AmsMapper.xml。 */
     void insertIfMissing(@Param("printerId") Long printerId, @Param("userId") Long userId, @Param("amsNo") int amsNo);
 }

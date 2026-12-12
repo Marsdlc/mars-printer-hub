@@ -15,11 +15,13 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Pweb clean verify && cp tar
 FROM eclipse-temurin:21-jre-noble AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /app/logs && chown 10001:10001 /app/logs
+    && mkdir -p /app/logs /data && chown 10001:10001 /app/logs /data
 WORKDIR /app
 ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseContainerSupport" \
     SPRING_PROFILES_ACTIVE=prod
 COPY --from=build /tmp/app.jar ./app.jar
 USER 10001:10001
+# 默认 SQLite 数据库位于 /data/mars-printer-hub.db，请挂载到本机磁盘
+VOLUME ["/data"]
 EXPOSE 8123
 ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} -jar /app/app.jar"]

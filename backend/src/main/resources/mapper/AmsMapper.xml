@@ -4,4 +4,16 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.mars.marsprinterhub.mapper.AmsMapper">
 
+    <insert id="insertIfMissing" databaseId="mysql">
+        INSERT INTO ams (printer_id, user_id, ams_no)
+        VALUES (#{printerId}, #{userId}, #{amsNo})
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <insert id="insertIfMissing" databaseId="sqlite">
+        INSERT INTO ams (printer_id, user_id, ams_no)
+        VALUES (#{printerId}, #{userId}, #{amsNo})
+        ON CONFLICT DO NOTHING
+    </insert>
+
 </mapper>

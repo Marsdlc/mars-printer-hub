@@ -24,6 +24,10 @@
 **/*.jks
 **/*.log
 **/*.bak
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite
 **/.git
 **/.idea
 **/.vscode

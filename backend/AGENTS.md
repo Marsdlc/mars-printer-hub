@@ -9,7 +9,7 @@ Mars Printer Hub is a Spring Boot backend for managing Bambu Lab 3D printers —
 - **Language:** Java 21
 - **Framework:** Spring Boot 3.4.6
 - **Build:** Maven (use `./mvnw`)
-- **Database:** MySQL 8.0+ with Flyway migrations
+- **Database:** SQLite (default) or MySQL 8.0+, selected by `MPH_DB_TYPE`, with Flyway migrations
 - **ORM:** MyBatis-Plus 3.5.12
 - **Cache:** Redis (session/state) + Caffeine (in-memory device status)
 - **Auth:** Sa-Token 1.44.0 + WebAuthn/Passkey (Yubico)
@@ -41,7 +41,7 @@ docker build -t mars-printer-hub:local .
 ./mvnw test
 ```
 
-Migration and legacy takeover tests (`config/flyway/`) use Testcontainers MySQL and are skipped when Docker is unavailable. `src/test/resources/legacy/` holds a schema-only V34 snapshot with synthetic history. The other tests cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
+Persistence tests (`persistence/`) run the same cases on SQLite and on Testcontainers MySQL. Migration and legacy takeover tests (`config/flyway/`) also use Testcontainers MySQL; all MySQL tests are skipped when Docker is unavailable. `src/test/resources/legacy/` holds a schema-only V34 snapshot with synthetic history. The other tests cover MQTT payload parsing and merging, AMS slot presence/auto-unbind replay, and cloud task slot mapping. `src/test/resources/bambu/` holds anonymized H3C/P3C payloads from ha-bambulab (MIT).
 
 ## Architecture
 
@@ -75,7 +75,8 @@ Base package: `cn.mars.marsprinterhub`
 
 - **Layered architecture:** Controller -> Service -> Mapper. Use `manager/` for cross-service orchestration.
 - **Lombok everywhere:** All entities/DTOs use Lombok annotations (`@Data`, `@Builder`, etc.).
-- **Flyway migrations:** Schema changes go in `src/main/resources/db/migration/mysql/` as `V{N}__description.sql` (V1__init is the squashed v4.0.x V1–V35; next is V2). History lives in `mph_schema_history`. Never edit an applied migration and never call `repair()`. `config/flyway/LegacySchemaTakeover` baselines v4.0.x databases (legacy `flyway_schema_history` at V34/V35, read-only) after checking the schema against `db/schema/mysql-v1.schema`. That manifest is the frozen V1 baseline; new migrations do not change it.
+- **Database selection:** `config/database/DatabaseEnvironmentPostProcessor` fills the datasource and Flyway location from `MPH_DB_TYPE` (inferred as MySQL from a `jdbc:mysql:`/`jdbc:mariadb:` `SPRING_DATASOURCE_URL`) and `MPH_SQLITE_PATH`. Dialect-specific SQL lives in mapper XML with `databaseId="mysql"` / `databaseId="sqlite"`; never use database-specific functions in Wrappers or `.apply()`. Keep network calls (Bambu cloud, HTTP) out of transactions: an SQLite write transaction locks the whole database. `create_time`/`update_time` are filled by `AuditTimeMetaObjectHandler` (`@TableField(fill = ...)`).
+- **Flyway migrations:** Schema changes go in both `src/main/resources/db/migration/mysql/` and `db/migration/sqlite/` as `V{N}__description.sql` with the same version (V1__init is the squashed v4.0.x V1–V35; next is V2). `SqliteInitSchemaTest` checks the SQLite schema against the MySQL one with the type mapping documented in `sqlite/V1__init.sql`. History lives in `mph_schema_history`. Never edit an applied migration and never call `repair()`. `config/flyway/LegacySchemaTakeover` baselines v4.0.x databases (legacy `flyway_schema_history` at V34/V35, read-only) after checking the schema against `db/schema/mysql-v1.schema`. That manifest is the frozen V1 baseline; new migrations do not change it.
 - **Object storage strategy:** Conditional bean loading picks the first available backend (COS > R2 > RustFS > NoOp).
 - **MQTT connection strategy:** Prefers local network connection to printers; falls back to Bambu cloud MQTT.
 - **Auth exclusions:** See SaTokenConfig for public routes. Open API routes use a separate API key check except /api/open/ping. SSE validates the login in its controller.

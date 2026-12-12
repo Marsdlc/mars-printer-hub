@@ -1,8 +1,8 @@
 package cn.mars.marsprinterhub.model.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -40,8 +40,9 @@ public class UserPasskeyCredential {
     @TableLogic
     private Integer isDelete;
 
+    @TableField(fill = FieldFill.INSERT)
     private Date createTime;
 
-    @TableField(updateStrategy = FieldStrategy.NEVER)
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

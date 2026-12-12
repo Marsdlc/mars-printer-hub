@@ -1,6 +1,6 @@
 # Mars Printer Hub
 
-用于管理拓竹打印机、AMS 槽位、耗材库存、打印任务和订单。React 19 页面和 Spring Boot 服务一起打包，应用只需一个镜像和一个 HTTP 端口。MySQL 和 Redis 分别存储业务数据与会话，视频功能使用镜像中自带的 FFmpeg。
+用于管理拓竹打印机、AMS 槽位、耗材库存、打印任务和订单。React 19 页面和 Spring Boot 服务一起打包，应用只需一个镜像和一个 HTTP 端口。业务数据存储在 SQLite（默认）或 MySQL 中，Redis 存储会话和运行状态，视频功能使用镜像中自带的 FFmpeg。
 
 ## 首次部署
 
@@ -21,6 +21,7 @@ docker compose up -d
 - Compose 提供独立的 MySQL 8 和 Redis 7，数据保存在命名卷中。它们不向宿主机发布端口。`docker compose down` 保留数据卷。
 - 已有镜像时可以跳过本地构建，将完整镜像名和固定版本写入 `.env` 的 `HUB_IMAGE`，执行 `docker compose pull app` 和 `docker compose up -d`。
 - 已有外部数据库时，单独启动应用并配置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT`、`SPRING_DATA_REDIS_PASSWORD` 和 `HUB_CONFIG_KEY`。应用在空数据库内建表。
+- 数据库由 `MPH_DB_TYPE` 选择，可取 `sqlite`（默认）或 `mysql`。未设置时，若 `SPRING_DATASOURCE_URL` 是 MySQL 地址则按 MySQL 处理，沿用旧配置升级不会切换到空的 SQLite 库。SQLite 数据库文件默认为 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。请将其放在本机磁盘上，不要放在 SMB 或 NFS 网络共享上。启动日志会输出一行“存储：”说明当前使用的数据库。
 
 ## 从分开部署的版本升级
 
@@ -35,7 +36,7 @@ docker compose up -d
 
 ## 开发与测试
 
-依赖 Java 21、Node.js 24、MySQL 8、Redis 7。开发环境使用独立的数据库和密钥。将数据库、Redis 和 `HUB_CONFIG_KEY` 环境变量提供给后端进程，Compose 的 `.env` 不会自动导入 Maven。
+依赖 Java 21、Node.js 24、Redis 7，MySQL 8 可选。开发环境使用独立的数据库和密钥。将数据库、Redis 和 `HUB_CONFIG_KEY` 环境变量提供给后端进程，Compose 的 `.env` 不会自动导入 Maven。默认的 SQLite 路径 `/data` 在开发机上通常不可写，可设置 `MPH_SQLITE_PATH=./data/dev.db`；使用 MySQL 时设置 `MPH_DB_TYPE=mysql` 和数据源变量。
 
 ```sh
 # 终端一
@@ -57,7 +58,7 @@ Vite 监听 5173，将 `/api` 和 `/filaments.json` 代理到 8123。新增页�
 (cd backend && ./mvnw -Pweb clean verify)
 ```
 
-只测试后端可以在 `backend` 运行 `./mvnw test`。迁移和老库接管测试使用 Testcontainers 启动临时 MySQL，本机没有 Docker 时自动跳过。Docker 构建会执行前端类型检查、Lint、Vitest 和 Maven 测试，最终镜像仅保留运行时依赖和 JAR。
+只测试后端可以在 `backend` 运行 `./mvnw test`。持久层测试在 SQLite 和 MySQL 上各运行一遍。MySQL、迁移和老库接管测试使用 Testcontainers 启动临时 MySQL，本机没有 Docker 时自动跳过。Docker 构建会执行前端类型检查、Lint、Vitest 和 Maven 测试，最终镜像仅保留运行时依赖和 JAR。
 
 ## 发布
 

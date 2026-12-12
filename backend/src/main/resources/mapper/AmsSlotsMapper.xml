@@ -4,4 +4,21 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.mars.marsprinterhub.mapper.AmsSlotsMapper">
 
+    <sql id="insertValues">
+        INSERT INTO ams_slots (ams_id, user_id, slot_no) VALUES
+        <foreach collection="slotNos" item="slotNo" separator=",">
+            (#{amsId}, #{userId}, #{slotNo})
+        </foreach>
+    </sql>
+
+    <insert id="insertIfMissing" databaseId="mysql">
+        <include refid="insertValues"/>
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <insert id="insertIfMissing" databaseId="sqlite">
+        <include refid="insertValues"/>
+        ON CONFLICT DO NOTHING
+    </insert>
+
 </mapper>
