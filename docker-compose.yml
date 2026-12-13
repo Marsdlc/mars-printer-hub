@@ -4,6 +4,7 @@
 services:
   app:
     image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:1.0.2
+    # 国内用户可改用阿里云镜像：registry.cn-shenzhen.aliyuncs.com/marsss/mars-printer-hub:latest（版本标签带 v 前缀，如 :v1.0.3）
     restart: unless-stopped
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"

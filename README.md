@@ -8,7 +8,7 @@
 
 各部署方式的必填项、默认值和可选配置见[后端环境变量](docs/backend-environment.md)。
 
-需要 Docker 和 Compose v2。镜像发布在 Docker Hub 的 `marsss816/mars-printer-hub`，支持 `linux/amd64` 和 `linux/arm64`。按需要选一个 Compose 文件，放进一个空目录后启动，不需要下载整个仓库：
+需要 Docker 和 Compose v2。镜像同时发布在 Docker Hub（`marsss816/mars-printer-hub`）和阿里云 ACR 国内镜像（`registry.cn-shenzhen.aliyuncs.com/marsss/mars-printer-hub`），均支持 `linux/amd64` 和 `linux/arm64`。国内网络拉取 Docker Hub 较慢时，可将 Compose 文件中的 `image` 切换为阿里云镜像地址。按需要选一个 Compose 文件，放进一个空目录后启动，不需要下载整个仓库：
 
 | 文件 | 内容 | 适合 |
 |------|------|------|
@@ -54,7 +54,7 @@ docker compose -f docker-compose.mysql.yml up -d
 - **端口**：默认在所有网卡上监听 8123。初始化页面在创建管理员之前任何人都能打开，请在可信网络中尽快完成初始化。只允许本机访问时，把端口改为 `"127.0.0.1:8123:8123"`。
 - **反向代理**：将整个站点转到 8123，保留 `/api` 前缀，关闭 SSE 缓冲，上传请求上限至少 120 MB。使用 Passkey 时，同步设置域名、HTTPS 来源和 RP ID。
 - **自带的 MySQL 和 Redis**：都不向宿主机发布端口，数据保存在命名卷中。`docker compose down` 会保留 `./data` 和数据卷。
-- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:1.0.2`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
+- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 Docker Hub 的 `marsss816/mars-printer-hub:1.0.2`，或阿里云镜像的 `registry.cn-shenzhen.aliyuncs.com/marsss/mars-printer-hub:v1.0.3`（阿里云镜像的版本标签带 `v` 前缀，当前已有 `latest`）。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
 - **数据库选择**：由 `MPH_DB_TYPE` 决定，可取 `sqlite`（默认）或 `mysql`。未设置时，如果 `SPRING_DATASOURCE_URL` 是 MySQL 地址，就按 MySQL 处理。SQLite 文件默认是 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
 - **不要切换数据库**：各部署方式的数据互不相通，部署后切换数据库会连接到一个空库。
 
@@ -131,6 +131,8 @@ Vite 监听 5173，将 `/api` 和 `/filaments.json` 代理到 8123。新增页�
 ## 发布
 
 GitHub Actions 的 CI 在每次推送和合并请求时按 SQLite、MySQL 各运行一遍后端测试，包括 SQLite 与 MySQL 初始结构的一致性测试。发布流程在合并请求和手动触发时仅验证构建。仓库配置 `DOCKER_USERNAME` 和 `DOCKER_PASSWORD` 后，推送符合 `v主版本.次版本.修订号` 的标签会向 Docker Hub 的 `marsss816/mars-printer-hub` 推送版本号和 `latest` 两个标签，支持 `linux/amd64` 和 `linux/arm64`。请使用专用发布令牌，并确保仓库名和账号符合对外署名需求。
+
+同时，仓库配置 `CODEUP_REPO_URL`、`CODEUP_USERNAME` 和 `CODEUP_PASSWORD` 后，[`.github/workflows/sync-codeup.yml`](.github/workflows/sync-codeup.yml) 会在推送 `main` 分支或 `v*` 标签时自动将代码与标签同步至阿里云 Codeup，并由云效 Flow 流水线在收到 `v主版本.次版本.修订号` 标签后构建并向阿里云 ACR（`registry.cn-shenzhen.aliyuncs.com/marsss/mars-printer-hub`）推送带 `v` 前缀的版本号和 `latest` 两个双架构标签。
 
 发布前请检查 [隐私和数据说明](PRIVACY.md)。
 
