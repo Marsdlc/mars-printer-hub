@@ -201,7 +201,8 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
         String scaleEntityId = getPlainConfigValue(HOME_ASSISTANT_SCALE_ENTITY_ID);
         String maskedApiKey = null;
 
-        if (StrUtil.isNotBlank(encryptedApiKey)) {
+        // 未提供旧密钥时，保留原密文，允许管理员进入设置页重新填写令牌。
+        if (StrUtil.isNotBlank(encryptedApiKey) && !CryptoUtils.isLegacyCiphertext(encryptedApiKey)) {
             String rawApiKey = decryptSecret(encryptedApiKey, "读取 Home Assistant Key 失败", "解密 Home Assistant Key 失败");
             maskedApiKey = MaskUtils.mask(rawApiKey);
         }
@@ -217,7 +218,8 @@ public class SysConfigService extends ServiceImpl<SysAppConfigMapper, SysAppConf
 
     public String getHomeAssistantApiKey() {
         String encryptedApiKey = getPlainConfigValue(HOME_ASSISTANT_API_KEY);
-        ThrowUtils.throwIf(StrUtil.isBlank(encryptedApiKey), ErrorCode.NOT_FOUND_ERROR, "Home Assistant Key 未配置");
+        ThrowUtils.throwIf(StrUtil.isBlank(encryptedApiKey) || CryptoUtils.isLegacyCiphertext(encryptedApiKey),
+                ErrorCode.NOT_FOUND_ERROR, "请在系统设置中填写 Home Assistant 令牌");
         return decryptSecret(encryptedApiKey, "读取 Home Assistant Key 失败", "解密 Home Assistant Key 失败");
     }
 

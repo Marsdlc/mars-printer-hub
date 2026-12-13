@@ -85,6 +85,11 @@ public final class CryptoUtils {
         }
     }
 
+    /** 旧版以十六进制保存 AES 密文，只有升级时允许用旧密钥解密。 */
+    public static boolean isLegacyCiphertext(String value) {
+        return value != null && !value.isEmpty() && value.length() % 32 == 0 && value.matches("[0-9a-fA-F]+");
+    }
+
     public String encrypt(String plaintext) {
         byte[] nonce = new byte[NONCE_LENGTH];
         random.nextBytes(nonce);

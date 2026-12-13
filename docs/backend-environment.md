@@ -15,9 +15,9 @@
 
 ### 变量写在哪里
 
-- **Compose** 会用 `.env` 给模板中的占位符赋值。三个模板都引用了 `HUB_CONFIG_KEY`，只有自带 MySQL 的模板引用了 `MYSQL_PASSWORD`。其余变量要在 `services.app.environment` 里显式传入。模板中写死的值不会随同名 `.env` 变量改变。
+- **Compose** 会用 `.env` 给模板中的占位符赋值。三个模板都引用了 `HUB_CONFIG_KEY`，两个 MySQL 模板还引用了 `HUB_LEGACY_KEY`，只有自带 MySQL 的模板引用了 `MYSQL_PASSWORD`。其余变量要在 `services.app.environment` 里显式传入。模板中写死的值不会随同名 `.env` 变量改变。
 - **直接运行**时，把变量传给启动 Java 或 Maven 的进程。修改后重启应用。使用 Compose 时，用原来的 Compose 文件重新执行 `up -d` 更新容器。
-- **变量拼写**按本项目的 Spring Boot 配置列出。属性名中的点换成下划线，去掉连字符，再转成大写。例如 `passkey.rp-id` 对应 `PASSKEY_RPID`。代码直接读取的 `HUB_CONFIG_KEY`、`MPH_CONFIG_KEY_FILE` 保留原名。
+- **变量拼写**按本项目的 Spring Boot 配置列出。属性名中的点换成下划线，去掉连字符，再转成大写。例如 `passkey.rp-id` 对应 `PASSKEY_RPID`。代码直接读取的 `HUB_CONFIG_KEY`、`MPH_CONFIG_KEY_FILE`、`HUB_LEGACY_KEY` 保留原名。
 
 例如，想用 `.env` 控制启动时是否连接打印机，可将下面的 `BAMBU_MQTT_INITALL` 一行加到现有的 `services.app.environment` 下，保留其他配置。
 
@@ -40,6 +40,7 @@ services:
 | `SPRING_DATASOURCE_USERNAME` | MySQL 为 `printer_hub` | 按 MySQL 账号设置。SQLite 模式下用户名和密码均被置空 |
 | `SPRING_DATASOURCE_PASSWORD` | 无预设密码 | 按 MySQL 账号设置。自带 MySQL 的模板从 `MYSQL_PASSWORD` 传入 |
 | `HUB_CONFIG_KEY` | 未设置时读取或生成密钥文件 | 可直接提供 64 个十六进制字符。新部署可用 `openssl rand -hex 32` 生成，非空时优先使用此值 |
+| `HUB_LEGACY_KEY` | 无 | 仅在[从 v4.0.4 升级](../README.md#从-v404-升级)时用于转换旧版 Home Assistant 令牌。MySQL 模板可从 `.env` 读取旧版 16 字节原始密钥，接管后移除。留空时升级后重新填写令牌 |
 | `MPH_CONFIG_KEY_FILE` | `local` 环境为工作目录下的 `./data/hub-config.key`，其他环境为 SQLite 文件同目录的 `hub-config.key`（容器默认 `/data/hub-config.key`） | 未提供 `HUB_CONFIG_KEY` 时可指定密钥文件。MySQL 模式也需要持久化密钥 |
 
 **选择规则**见 [DatabaseEnvironmentPostProcessor](../backend/src/main/java/cn/mars/marsprinterhub/config/database/DatabaseEnvironmentPostProcessor.java)。显式选择 SQLite 并传入非空 JDBC 地址会导致启动失败。未指定类型时，`jdbc:mysql:` 和 `jdbc:mariadb:` 前缀都走 MySQL 分支。项目打包的是 MySQL 驱动，部署示例和测试使用 MySQL 8。切换类型或文件路径不会迁移原有数据。
@@ -166,7 +167,7 @@ Redis 保存会话、打印任务状态和订单草稿，也用于限流。三�
 | `SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE` | SQLite 为 `4` | Hikari 连接池上限，MySQL 沿用连接池默认值 |
 | `SPRING_DATASOURCE_DRIVERCLASSNAME` | 按库选择 | SQLite 强制使用 `org.sqlite.JDBC`，MySQL 默认 `com.mysql.cj.jdbc.Driver` |
 | `SPRING_FLYWAY_ENABLED`、`SPRING_FLYWAY_BASELINEONMIGRATE` | `true`、`false` | 启动迁移和自动建立基线的开关 |
-| `SPRING_FLYWAY_TABLE` | `mph_schema_history` | 迁移历史表。`SPRING_FLYWAY_LOCATIONS` 由项目按数据库类型强制设置 |
+| `SPRING_FLYWAY_TABLE` | `mph_schema_history` | 迁移历史表。接管旧库时保留默认表名，旧表 `flyway_schema_history` 只读。`SPRING_FLYWAY_LOCATIONS` 由项目按数据库类型强制设置 |
 | `MYBATISPLUS_CONFIGURATION_LOGIMPL` | `org.apache.ibatis.logging.nologging.NoLoggingImpl` | MyBatis 日志实现 |
 | `MYBATISPLUS_CONFIGURATION_MAPUNDERSCORETOCAMELCASE` | `true` | 下划线列名映射到驼峰字段 |
 | `MYBATISPLUS_GLOBALCONFIG_DBCONFIG_LOGICDELETEFIELD` | `is_delete` | 逻辑删除字段 |

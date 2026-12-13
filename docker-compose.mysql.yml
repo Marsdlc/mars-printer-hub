@@ -17,6 +17,8 @@ services:
       BAMBU_INTRANET: "true"
       # 加密 Home Assistant 令牌和对象存储配置的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
+      # 可选，仅首次接管 v4.0.4 MySQL 时转换 Home Assistant 令牌，升级后请移除旧密钥
+      HUB_LEGACY_KEY: ${HUB_LEGACY_KEY:-}
     volumes:
       # 配置密钥文件，与数据库备份分开保存
       - ./data:/data

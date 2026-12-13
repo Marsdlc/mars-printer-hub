@@ -23,6 +23,16 @@ class MysqlInitSchemaTest {
     Path dir;
 
     @Test
+    void takeoverBaselineMatchesPublishedV1() throws Exception {
+        DataSource fresh = newDatabase();
+        flywayToBaseline(fresh).migrate();
+        try (Connection connection = fresh.getConnection()) {
+            assertThat(MysqlSchema.baseline()).isEqualTo(MysqlSchema.read(connection));
+            assertThat(LegacySchemaPlan.prepare(connection).statements()).isEmpty();
+        }
+    }
+
+    @Test
     void freshInstallContainsInitialData() throws Exception {
         DataSource fresh = newDatabase();
         flyway(fresh).migrate();

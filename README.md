@@ -4,7 +4,7 @@
 
 ## 部署
 
-> **已有测试版数据的用户**：v1.0.0 的数据库初始化脚本已变更，暂不支持从旧测试版直接升级。请先备份原数据库和配置密钥，保留原镜像，使用独立的数据目录和空数据库部署 v1.0.0。
+> 旧版分离部署的用户请先阅读[从 v4.0.4 升级](#从-v404-升级)。已发布的 v1.0.0 镜像不含旧库接管功能。v5.0.x 测试库不支持直接升级。
 
 各部署方式的必填项、默认值和可选配置见[后端环境变量](docs/backend-environment.md)。
 
@@ -40,7 +40,7 @@ docker compose -f docker-compose.mysql.yml up -d
 - 地址：MySQL、Redis 在同一台机器的 Docker 里并已发布端口时，用 `host.docker.internal`；在其他机器上时填它的 IP 或主机名。
 - 网络：它们需要能被容器访问。只监听 `127.0.0.1` 时，容器连不上。MySQL 账号的来源主机也要允许容器所在的网段。改为监听其他地址时，用防火墙限制访问来源。
 - Redis：需要开启持久化，不要设置 `maxmemory` 淘汰策略。
-- MySQL：需要 8.0 或更高版本。数据库要提前创建，字符集用 `utf8mb4`。应用会在空库内建表，不接受已有其他表的非空库。
+- MySQL：需要 8.0 或更高版本。数据库要提前创建，字符集用 `utf8mb4`。新安装请使用空库。升级时仅连接本项目的数据库，并保留迁移记录。
 
 启动后打开 `http://<主机地址>:8123/setup` 创建管理员，用 `docker compose logs -f app` 查看日志（使用其他 Compose 文件时加上 `-f <文件名>`）。日志中“存储：”一行显示当前使用的数据库。
 
@@ -57,6 +57,19 @@ docker compose -f docker-compose.mysql.yml up -d
 - **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:1.0.0`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
 - **数据库选择**：由 `MPH_DB_TYPE` 决定，可取 `sqlite`（默认）或 `mysql`。未设置时，如果 `SPRING_DATASOURCE_URL` 是 MySQL 地址，就按 MySQL 处理。SQLite 文件默认是 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
 - **不要切换数据库**：各部署方式的数据互不相通，部署后切换数据库会连接到一个空库。
+
+## 从 v4.0.4 升级
+
+旧项目继续使用 **MySQL 8**。本功能不把数据转到 SQLite。请使用包含接管功能的构建，并先在备份副本上验证。
+
+1. 完整备份数据库（包括 `flyway_schema_history`）、旧版配置和密钥。更早的版本先用 v4.0.4 完成升级，确认旧迁移已成功执行到 V34。
+2. 等打印任务结束，停止旧版服务。使用 [外部服务模板](docker-compose.external.yml) 指向原 MySQL 数据库和 Redis，挂载可持久保存的 `/data`。如果移到新 MySQL 实例，先恢复完整旧库，再启动应用。
+3. 旧版保存过 Home Assistant 令牌时，可在首次启动前通过 `HUB_LEGACY_KEY` 提供旧版 16 字节原始密钥。应用会用新配置密钥重新加密令牌。没有旧密钥也能升级，原密文会保留，请在升级后进入系统设置重新填写令牌。
+4. 启动后确认能用原账号登录，核对打印机、耗材记录、订单和集成配置。妥善保存新的 `hub-config.key` 或 `HUB_CONFIG_KEY`。若临时提供过 `HUB_LEGACY_KEY`，验证成功后移除它并重新创建应用容器。
+
+接管会保留原有业务表、物流单号和旧迁移记录。应用只将已知的旧版默认配置地址改为本站地址，保留自定义地址。通过检查后，应用在 `mph_schema_history` 写入 V1 基线，随后按版本执行增量迁移。再次启动不会重复接管。
+
+缺少 `printers.sort`、`order_info.quantity`、`spool_used_records.device_id` 或 `user_config` 表时，应用会按原定义补齐，无法恢复之前已丢失的数据。遇到其他不兼容的结构或不完整的迁移历史会在改表前停止。MySQL 的建表和加列操作会单独提交，如升级中断，请先核对启动提示和备份。回退到旧版时请一并恢复升级前的数据库和配置。
 
 ## 对象存储
 
