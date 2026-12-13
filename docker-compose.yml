@@ -3,7 +3,7 @@
 # 使用 MySQL 见 docker-compose.mysql.yml；连接已有的 MySQL、Redis 见 docker-compose.external.yml。
 services:
   app:
-    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:1.0.0
+    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:1.0.1
     restart: unless-stopped
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"

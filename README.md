@@ -4,7 +4,7 @@
 
 ## 部署
 
-> 旧版分离部署的用户请先阅读[从 v4.0.4 升级](#从-v404-升级)。已发布的 v1.0.0 镜像不含旧库接管功能。v5.0.x 测试库不支持直接升级。
+> 旧版分离部署的用户请先阅读[从 v4.0.4 升级](#从-v404-升级)。从 v1.0.1 起支持旧库接管。v5.0.x 测试库不支持直接升级。
 
 各部署方式的必填项、默认值和可选配置见[后端环境变量](docs/backend-environment.md)。
 
@@ -54,13 +54,13 @@ docker compose -f docker-compose.mysql.yml up -d
 - **端口**：默认在所有网卡上监听 8123。初始化页面在创建管理员之前任何人都能打开，请在可信网络中尽快完成初始化。只允许本机访问时，把端口改为 `"127.0.0.1:8123:8123"`。
 - **反向代理**：将整个站点转到 8123，保留 `/api` 前缀，关闭 SSE 缓冲，上传请求上限至少 120 MB。使用 Passkey 时，同步设置域名、HTTPS 来源和 RP ID。
 - **自带的 MySQL 和 Redis**：都不向宿主机发布端口，数据保存在命名卷中。`docker compose down` 会保留 `./data` 和数据卷。
-- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:1.0.0`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
+- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:1.0.1`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
 - **数据库选择**：由 `MPH_DB_TYPE` 决定，可取 `sqlite`（默认）或 `mysql`。未设置时，如果 `SPRING_DATASOURCE_URL` 是 MySQL 地址，就按 MySQL 处理。SQLite 文件默认是 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
 - **不要切换数据库**：各部署方式的数据互不相通，部署后切换数据库会连接到一个空库。
 
 ## 从 v4.0.4 升级
 
-旧项目继续使用 **MySQL 8**。本功能不把数据转到 SQLite。请使用包含接管功能的构建，并先在备份副本上验证。
+旧项目继续使用 **MySQL 8**。本功能不把数据转到 SQLite。请使用 v1.0.1 或更高版本，先在备份副本上验证。
 
 1. 完整备份数据库（包括 `flyway_schema_history`）、旧版配置和密钥。更早的版本先用 v4.0.4 完成升级，确认旧迁移已成功执行到 V34。
 2. 等打印任务结束，停止旧版服务。使用 [外部服务模板](docker-compose.external.yml) 指向原 MySQL 数据库和 Redis，挂载可持久保存的 `/data`。如果移到新 MySQL 实例，先恢复完整旧库，再启动应用。
