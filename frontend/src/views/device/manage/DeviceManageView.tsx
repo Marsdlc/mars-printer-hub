@@ -45,7 +45,7 @@ import { PrinterVideoDialog } from './components/PrinterVideoDialog'
 import { PrinterDetailDialog } from './components/PrinterDetailDialog'
 import { AmsEntityDialog } from './components/AmsEntityDialog'
 import { SlotWorkflowDialogs } from './components/SlotWorkflowDialogs'
-import { formatColor, getSlotDisplayName, trayPresenceLabel } from './deviceManage.utils'
+import { formatColor, getRackColumnCount, getRackSlotPlacement, getSlotDisplayName, isAmsRack, trayPresenceLabel } from './deviceManage.utils'
 import { getHmsSeverityMeta, sortHmsErrors } from './hms'
 
 // Printer images
@@ -141,20 +141,6 @@ const formatHumidity = (h?: string) => {
     if (/%/.test(v)) return v;
     return `${v}%`
 }
-
-/** AMS 3H/3P racks mirror the printer screen: even slots on top, odd slots staggered below. */
-const AMS_RACK_MODELS = new Set(['AMS 3H', 'AMS 3P'])
-
-const isAmsRack = (amsModel?: string) => !!amsModel && AMS_RACK_MODELS.has(amsModel)
-
-const getRackColumnCount = (slots: API.AmsSlotsVO[] = []) =>
-    Math.max(slots.length, ...slots.map(slot => (slot.slotNo ?? 0) + 1)) + 1
-
-// Each card spans two half-columns and slot N starts at column N + 1, so top cards sit between bottom ones.
-const getRackSlotPlacement = (slotNo: number): CSSProperties => ({
-    gridColumn: `${slotNo + 1} / span 2`,
-    gridRow: slotNo % 2 === 1 ? 1 : 2,
-})
 
 const isSlotActive = (ams: API.AmsVO, slot: API.AmsSlotsVO) => {
     const t = ams.trayNow;

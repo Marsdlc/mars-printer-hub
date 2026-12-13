@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 export const formatColor = (color?: string) => {
     if (!color) return undefined
     if (color.length === 8 && /^[0-9A-Fa-f]{8}$/.test(color)) return `#${color.substring(0, 6)}`
@@ -13,6 +15,20 @@ export const getSlotDisplayName = (amsNo?: number, slotNo?: number) => {
     if (amsNo !== undefined && amsNo >= 128 && amsNo <= 136) return `${String.fromCharCode(65 + amsNo - 128)}${slotNo + 1}`
     return `S${slotNo + 1}`
 }
+
+/** AMS 3H/3P racks mirror the printer screen: even slots on top, odd slots staggered below. */
+const AMS_RACK_MODELS = new Set(['AMS 3H', 'AMS 3P'])
+
+export const isAmsRack = (amsModel?: string) => !!amsModel && AMS_RACK_MODELS.has(amsModel)
+
+export const getRackColumnCount = (slots: API.AmsSlotsVO[] = []) =>
+    Math.max(slots.length, ...slots.map(slot => (slot.slotNo ?? 0) + 1)) + 1
+
+// Each card spans two half-columns and slot N starts at column N + 1, so top cards sit between bottom ones.
+export const getRackSlotPlacement = (slotNo: number): CSSProperties => ({
+    gridColumn: `${slotNo + 1} / span 2`,
+    gridRow: slotNo % 2 === 1 ? 1 : 2,
+})
 
 export const getHexTagStyle = (color?: string) => {
     if (!color) return {}
