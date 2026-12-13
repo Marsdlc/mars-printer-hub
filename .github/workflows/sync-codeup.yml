@@ -1,0 +1,84 @@
+name: Sync to Codeup
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      sync_tags:
+        description: '同步所有现有标签（若已配置按标签构建，可能会触发历史标签构建）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-codeup
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push to Alibaba Cloud Codeup
+        env:
+          CODEUP_REPO_URL: ${{ secrets.CODEUP_REPO_URL }}
+          CODEUP_USERNAME: ${{ secrets.CODEUP_USERNAME }}
+          CODEUP_PASSWORD: ${{ secrets.CODEUP_PASSWORD }}
+          SYNC_TAGS: ${{ inputs.sync_tags == true }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$CODEUP_REPO_URL" || -z "$CODEUP_USERNAME" || -z "$CODEUP_PASSWORD" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::error::Missing Codeup secrets (CODEUP_REPO_URL, CODEUP_USERNAME, CODEUP_PASSWORD)."
+              exit 1
+            fi
+            echo "::notice::Codeup secrets are not configured; skipping sync."
+            exit 0
+          fi
+
+          if [[ "$CODEUP_REPO_URL" != https://* ]]; then
+            echo "::error::CODEUP_REPO_URL must be an HTTPS clone URL (https://codeup.aliyun.com/...git)."
+            exit 1
+          fi
+
+          ASKPASS="$(mktemp)"
+          trap 'rm -f "$ASKPASS"' EXIT
+          chmod 700 "$ASKPASS"
+          cat <<'EOF' > "$ASKPASS"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*|*username*) printf '%s\n' "$CODEUP_USERNAME" ;;
+            *Password*|*password*) printf '%s\n' "$CODEUP_PASSWORD" ;;
+          esac
+          EOF
+
+          export GIT_ASKPASS="$ASKPASS"
+          export GIT_TERMINAL_PROMPT=0
+
+          git_push() {
+            git -c credential.helper= push "$CODEUP_REPO_URL" "$@"
+          }
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+            if git show-ref --verify --quiet refs/remotes/origin/main; then
+              git_push refs/remotes/origin/main:refs/heads/main
+            fi
+            git_push "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          else
+            if git show-ref --verify --quiet refs/remotes/origin/main; then
+              git_push refs/remotes/origin/main:refs/heads/main
+            else
+              git_push HEAD:refs/heads/main
+            fi
+            if [[ "$SYNC_TAGS" == "true" ]]; then
+              git_push --tags
+            fi
+          fi
