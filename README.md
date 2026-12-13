@@ -4,6 +4,8 @@
 
 ## 部署
 
+> **已有测试版数据的用户**：v1.0.0 的数据库初始化脚本已变更，暂不支持从旧测试版直接升级。请先备份原数据库和配置密钥，保留原镜像，使用独立的数据目录和空数据库部署 v1.0.0。
+
 各部署方式的必填项、默认值和可选配置见[后端环境变量](docs/backend-environment.md)。
 
 需要 Docker 和 Compose v2。镜像发布在 Docker Hub 的 `marsss816/mars-printer-hub`，支持 `linux/amd64` 和 `linux/arm64`。按需要选一个 Compose 文件，放进一个空目录后启动，不需要下载整个仓库：
@@ -52,7 +54,7 @@ docker compose -f docker-compose.mysql.yml up -d
 - **端口**：默认在所有网卡上监听 8123。初始化页面在创建管理员之前任何人都能打开，请在可信网络中尽快完成初始化。只允许本机访问时，把端口改为 `"127.0.0.1:8123:8123"`。
 - **反向代理**：将整个站点转到 8123，保留 `/api` 前缀，关闭 SSE 缓冲，上传请求上限至少 120 MB。使用 Passkey 时，同步设置域名、HTTPS 来源和 RP ID。
 - **自带的 MySQL 和 Redis**：都不向宿主机发布端口，数据保存在命名卷中。`docker compose down` 会保留 `./data` 和数据卷。
-- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:5.0.1`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
+- **版本**：Compose 文件默认使用 `latest`，建议改成固定版本，例如 `marsss816/mars-printer-hub:1.0.0`。升级时修改版本号，再执行 `docker compose pull && docker compose up -d`。
 - **数据库选择**：由 `MPH_DB_TYPE` 决定，可取 `sqlite`（默认）或 `mysql`。未设置时，如果 `SPRING_DATASOURCE_URL` 是 MySQL 地址，就按 MySQL 处理。SQLite 文件默认是 `/data/mars-printer-hub.db`，可用 `MPH_SQLITE_PATH` 修改。
 - **不要切换数据库**：各部署方式的数据互不相通，部署后切换数据库会连接到一个空库。
 
@@ -87,7 +89,9 @@ docker compose -f docker-compose.mysql.yml exec -T mysql sh -c 'MYSQL_PWD="$MYSQ
 
 ## 开发与测试
 
-依赖 Java 21、Node.js 24、Redis 7，MySQL 8 可选。开发环境使用独立的数据库和密钥。默认的 SQLite 路径 `/data` 在开发机上通常不可写，可设置 `MPH_SQLITE_PATH=./data/dev.db`，配置密钥会生成在同一目录。使用 MySQL 时设置 `MPH_DB_TYPE=mysql` 和数据源变量，并设置 `HUB_CONFIG_KEY` 或 `MPH_CONFIG_KEY_FILE`。
+依赖 Java 21、Node.js 24、Redis 7，MySQL 8 可选。开发环境使用独立的数据库和密钥。默认的 SQLite 路径 `/data` 在开发机上通常不可写，可设置 `MPH_SQLITE_PATH=./data/dev.db`。使用 MySQL 时设置 `MPH_DB_TYPE=mysql` 和数据源变量。
+
+默认启用的 `local` 环境在工作目录下读取或生成 `./data/hub-config.key`。如果已有密钥文件位于其他目录，请用 `MPH_CONFIG_KEY_FILE` 指向原文件。也可以用 `HUB_CONFIG_KEY` 直接提供密钥。
 
 ```sh
 # 终端一

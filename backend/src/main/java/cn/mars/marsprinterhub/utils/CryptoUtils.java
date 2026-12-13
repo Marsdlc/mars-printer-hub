@@ -24,7 +24,8 @@ import java.util.HexFormat;
 /**
  * Encrypts Home Assistant tokens and object storage settings with the installation key.
  * The key comes from {@code HUB_CONFIG_KEY}; when unset, it is generated once and kept in
- * {@code MPH_CONFIG_KEY_FILE}, by default {@code hub-config.key} next to the SQLite file ({@code /data/hub-config.key}
+ * {@code MPH_CONFIG_KEY_FILE}. The local profile defaults to {@code ./data/hub-config.key}.
+ * Other profiles default to {@code hub-config.key} next to the SQLite path ({@code /data/hub-config.key}
  * in Docker, also in MySQL mode). It stays outside the database, so database dumps alone cannot decrypt the settings.
  */
 @Component

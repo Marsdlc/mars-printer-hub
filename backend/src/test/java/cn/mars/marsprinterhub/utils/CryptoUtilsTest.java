@@ -3,6 +3,9 @@ package cn.mars.marsprinterhub.utils;
 import cn.mars.marsprinterhub.config.flyway.SchemaStartupException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -75,6 +78,30 @@ class CryptoUtilsTest {
             Files.setPosixFilePermissions(readOnly, Set.of(PosixFilePermission.OWNER_READ,
                     PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE));
         }
+    }
+
+    @Test
+    void onlyLocalProfileDefaultsToTheWorkingDirectory(@TempDir Path dir) throws Exception {
+        // 只加载仓库中的配置，避免个人 application-local.yml 覆盖默认值。
+        Path config = dir.resolve("application.yml");
+        try (var input = new ClassPathResource("application.yml").getInputStream()) {
+            Files.copy(input, config);
+        }
+        String location = config.toUri().toString();
+        var local = new MockEnvironment().withProperty("spring.config.location", location);
+        ConfigDataEnvironmentPostProcessor.applyTo(local);
+        assertEquals("./data/hub-config.key", local.getProperty("MPH_CONFIG_KEY_FILE"));
+
+        var custom = new MockEnvironment().withProperty("spring.config.location", location)
+                .withProperty("MPH_CONFIG_KEY_FILE", "./custom.key");
+        custom.setActiveProfiles("local");
+        ConfigDataEnvironmentPostProcessor.applyTo(custom);
+        assertEquals("./custom.key", custom.getProperty("MPH_CONFIG_KEY_FILE"));
+
+        var prod = new MockEnvironment().withProperty("spring.config.location", location);
+        prod.setActiveProfiles("prod");
+        ConfigDataEnvironmentPostProcessor.applyTo(prod);
+        assertNull(prod.getProperty("MPH_CONFIG_KEY_FILE"));
     }
 
     @Test

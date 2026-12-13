@@ -10,6 +10,7 @@
     </parent>
     <groupId>cn.mars</groupId>
     <artifactId>mars-printer-hub</artifactId>
+    <version>1.0.0</version>
     <name>mars-printer-hub</name>
     <description>mars-printer-hub</description>
     <url/>

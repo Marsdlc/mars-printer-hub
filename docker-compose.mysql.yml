@@ -5,7 +5,7 @@
 # .env 中的密码在数据库初始化后不要再改。MySQL 和 Redis 都不对外发布端口。
 services:
   app:
-    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:5.0.1
+    image: marsss816/mars-printer-hub:latest   # 建议固定版本，例如 marsss816/mars-printer-hub:1.0.0
     restart: unless-stopped
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"

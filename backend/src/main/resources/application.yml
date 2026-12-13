@@ -234,3 +234,11 @@ bambu:
     startup-probe-timeout: 3s
     # 停止推流后的清理延迟
     cleanup-delay: 2s
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+MPH_CONFIG_KEY_FILE: ./data/hub-config.key

@@ -40,11 +40,11 @@ services:
 | `SPRING_DATASOURCE_USERNAME` | MySQL 为 `printer_hub` | 按 MySQL 账号设置。SQLite 模式下用户名和密码均被置空 |
 | `SPRING_DATASOURCE_PASSWORD` | 无预设密码 | 按 MySQL 账号设置。自带 MySQL 的模板从 `MYSQL_PASSWORD` 传入 |
 | `HUB_CONFIG_KEY` | 未设置时读取或生成密钥文件 | 可直接提供 64 个十六进制字符。新部署可用 `openssl rand -hex 32` 生成，非空时优先使用此值 |
-| `MPH_CONFIG_KEY_FILE` | SQLite 文件同目录的 `hub-config.key`，容器默认 `/data/hub-config.key` | 未提供 `HUB_CONFIG_KEY` 时指定密钥文件。MySQL 模式也需要持久化密钥，本机可设为 `./data/hub-config.key` |
+| `MPH_CONFIG_KEY_FILE` | `local` 环境为工作目录下的 `./data/hub-config.key`，其他环境为 SQLite 文件同目录的 `hub-config.key`（容器默认 `/data/hub-config.key`） | 未提供 `HUB_CONFIG_KEY` 时可指定密钥文件。MySQL 模式也需要持久化密钥 |
 
 **选择规则**见 [DatabaseEnvironmentPostProcessor](../backend/src/main/java/cn/mars/marsprinterhub/config/database/DatabaseEnvironmentPostProcessor.java)。显式选择 SQLite 并传入非空 JDBC 地址会导致启动失败。未指定类型时，`jdbc:mysql:` 和 `jdbc:mariadb:` 前缀都走 MySQL 分支。项目打包的是 MySQL 驱动，部署示例和测试使用 MySQL 8。切换类型或文件路径不会迁移原有数据。
 
-**密钥优先级**见 [CryptoUtils](../backend/src/main/java/cn/mars/marsprinterhub/utils/CryptoUtils.java)。两种数据库都按 `HUB_CONFIG_KEY` → `MPH_CONFIG_KEY_FILE` → 默认文件的顺序取密钥。未显式指定文件时，应用根据 `MPH_SQLITE_PATH` 推导密钥位置，即使使用 MySQL 也一样。文件不存在时首次生成，已有文件内容无效时启动失败。密钥用于加密 Home Assistant 令牌和对象存储配置，恢复数据库时应保留对应密钥。密钥丢失后需要重新填写这两项配置。
+**密钥优先级**见 [CryptoUtils](../backend/src/main/java/cn/mars/marsprinterhub/utils/CryptoUtils.java)。两种数据库都按 `HUB_CONFIG_KEY` → `MPH_CONFIG_KEY_FILE` → 默认文件的顺序取密钥。`local` 环境的默认密钥位置不随 `MPH_SQLITE_PATH` 改变。文件不存在时首次生成，已有文件内容无效时启动失败。密钥用于加密 Home Assistant 令牌和对象存储配置，恢复数据库时应保留对应密钥。密钥丢失后需要重新填写这两项配置。
 
 **MySQL 容器专用**的 `MYSQL_DATABASE=mars_printer_hub`、`MYSQL_USER=printer_hub`、`MYSQL_RANDOM_ROOT_PASSWORD=yes` 和 `MYSQL_PASSWORD` 用于初始化数据库。只修改已初始化实例的 `.env` 不会重置库内密码。Java 后端读取的是上表的 `SPRING_DATASOURCE_*`。
 
