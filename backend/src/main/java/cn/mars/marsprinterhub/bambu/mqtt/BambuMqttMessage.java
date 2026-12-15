@@ -78,6 +78,12 @@ public class BambuMqttMessage {
     private List<LightInfo> lightsReport;
 
     /**
+     * 摄像头信息
+     */
+    @JsonProperty("ipcam")
+    private IpcamInfo ipcam;
+
+    /**
      * 部件冷却风扇原始速度，Bambu 上报为 0-15 档位。
      */
     @JsonProperty("cooling_fan_speed")
@@ -136,6 +142,7 @@ public class BambuMqttMessage {
                 ams == null &&
                 net == null &&
                 lightsReport == null &&
+                ipcam == null &&
                 coolingFanSpeed == null &&
                 bigFan1Speed == null &&
                 bigFan2Speed == null &&

@@ -561,6 +561,9 @@ public class DeviceStatusCacheService {
         // 灯光
         merged.setLightsReport(mergeValue(existing.getLightsReport(), newPrint.getLightsReport()));
 
+        // 摄像头
+        merged.setIpcam(existing.getIpcam() != null ? existing.getIpcam().merge(newPrint.getIpcam()) : newPrint.getIpcam());
+
         // 设备状态
         merged.setDevice(existing.getDevice() != null ? existing.getDevice().merge(newPrint.getDevice()) : newPrint.getDevice());
         return merged;

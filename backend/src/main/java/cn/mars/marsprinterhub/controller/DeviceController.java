@@ -171,6 +171,17 @@ public class DeviceController {
         return ResultUtils.success(deviceService.disconnectStream(deviceId, type));
     }
 
+    @PostMapping("/stream/camera/{deviceId}")
+    @Operation(summary = "切换实时画面摄像头", description = "支持 main/birdseye，打印机确认切换后重启推流，前端需重新获取流信息")
+    public BaseResponse<String> switchLiveviewCamera(
+            @Parameter(description = "设备 ID", required = true) @PathVariable String deviceId,
+            @Parameter(description = "摄像头：main/birdseye", required = true) @RequestParam String camera) {
+        ThrowUtils.throwIf(StrUtil.isBlank(deviceId), ErrorCode.PARAMS_ERROR, "设备 ID 不能为空");
+        ThrowUtils.throwIf(StrUtil.isBlank(camera), ErrorCode.PARAMS_ERROR, "摄像头不能为空");
+        ThrowUtils.throwIf(!isIntranet, ErrorCode.SYSTEM_ERROR, "该功能仅内网部署可用");
+        return ResultUtils.success(deviceService.switchLiveviewCamera(deviceId, camera));
+    }
+
     // ==================== 设备配置 ====================
 
     @Operation(summary = "获取所有设备配置")

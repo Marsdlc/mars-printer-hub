@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -307,6 +308,37 @@ public class BambuMqttService {
             log.error("关闭打印腔灯失败: deviceId={}, error={}", deviceId, e.getClass().getSimpleName());
             throw new BusinessException(SEND_MESSAGE_FAILED);
         }
+    }
+
+    // ===================== 摄像头控制功能 =====================
+
+    /**
+     * 切换实时画面摄像头
+     *
+     * @param deviceId 设备 ID
+     * @param cameraId 摄像头编号（4 = 主摄像头，5 = BirdsEye）
+     */
+    public void switchLiveviewCamera(String deviceId, int cameraId) {
+        try {
+            String commandJson = objectMapper.writeValueAsString(createSwitchLiveviewCameraCommand(cameraId));
+            sendCommand(deviceId, commandJson);
+        } catch (Exception e) {
+            log.error("切换实时画面摄像头失败: deviceId={}, error={}", deviceId, e.getClass().getSimpleName());
+            throw new BusinessException(SEND_MESSAGE_FAILED);
+        }
+    }
+
+    /**
+     * 构建切换实时画面摄像头命令，与 Bambu Studio 的 command_switch_camera 逐字一致（含 peer_name）。
+     */
+    static Map<String, Object> createSwitchLiveviewCameraCommand(int cameraId) {
+        Map<String, Object> camera = new LinkedHashMap<>();
+        camera.put("sequence_id", "0");
+        camera.put("command", "change_liveview_cam_idx");
+        camera.put("camera_id", cameraId);
+        camera.put("peer_name", "studio");
+        camera.put("version", 1);
+        return Map.of("camera", camera);
     }
 
     /**

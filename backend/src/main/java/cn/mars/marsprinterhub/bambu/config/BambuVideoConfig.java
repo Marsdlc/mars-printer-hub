@@ -50,6 +50,11 @@ public class BambuVideoConfig {
     private Duration startupProbeTimeout = Duration.ofSeconds(3);
 
     /**
+     * 播放列表超过该时长未更新即判定为停流并结束 ffmpeg，由前端重新请求推流
+     */
+    private Duration stallTimeout = Duration.ofSeconds(8);
+
+    /**
      * 停止推流后保留文件的时长
      */
     private Duration cleanupDelay = Duration.ofSeconds(2);

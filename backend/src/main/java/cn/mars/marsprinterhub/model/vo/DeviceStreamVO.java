@@ -2,6 +2,8 @@ package cn.mars.marsprinterhub.model.vo;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 统一流信息
  */
@@ -27,4 +29,14 @@ public class DeviceStreamVO {
      * 时延提示：low / medium
      */
     private String latencyHint;
+
+    /**
+     * 当前推流的摄像头：main / birdseye，未上报时为空
+     */
+    private String liveviewCamera;
+
+    /**
+     * 可切换的摄像头，少于两个时不显示切换按钮
+     */
+    private List<String> liveviewCameras;
 }

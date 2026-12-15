@@ -11,6 +11,7 @@ import cn.mars.marsprinterhub.bambu.service.BambuVideoService;
 import cn.mars.marsprinterhub.bambu.service.HmsErrorService;
 import cn.mars.marsprinterhub.event.core.EventPublisher;
 import cn.mars.marsprinterhub.event.events.TaskCoverEvent;
+import cn.mars.marsprinterhub.exception.BusinessException;
 import cn.mars.marsprinterhub.exception.ErrorCode;
 import cn.mars.marsprinterhub.exception.ThrowUtils;
 import cn.mars.marsprinterhub.manager.StreamConnectionManager;
@@ -49,6 +50,12 @@ import static cn.mars.marsprinterhub.constant.RedisConstants.DEVICE_USER_PREFIX;
 @Service
 @Slf4j
 public class DeviceServiceImpl implements DeviceService {
+
+    private static final String LIVEVIEW_DISABLED_MESSAGE = "打印机未开启局域网实时画面，请在打印机的网络设置中开启 LAN Only Liveview 后重试";
+    private static final String NO_VIDEO_MESSAGE = "摄像头已连接但暂无画面，请稍后重试；如果 Bambu Studio 或 Bambu Handy 正在查看实时画面，请先关闭";
+    private static final long CAMERA_SWITCH_TIMEOUT_MS = 6000;
+    private static final long CAMERA_SWITCH_PUSHALL_AFTER_MS = 1500;
+    private static final long CAMERA_SWITCH_POLL_MS = 300;
 
     @Value("${bambu.intranet}")
     private boolean isIntranet;
@@ -794,7 +801,12 @@ public class DeviceServiceImpl implements DeviceService {
             ThrowUtils.throwIf(!started, ErrorCode.CONNECTION_FAILED, "无法启动流媒体");
         }
         // 等待播放列表进入可稳定播放状态，避免首帧出来后马上因为下一片未就绪而卡顿。
-        bambuVideoService.waitForReadyPlaylist(deviceId, 10000, bambuVideoService.recommendedStartupSegments());
+        boolean ready = bambuVideoService.waitForReadyPlaylist(deviceId, 10000, bambuVideoService.recommendedStartupSegments());
+        if (!ready) {
+            // 连得上但不出画面：常见于画面正被 Bambu Studio / Bambu Handy 占用
+            bambuVideoService.stopLiveStream(deviceId);
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, NO_VIDEO_MESSAGE);
+        }
         // 返回 HLS URL，前端 <video> 标签直接访问
         return bambuVideoService.getStreamUrl(deviceId);
     }
@@ -830,12 +842,83 @@ public class DeviceServiceImpl implements DeviceService {
             return vo;
         }
 
+        IpcamInfo ipcam = getIpcam(deviceId);
+        ThrowUtils.throwIf(ipcam != null && ipcam.isLiveviewDisabled(), ErrorCode.OPERATION_ERROR, LIVEVIEW_DISABLED_MESSAGE);
         String hlsUrl = getLiveStream(deviceId);
         vo.setStreamType("hls");
         vo.setUrl(hlsUrl);
         vo.setFps(null);
         vo.setLatencyHint("low");
+        if (ipcam != null) {
+            vo.setLiveviewCamera(ipcam.getLiveviewCamera());
+            vo.setLiveviewCameras(ipcam.getLiveviewCameraOptions());
+        }
         return vo;
+    }
+
+    @Override
+    public String switchLiveviewCamera(String deviceId, String camera) {
+        Long currentUserId = userService.getCurrentUserId();
+        Printer printer = printerService.getByDeviceId(deviceId);
+        ThrowUtils.throwIf(printer == null, ErrorCode.NOT_FOUND_ERROR, "打印机不存在");
+        ThrowUtils.throwIf(!Objects.equals(currentUserId, printer.getUserId()), ErrorCode.NO_AUTH_ERROR, "无操作权限");
+        ThrowUtils.throwIf(StrUtil.isNotBlank(printer.getCustomCameraRtspUrl()),
+                ErrorCode.OPERATION_ERROR, "已配置自定义摄像头地址，无法切换打印机摄像头");
+
+        IpcamInfo ipcam = getIpcam(deviceId);
+        ThrowUtils.throwIf(ipcam == null || !ipcam.isLiveviewSwitchSupported(),
+                ErrorCode.OPERATION_ERROR, "该打印机没有可切换的摄像头");
+        ThrowUtils.throwIf(ipcam.isLiveviewDisabled(), ErrorCode.OPERATION_ERROR, LIVEVIEW_DISABLED_MESSAGE);
+        Integer cameraId = IpcamInfo.cameraId(camera);
+        ThrowUtils.throwIf(cameraId == null || !ipcam.getSupportLiveviewCams().contains(cameraId),
+                ErrorCode.PARAMS_ERROR, "该打印机没有这个摄像头");
+        if (cameraId.equals(ipcam.getCurrentLiveview())) {
+            return camera;
+        }
+
+        bambuMqttService.switchLiveviewCamera(deviceId, cameraId);
+        ThrowUtils.throwIf(!waitForLiveviewCamera(deviceId, cameraId),
+                ErrorCode.OPERATION_ERROR, "打印机未确认切换摄像头，请稍后重试");
+        // 切换后 RTSP 地址不变、会话不报错，但原会话不再送帧，必须重启推流
+        bambuVideoService.stopLiveStream(deviceId);
+        return camera;
+    }
+
+    /**
+     * 等待打印机上报的 current_liveview 变为目标摄像头。
+     * 增量上报不一定带 ipcam，等待一段时间仍未确认时补发一次 pushall。
+     */
+    private boolean waitForLiveviewCamera(String deviceId, int cameraId) {
+        long start = System.currentTimeMillis();
+        boolean pushAllSent = false;
+        while (System.currentTimeMillis() - start < CAMERA_SWITCH_TIMEOUT_MS) {
+            IpcamInfo ipcam = getIpcam(deviceId);
+            if (ipcam != null && Objects.equals(ipcam.getCurrentLiveview(), cameraId)) {
+                return true;
+            }
+            if (!pushAllSent && System.currentTimeMillis() - start >= CAMERA_SWITCH_PUSHALL_AFTER_MS) {
+                pushAllSent = true;
+                try {
+                    bambuMqttService.pushAllStatus(deviceId);
+                } catch (Exception e) {
+                    log.warn("切换摄像头后请求全量状态失败: deviceId={}, error={}", deviceId, e.getClass().getSimpleName());
+                }
+            }
+            bambuMqttService.waitStabilization(CAMERA_SWITCH_POLL_MS);
+            if (Thread.currentThread().isInterrupted()) {
+                return false;
+            }
+        }
+        log.warn("切换摄像头超时未确认: deviceId={}, cameraId={}", deviceId, cameraId);
+        return false;
+    }
+
+    private IpcamInfo getIpcam(String deviceId) {
+        DeviceStatusCache deviceStatus = deviceStatusCacheService.getDeviceStatus(deviceId);
+        if (deviceStatus == null || deviceStatus.getMessage() == null) {
+            return null;
+        }
+        return deviceStatus.getMessage().getIpcam();
     }
 
     @Override

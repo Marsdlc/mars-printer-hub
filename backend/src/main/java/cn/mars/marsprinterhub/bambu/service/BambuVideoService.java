@@ -4,6 +4,7 @@ import cn.mars.marsprinterhub.bambu.config.BambuVideoConfig;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -37,8 +39,13 @@ public class BambuVideoService {
     private static final String SEGMENT_PATTERN = "segment_%05d.ts";
     private static final Pattern EXTINF_PATTERN = Pattern.compile("^#EXTINF:", Pattern.MULTILINE);
     private static final int STARTUP_BUFFER_SEGMENTS = 2;
+    private static final Duration MIN_STALL_TIMEOUT = Duration.ofSeconds(3);
 
     private final Map<String, LiveStreamContext> liveProcesses = new ConcurrentHashMap<>();
+    /**
+     * 每台设备的推流代次，每次启动递增，用于让过期的延迟清理任务失效
+     */
+    private final Map<String, Long> generations = new ConcurrentHashMap<>();
     private final BambuVideoConfig videoConfig;
 
     /**
@@ -59,6 +66,8 @@ public class BambuVideoService {
             return true;
         }
 
+        // 先递增代次：上一次停止安排的延迟清理会因代次变化而跳过，不会删掉本次推流的文件
+        long generation = generations.merge(deviceId, 1L, Long::sum);
         Path deviceDir = resolveDeviceOutput(deviceId);
         Path playlistPath = deviceDir.resolve(PLAYLIST_NAME);
         Path segmentPath = deviceDir.resolve(SEGMENT_PATTERN);
@@ -82,15 +91,15 @@ public class BambuVideoService {
             process = builder.start();
         } catch (IOException e) {
             log.error("启动 ffmpeg 失败: deviceId={}, error={}", deviceId, e.getClass().getSimpleName());
-            scheduleCleanup(deviceDir);
+            scheduleCleanup(deviceId, deviceDir, generation);
             return false;
         }
 
-        if (!awaitStartup(deviceId, process, deviceDir)) {
+        if (!awaitStartup(deviceId, process, deviceDir, generation)) {
             return false;
         }
 
-        LiveStreamContext context = new LiveStreamContext(process, deviceDir);
+        LiveStreamContext context = new LiveStreamContext(process, deviceDir, System.currentTimeMillis(), generation);
         liveProcesses.put(deviceId, context);
         monitorProcess(deviceId, context);
         return true;
@@ -120,7 +129,11 @@ public class BambuVideoService {
             }
         }
 
-        scheduleCleanup(deviceDir);
+        if (context != null) {
+            scheduleCleanup(deviceId, deviceDir, context.generation());
+        } else {
+            scheduleCleanup(deviceId, deviceDir, generations.get(deviceId));
+        }
         return true;
     }
 
@@ -134,11 +147,51 @@ public class BambuVideoService {
         }
         Process process = context.process();
         if (!process.isAlive()) {
-            liveProcesses.remove(deviceId);
-            scheduleCleanup(context.outputDir());
+            liveProcesses.remove(deviceId, context);
+            scheduleCleanup(deviceId, context.outputDir(), context.generation());
             return false;
         }
         return true;
+    }
+
+    /**
+     * 停流看门狗：ffmpeg 进程还在但播放列表长时间没有更新时，判定为停流并结束进程。
+     * <p>
+     * 打印机切换摄像头、或画面被 Bambu Studio / Bambu Handy 占用时，RTSP 会话不报错也不断开，只是不再送帧，
+     * ffmpeg 不一定会自行退出。这里只负责结束进程，由仍在观看的前端重新请求推流，没有观众时不会反复重启。
+     */
+    @Scheduled(fixedDelay = 2000, initialDelay = 2000)
+    public void checkStalledStreams() {
+        long stallTimeoutMillis = stallTimeout().toMillis();
+        long now = System.currentTimeMillis();
+        liveProcesses.forEach((deviceId, context) -> {
+            if (!context.process().isAlive()) {
+                return;
+            }
+            long lastProgress = Math.max(context.startedAtMillis(), playlistModifiedMillis(context.outputDir()));
+            if (now - lastProgress > stallTimeoutMillis) {
+                log.warn("设备 {} 的 HLS 播放列表超过 {}ms 未更新，判定为停流并结束 ffmpeg", deviceId, stallTimeoutMillis);
+                stopLiveStream(deviceId, context);
+            }
+        });
+    }
+
+    /**
+     * 只停止指定的推流进程，避免看门狗误停刚刚重新启动的新进程
+     */
+    private synchronized void stopLiveStream(String deviceId, LiveStreamContext expected) {
+        if (liveProcesses.get(deviceId) == expected) {
+            stopLiveStream(deviceId);
+        }
+    }
+
+    private long playlistModifiedMillis(Path outputDir) {
+        try {
+            Path playlist = outputDir.resolve(PLAYLIST_NAME);
+            return Files.exists(playlist) ? Files.getLastModifiedTime(playlist).toMillis() : 0L;
+        } catch (IOException e) {
+            return 0L;
+        }
     }
 
     /**
@@ -292,20 +345,20 @@ public class BambuVideoService {
         return String.join("+", flags);
     }
 
-    private boolean awaitStartup(String deviceId, Process process, Path deviceDir) {
+    private boolean awaitStartup(String deviceId, Process process, Path deviceDir, long generation) {
         Duration probeTimeout = videoConfig.getStartupProbeTimeout();
         try {
             boolean exited = process.waitFor(probeTimeout.toMillis(), TimeUnit.MILLISECONDS);
             if (exited) {
                 int exitCode = process.exitValue();
                 log.error("ffmpeg 在启动阶段退出: deviceId={}, exitCode={}", deviceId, exitCode);
-                scheduleCleanup(deviceDir);
+                scheduleCleanup(deviceId, deviceDir, generation);
                 return false;
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("等待 ffmpeg 启动时被中断: deviceId={}", deviceId);
-            scheduleCleanup(deviceDir);
+            scheduleCleanup(deviceId, deviceDir, generation);
             return false;
         }
         return true;
@@ -321,14 +374,21 @@ public class BambuVideoService {
                 log.warn("监控设备 {} ffmpeg 进程被中断", deviceId);
             } finally {
                 liveProcesses.remove(deviceId, context);
-                scheduleCleanup(context.outputDir());
+                scheduleCleanup(deviceId, context.outputDir(), context.generation());
             }
         });
     }
 
-    private void scheduleCleanup(Path directory) {
+    /**
+     * 延迟清理 HLS 目录。generation 是该目录所属推流的代次，执行时代次已变化说明同一设备已重新启动推流，跳过清理。
+     */
+    private void scheduleCleanup(String deviceId, Path directory, Long generation) {
         Duration delay = cleanupDelay();
         Runnable task = () -> {
+            if (!Objects.equals(generation, generations.get(deviceId))) {
+                // 这期间同一设备已重新启动推流，目录归新进程所有
+                return;
+            }
             try {
                 deleteRecursively(directory);
             } catch (IOException e) {
@@ -359,7 +419,7 @@ public class BambuVideoService {
         }
     }
 
-    private record LiveStreamContext(Process process, Path outputDir) {
+    private record LiveStreamContext(Process process, Path outputDir, long startedAtMillis, long generation) {
     }
 
     private int sanitizedSegmentDuration() {
@@ -368,6 +428,14 @@ public class BambuVideoService {
 
     private int sanitizedPlaylistSize() {
         return Math.max(videoConfig.getPlaylistSize(), 1);
+    }
+
+    private Duration stallTimeout() {
+        Duration timeout = videoConfig.getStallTimeout();
+        if (timeout == null || timeout.compareTo(MIN_STALL_TIMEOUT) < 0) {
+            return MIN_STALL_TIMEOUT;
+        }
+        return timeout;
     }
 
     private Duration cleanupDelay() {

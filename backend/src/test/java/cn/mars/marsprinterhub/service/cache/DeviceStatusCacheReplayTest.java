@@ -166,6 +166,25 @@ class DeviceStatusCacheReplayTest {
         assertEquals("TPU", tray(32, 8).getTrayType());
     }
 
+    @Test
+    void ipcamSurvivesPartialUpdatesAndRedisRoundTrip() throws Exception {
+        push("""
+                {"ipcam":{"current_liveview":5,"support_liveview_cams":[5,4],"rtsp_url":"rtsps://192.0.2.10:322/streaming/live/1"}}
+                """);
+        // 只带 ipcam 的增量报文也要合并，不能被当作空消息丢弃
+        push("""
+                {"ipcam":{"current_liveview":4,"agora_service":"enable","ipcam_record":"enable"}}
+                """);
+        push("""
+                {"mc_percent":30}
+                """);
+
+        assertEquals(4, cached().getIpcam().getCurrentLiveview());
+        assertEquals(List.of(5, 4), cached().getIpcam().getSupportLiveviewCams());
+        assertEquals(List.of("main", "birdseye"), cached().getIpcam().getLiveviewCameraOptions());
+        assertEquals("rtsps://192.0.2.10:322/streaming/live/1", cached().getIpcam().getRtspUrl());
+    }
+
     private void push(String json) throws Exception {
         service.saveDeviceStatusOnly(DEVICE_ID, mapper.readValue(json, BambuMqttMessage.class));
     }

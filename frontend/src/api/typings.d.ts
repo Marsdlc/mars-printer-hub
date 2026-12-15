@@ -634,6 +634,8 @@ declare namespace API {
     url?: string;
     fps?: number;
     latencyHint?: string;
+    liveviewCamera?: string;
+    liveviewCameras?: string[];
   };
 
   type disconnectStreamParams = {
@@ -1436,6 +1438,13 @@ declare namespace API {
   type switchChamberLightParams = {
     /** 设备 ID */
     deviceId: string;
+  };
+
+  type switchLiveviewCameraParams = {
+    /** 设备 ID */
+    deviceId: string;
+    /** 摄像头：main/birdseye */
+    camera: string;
   };
 
   type testConfigParams = {

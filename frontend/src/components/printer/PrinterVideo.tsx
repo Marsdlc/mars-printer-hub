@@ -1,14 +1,24 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import type Hls from 'hls.js'
-import { getStreamInfo, disconnectStream } from '@/api/device'
+import { getStreamInfo, disconnectStream, switchLiveviewCamera } from '@/api/device'
 import { Loader2, Play, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { getErrorMessage, showRequestError } from '@/request'
+import { cn } from '@/lib/utils'
 
 interface PrinterVideoProps {
     deviceId: string
     autoPlay?: boolean
     active?: boolean
 }
+
+const CAMERA_LABELS: Record<string, string> = {
+    main: '主摄像头',
+    birdseye: 'BirdsEye',
+}
+
+// 播放中断（后端看门狗结束了停流的 ffmpeg、打印机切换了摄像头等）时自动重连的退避间隔
+const RECONNECT_DELAYS_MS = [2000, 4000, 8000]
 
 const getStreamDisconnectUrl = (deviceId: string) => {
     const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
@@ -23,12 +33,20 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
     const hlsInitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const playerGenerationRef = useRef(0)
     const streamSessionActiveRef = useRef(false)
+    const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const reconnectAttemptRef = useRef(0)
+    const handlePlayRef = useRef<() => Promise<void>>(async () => { })
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(false)
     const [isPlaying, setIsPlaying] = useState(false)
     const [streamType, setStreamType] = useState<string | null>(null)
     const [streamUrl, setStreamUrl] = useState<string | null>(null)
+    const [errorMessage, setErrorMessage] = useState<string | null>(null)
+    const [reconnecting, setReconnecting] = useState(false)
+    const [cameras, setCameras] = useState<string[]>([])
+    const [currentCamera, setCurrentCamera] = useState<string | null>(null)
+    const [switchingCamera, setSwitchingCamera] = useState(false)
 
     const normalizeStreamUrl = useCallback((url?: string) => {
         if (!url) return null
@@ -45,6 +63,12 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
             clearTimeout(hlsInitTimerRef.current)
             hlsInitTimerRef.current = null
         }
+
+        if (reconnectTimerRef.current) {
+            clearTimeout(reconnectTimerRef.current)
+            reconnectTimerRef.current = null
+        }
+        setReconnecting(false)
 
         setIsPlaying(false)
         setStreamType(null)
@@ -125,12 +149,29 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
                 video.play().catch(() => { })
             })
 
+            hls.on(Hls.Events.FRAG_BUFFERED, () => {
+                // 画面恢复后重置重连计数
+                reconnectAttemptRef.current = 0
+            })
+
             hls.on(Hls.Events.ERROR, (_event, data) => {
                 console.error('HLS playback error', data.type, data.details, data.error)
-                if (data.fatal) {
-                    void handleStop()
-                    setError(true)
-                }
+                if (!data.fatal) return
+                void handleStop().then(() => {
+                    if (generation + 1 !== playerGenerationRef.current) return
+                    const delay = RECONNECT_DELAYS_MS[reconnectAttemptRef.current]
+                    if (delay === undefined) {
+                        setErrorMessage('画面中断，多次重连失败')
+                        setError(true)
+                        return
+                    }
+                    reconnectAttemptRef.current += 1
+                    setReconnecting(true)
+                    reconnectTimerRef.current = setTimeout(() => {
+                        reconnectTimerRef.current = null
+                        void handlePlayRef.current()
+                    }, delay)
+                })
             })
 
             hls.attachMedia(video)
@@ -174,6 +215,7 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
 
         setLoading(true)
         setError(false)
+        setErrorMessage(null)
 
         try {
             const res = await getStreamInfo({ deviceId }, { signal: abortController.signal })
@@ -183,6 +225,8 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
             const info = res.data?.data
             const type = info?.streamType?.toUpperCase()
             const url = normalizeStreamUrl(info?.url)
+            setCameras(info?.liveviewCameras ?? [])
+            setCurrentCamera(info?.liveviewCamera ?? null)
 
             if (!type || !url) {
                 await handleStop()
@@ -208,6 +252,7 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
             }
             console.error('Failed to get stream:', err)
             await handleStop()
+            setErrorMessage(getErrorMessage(err, '画面加载失败'))
             setError(true)
         } finally {
             if (playAbortControllerRef.current === abortController) {
@@ -216,6 +261,32 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
             }
         }
     }, [deviceId, handleStop, normalizeStreamUrl, startHls, startMjpeg])
+
+    useEffect(() => {
+        handlePlayRef.current = handlePlay
+    }, [handlePlay])
+
+    const handleRetry = useCallback(() => {
+        reconnectAttemptRef.current = 0
+        void handlePlay()
+    }, [handlePlay])
+
+    const handleSwitchCamera = useCallback(async (camera: string) => {
+        if (switchingCamera || camera === currentCamera) return
+        setSwitchingCamera(true)
+        try {
+            // 后端等打印机确认后会结束旧推流，这里重新拉流
+            await switchLiveviewCamera({ deviceId, camera })
+            setCurrentCamera(camera)
+            await handleStop()
+            reconnectAttemptRef.current = 0
+            await handlePlay()
+        } catch (err) {
+            showRequestError(err, '切换摄像头失败')
+        } finally {
+            setSwitchingCamera(false)
+        }
+    }, [currentCamera, deviceId, handlePlay, handleStop, switchingCamera])
 
     // Cleanup on unmount or deviceId change
     useEffect(() => {
@@ -250,6 +321,7 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
     // Auto-play if requested
     useEffect(() => {
         if (active && autoPlay && deviceId) {
+            reconnectAttemptRef.current = 0
             void handlePlay()
         }
     }, [active, autoPlay, deviceId, handlePlay])
@@ -259,21 +331,23 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
         return (
             <div className="flex h-full w-full flex-col items-center justify-center bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
                 <AlertCircle className="mb-2 h-8 w-8" />
-                <p className="mb-4 text-sm font-medium">画面加载失败</p>
-                <Button variant="outline" size="sm" onClick={handlePlay} className="border-destructive/30 text-destructive hover:bg-destructive/20">
+                <p className="mb-4 max-w-sm px-4 text-center text-sm font-medium">{errorMessage || '画面加载失败'}</p>
+                <Button variant="outline" size="sm" onClick={handleRetry} className="border-destructive/30 text-destructive hover:bg-destructive/20">
                     点击重试
                 </Button>
             </div>
         )
     }
 
-    if (!isPlaying || loading) {
+    if (!isPlaying || loading || reconnecting) {
         return (
             <div className="flex h-full w-full flex-col items-center justify-center bg-muted/20 text-muted-foreground rounded-lg border border-border/50">
-                {loading ? (
+                {loading || reconnecting ? (
                     <>
                         <Loader2 className="mb-3 h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm font-medium animate-pulse">正在连接摄像头流...</p>
+                        <p className="text-sm font-medium animate-pulse">
+                            {switchingCamera ? '正在切换摄像头...' : reconnecting ? '画面中断，正在重新连接...' : '正在连接摄像头流...'}
+                        </p>
                     </>
                 ) : (
                     <Button variant="secondary" onClick={handlePlay} className="gap-2">
@@ -302,6 +376,28 @@ export const PrinterVideo: React.FC<PrinterVideoProps> = ({ deviceId, autoPlay =
                     playsInline
                     muted
                 />
+            )}
+            {cameras.length > 1 && (
+                <div className="absolute left-2 top-2 flex gap-1 rounded-md bg-black/60 p-1 backdrop-blur-sm">
+                    {cameras.map((camera) => (
+                        <Button
+                            key={camera}
+                            size="sm"
+                            variant="ghost"
+                            disabled={switchingCamera}
+                            onClick={() => void handleSwitchCamera(camera)}
+                            className={cn(
+                                'h-7 px-2 text-xs text-white/80 hover:bg-white/20 hover:text-white',
+                                camera === currentCamera && 'bg-white/25 text-white'
+                            )}
+                        >
+                            {switchingCamera && camera !== currentCamera ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : null}
+                            {CAMERA_LABELS[camera] ?? camera}
+                        </Button>
+                    ))}
+                </div>
             )}
         </div>
     )

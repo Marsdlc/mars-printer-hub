@@ -68,6 +68,15 @@ public interface DeviceService {
     boolean disconnectStream(String deviceId, String type);
 
     /**
+     * 切换实时画面摄像头，打印机确认后重启推流
+     *
+     * @param deviceId 设备ID
+     * @param camera   摄像头名称：main / birdseye
+     * @return 切换后的摄像头名称
+     */
+    String switchLiveviewCamera(String deviceId, String camera);
+
+    /**
      * 获取 Home Assistant 实体完整状态
      */
     HomeAssistantEntityStateVO getHomeAssistantEntityState(String entityId);

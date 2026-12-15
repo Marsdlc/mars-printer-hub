@@ -217,3 +217,19 @@ export async function disconnectStream(
     }
   );
 }
+
+/** 切换实时画面摄像头 支持 main/birdseye，打印机确认切换后重启推流，前端需重新获取流信息 POST /device/stream/camera/${param0} */
+export async function switchLiveviewCamera(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.switchLiveviewCameraParams,
+  options?: { [key: string]: any }
+) {
+  const { deviceId: param0, ...queryParams } = params;
+  return request<API.BaseResponseString>(`/device/stream/camera/${param0}`, {
+    method: "POST",
+    params: {
+      ...queryParams,
+    },
+    ...(options || {}),
+  });
+}
