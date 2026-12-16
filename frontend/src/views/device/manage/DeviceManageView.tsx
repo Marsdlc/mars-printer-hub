@@ -16,8 +16,6 @@ import {
     RefreshCw,
     Info,
     Link2,
-    Rocket,
-    Circle,
     Lightbulb,
     Flame,
     AlertTriangle,
@@ -45,7 +43,8 @@ import { PrinterVideoDialog } from './components/PrinterVideoDialog'
 import { PrinterDetailDialog } from './components/PrinterDetailDialog'
 import { AmsEntityDialog } from './components/AmsEntityDialog'
 import { SlotWorkflowDialogs } from './components/SlotWorkflowDialogs'
-import { formatColor, getRackColumnCount, getRackSlotPlacement, getSlotDisplayName, isAmsRack, trayPresenceLabel } from './deviceManage.utils'
+import { AmsSlotCard } from './components/AmsSlotCard'
+import { getRackColumnCount, getRackSlotPlacement, getSlotDisplayName, isAmsRack } from './deviceManage.utils'
 import { getHmsSeverityMeta, sortHmsErrors } from './hms'
 
 // Printer images
@@ -153,14 +152,6 @@ const getCurrentSlotInfo = (ams: API.AmsVO) => {
     const t = ams.trayNow;
     if (t === null || t === 255) return '无'
     return getSlotDisplayName(ams.amsNo, t)
-}
-
-const isLightColor = (hex?: string) => {
-    if (!hex) return false;
-    const c = hex.replace('#', '');
-    if (c.length !== 6) return false
-    const b = parseInt(c, 16);
-    return ((((b >> 16) & 255) * 299 + ((b >> 8) & 255) * 587 + (b & 255) * 114) / 1000) > 220
 }
 
 const formatRemainingTime = (minutes?: number) => {
@@ -621,81 +612,17 @@ export default function DeviceManageView() {
         setSlotOpen(true)
     }
 
-    const renderSlotCard = (ams: API.AmsVO, slot: API.AmsSlotsVO, compact = false, style?: CSSProperties) => {
-        const active = isSlotActive(ams, slot)
-        const color = formatColor(slot.spool?.color)
-        const remaining = slot.spool?.remainingPercentage ?? 0
-        return (
-            <div key={slot.slotNo}
-                className={cn(
-                    'group relative min-w-0 cursor-pointer rounded-xl border transition-all hover:shadow-md',
-                    compact ? 'p-1.5 sm:p-2.5' : 'p-3',
-                    active ? 'border-primary bg-primary/5' : 'border-border bg-card/50',
-                )}
-                style={style}
-                onClick={() => showSlotDetail(ams, slot)}>
-                {/* Header */}
-                <div className="mb-2 flex items-center justify-between">
-                    <span
-                        className={`text-xs font-bold ${active ? 'text-primary' : 'text-muted-foreground'}`}>{getSlotDisplayName(ams.amsNo, slot.slotNo)}</span>
-                    {active ?
-                        <Rocket size={12} className="text-primary" /> : slot.spool ?
-                            <CheckCircle size={12} className="text-emerald-500" /> :
-                            <Circle size={12} className="text-muted-foreground/40" />}
-                </div>
-                {/* Spool visu */}
-                <div
-                    className={cn(
-                        'relative mx-auto overflow-hidden rounded-md border-2 border-border bg-muted/30 shadow-inner',
-                        compact ? 'mb-1 h-16 w-8 sm:mb-2 sm:h-20 sm:w-10' : 'mb-2 h-20 w-10',
-                    )}>
-                    {slot.spoolId ? (
-                        <div
-                            className="absolute inset-0 flex items-end shadow-[inset_0_1px_3px_rgba(0,0,0,0.15)] bg-gradient-to-t from-gray-100 to-white dark:from-white/5 dark:to-white/10">
-                            <div
-                                className="w-full transition-all shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),inset_0_-1px_2px_rgba(0,0,0,0.1)] rounded-b-sm bg-gradient-to-t from-black/10 to-transparent"
-                                style={{
-                                    height: `${remaining}%`,
-                                    backgroundColor: color || '#3b82f6'
-                                }} />
-                        </div>
-                    ) : (<div
-                        className="flex h-full items-center justify-center text-xs text-muted-foreground">-</div>)}
-                    {slot.spoolId && (
-                        <div
-                            className={cn(
-                                'absolute inset-x-0 bottom-1 items-center justify-center text-[11px] font-semibold pointer-events-none select-none',
-                                // Compact spools are too narrow for the weight on phones; it moves below the spool there.
-                                compact ? 'hidden sm:flex' : 'flex',
-                                isLightColor(color) ? 'text-black/75 drop-shadow-[0_1px_1px_rgba(255,255,255,0.7)]' : 'text-white drop-shadow-[0_0_3px_rgba(0,0,0,0.4)]',
-                            )}>
-                            {Math.round(slot.spool?.remainingWeight ?? 0)}g
-                        </div>
-                    )}
-                </div>
-                {compact && (
-                    <div className="mb-1 truncate text-center text-[10px] font-semibold tabular-nums text-muted-foreground sm:hidden">
-                        {slot.spoolId ? `${Math.round(slot.spool?.remainingWeight ?? 0)}g` : ' '}
-                    </div>
-                )}
-                {/* Material */}
-                {slot.trayColor ? (
-                    <div
-                        className="truncate rounded-md px-1.5 py-0.5 text-center text-[10px] font-medium"
-                        style={{
-                            backgroundColor: formatColor(slot.trayColor) || '#888',
-                            color: isLightColor(formatColor(slot.trayColor)) ? '#333' : '#fff'
-                        }}>
-                        {slot.trayType || '未知材质'}
-                    </div>
-                ) : (
-                    <div className="truncate text-center text-[10px] text-muted-foreground">
-                        {slot.trayType || (slot.presence ? trayPresenceLabel[slot.presence] : '-')}
-                    </div>
-                )}
-            </div>
-        )
-    }
+    const renderSlotCard = (ams: API.AmsVO, slot: API.AmsSlotsVO, compact = false, style?: CSSProperties) => (
+        <AmsSlotCard
+            key={slot.slotNo}
+            ams={ams}
+            slot={slot}
+            active={isSlotActive(ams, slot)}
+            compact={compact}
+            style={style}
+            onClick={() => showSlotDetail(ams, slot)}
+        />
+    )
 
     const handleSlotDialogOpenChange = useCallback((open: boolean) => {
         setSlotOpen(open)
@@ -1211,13 +1138,13 @@ export default function DeviceManageView() {
                                 ) : null}
                                 {isAmsRack(ams.amsModel) ? (
                                     <div
-                                        className="grid gap-x-1.5 gap-y-2 p-3 sm:gap-x-2.5 sm:gap-y-3 sm:p-4"
+                                        className="grid gap-x-1 gap-y-1 p-2 sm:gap-x-2 sm:gap-y-2 sm:p-3"
                                         style={{ gridTemplateColumns: `repeat(${getRackColumnCount(ams.slots)}, minmax(0, 1fr))` }}
                                     >
                                         {ams.slots?.map((slot, index) => renderSlotCard(ams, slot, true, getRackSlotPlacement(slot.slotNo ?? index)))}
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-4 gap-3 p-4">
+                                    <div className="grid grid-cols-4 gap-1 p-2 sm:gap-2 sm:p-3">
                                         {ams.slots?.map(slot => renderSlotCard(ams, slot))}
                                     </div>
                                 )}
