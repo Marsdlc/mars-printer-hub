@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,19 +16,23 @@ interface PrinterVideoDialogProps {
     onOpenChange: (open: boolean) => void
     printerName?: string
     deviceId: string
+    /** 自定义触发按钮，需能接收 DialogTrigger 透传的属性 */
+    trigger?: ReactNode
 }
 
-export function PrinterVideoDialog({ open, onOpenChange, printerName, deviceId }: PrinterVideoDialogProps) {
+export function PrinterVideoDialog({ open, onOpenChange, printerName, deviceId, trigger }: PrinterVideoDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 rounded-full shadow-lg bg-background/80 backdrop-blur-md text-foreground hover:text-primary hover:border-primary/50 transition-all"
-                >
-                    <Video size={16} />
-                </Button>
+                {trigger ?? (
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 rounded-full shadow-lg bg-background/80 backdrop-blur-md text-foreground hover:text-primary hover:border-primary/50 transition-all"
+                    >
+                        <Video size={16} />
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[700px] bg-card border-border/50 shadow-2xl overflow-hidden p-0 rounded-xl">
                 <DialogHeader className="p-4 pb-0">
