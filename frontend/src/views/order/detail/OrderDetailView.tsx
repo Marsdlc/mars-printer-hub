@@ -612,7 +612,7 @@ export default function OrderDetailView() {
     return (
         <div className="space-y-6 p-6">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-border/50 pb-4">
+            <div className="flex items-center gap-3">
                 <Button variant="ghost" size="icon" onClick={() => navigate(backTo)} className="h-8 w-8 cursor-pointer"><ArrowLeft size={18} /></Button>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">订单详情</h1>
                 <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm text-primary">#{order?.id}</span>

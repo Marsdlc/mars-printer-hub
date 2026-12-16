@@ -709,7 +709,7 @@ export default function SpoolRecordManageView() {
     return (
         <div className="space-y-6 p-6">
             {/* ── Header ── */}
-            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-4">
+            <div className="flex items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">耗材使用记录</h1>
                 <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => setHistoryOpen(true)}>
                     <History size={14} />

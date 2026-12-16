@@ -213,7 +213,7 @@ export default function UserPreferencesView() {
     if (userConfigLoading) {
         return (
             <div className={isMobile ? 'space-y-6 p-4 pb-10' : 'space-y-6 p-6 pb-12'}>
-                <div className="border-b border-border/50 pb-4">
+                <div>
                     <Skeleton className="h-8 w-32" />
                 </div>
                 {[1, 2, 3, 4].map((i) => (
@@ -232,7 +232,7 @@ export default function UserPreferencesView() {
     return (
         <div className={isMobile ? 'space-y-6 p-4 pb-10' : 'space-y-6 p-6 pb-12'}>
             {/* ── Page Header ── */}
-            <div className="flex items-center justify-between gap-4 border-b border-border/50 pb-4">
+            <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">偏好设置</h1>
                 {userConfigSaving && (
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">

@@ -315,7 +315,7 @@ export default function OrderManageView() {
         return (
             <div className="space-y-4">
                 {/* Header + actions */}
-                <div className="flex items-center justify-between border-b border-border/50 pb-3">
+                <div className="flex items-center justify-between">
                     <h1 className="text-xl font-bold tracking-tight text-foreground">订单管理</h1>
                     <div className="flex gap-2">
                         <Button size="sm" onClick={() => setAddOpen(true)} className="cursor-pointer">
@@ -518,7 +518,7 @@ export default function OrderManageView() {
     return (
         <div className="space-y-6 p-6">
             {/* ── Header ── */}
-            <div className="border-b border-border/50 pb-4">
+            <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">订单管理</h1>
             </div>
 

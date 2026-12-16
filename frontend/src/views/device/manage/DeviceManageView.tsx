@@ -719,7 +719,7 @@ export default function DeviceManageView() {
     const pageClassName = isMobile ? 'space-y-4' : 'space-y-6 p-6'
     const titleRowClassName = isMobile
         ? 'flex min-h-8 items-center justify-between'
-        : 'flex items-center justify-between border-b border-border/50 pb-4'
+        : 'flex items-center justify-between'
     const titleClassName = `font-bold tracking-tight text-foreground ${isMobile ? 'text-xl' : 'text-2xl'}`
 
     if (loading) return (

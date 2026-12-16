@@ -535,7 +535,7 @@ export default function SpoolSummaryView() {
     return (
         <div ref={pageRef} className={isMobile ? 'space-y-6 p-4 pb-10' : 'space-y-6 p-6 pb-12'}>
             {/* ── Page Header ── */}
-            <div className="border-b border-border/50 pb-4">
+            <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">耗材汇总</h1>
             </div>
 

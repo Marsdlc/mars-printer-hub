@@ -704,7 +704,7 @@ export default function SpoolManageView() {
     return (
         <div className="space-y-6 p-6">
             {/* ── Header ── */}
-            <div className="border-b border-border/50 pb-4">
+            <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">耗材管理</h1>
             </div>
 

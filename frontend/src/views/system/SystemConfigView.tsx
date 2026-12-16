@@ -38,7 +38,7 @@ export default function SystemConfigView() {
     return (
         <div className={isMobile ? 'space-y-6 p-4 pb-10' : 'space-y-6 p-6 pb-12'}>
             {/* ── Page Header ── */}
-            <div className="border-b border-border/50 pb-4">
+            <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">系统设置</h1>
             </div>
 
