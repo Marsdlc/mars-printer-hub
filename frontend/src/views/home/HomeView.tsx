@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import PrinterSortModal from '@/components/home/PrinterSortModal'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
 import FleetPulse from '@/components/home/FleetPulse'
-import { PrinterCard, PrinterRow } from '@/components/home/PrinterCard'
+import { PrinterCard, PrinterHeroCard, PrinterRow } from '@/components/home/PrinterCard'
 import {
     ActivityTabs,
     LowStockList,
@@ -275,6 +275,8 @@ export default function HomeView() {
                         <PrinterRow key={printer.id} printer={printer} onOpen={goToPrinterDetail} />
                     ))}
                 </div>
+            ) : printers.length === 1 ? (
+                <PrinterHeroCard printer={printers[0]} onOpen={goToPrinterDetail} />
             ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {printers.map((printer) => (

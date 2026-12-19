@@ -5,7 +5,7 @@ import { SpoolAppearanceTag } from '@/components/spool/SpoolAppearanceTag'
 import { formatDate } from '@/utils/dateUtils'
 import { cn } from '@/lib/utils'
 import MiniSpool from './MiniSpool'
-import { formatRelativeTime, getStockColor } from './homeUtils'
+import { formatRelativeTime, getStockColor, getTaskStatusTone } from './homeUtils'
 
 type OpenSpool = (id?: number) => void
 
@@ -93,12 +93,6 @@ const rowBase =
 
 /* ───────────────────────── 最近使用：按天分组的时间线 ───────────────────────── */
 
-const usageStatusTone: Record<number, string> = {
-    2: 'text-emerald-600 dark:text-emerald-400',
-    3: 'text-muted-foreground',
-    4: 'text-sky-600 dark:text-sky-400',
-}
-
 function dayKey(time?: string) {
     if (!time) return '更早'
     const d = new Date(time)
@@ -172,7 +166,7 @@ export function UsageTimelineList({ records, loading, onOpenSpool }: UsageTimeli
                                             <span className="min-w-0 truncate" title={item.spoolName}>
                                                 {item.spoolName || '-'}
                                                 {item.statusText && (
-                                                    <span className={cn('ml-1.5', usageStatusTone[item.status ?? 0])}>· {item.statusText}</span>
+                                                    <span className={cn('ml-1.5', getTaskStatusTone(item.status))}>· {item.statusText}</span>
                                                 )}
                                             </span>
                                             <span className="shrink-0 tabular-nums" title={formatDate(item.createTime)}>

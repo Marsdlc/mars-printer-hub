@@ -165,3 +165,27 @@ export function getStockColor(percent: number) {
     if (percent <= 30) return '#f59e0b'
     return '#10b981'
 }
+
+/**
+ * 耗材使用记录状态（SpoolUsedRecord.status），与后端 TaskStatusEnum 一一对应。
+ * 注意后端没有单独的「失败」：打印未达到 100% 就结束时（失败、中止）都记为 CANCEL。
+ */
+export const TaskStatus = {
+    SUCCESS: 2,
+    CANCEL: 3,
+    PRINTING: 4,
+} as const
+
+/** 使用记录状态文字的颜色：成功走中性色不抢眼，未完成用琥珀色提醒，进行中用蓝色 */
+export function getTaskStatusTone(status?: number) {
+    switch (status) {
+        case TaskStatus.SUCCESS:
+            return 'text-muted-foreground'
+        case TaskStatus.CANCEL:
+            return 'text-amber-600 dark:text-amber-400'
+        case TaskStatus.PRINTING:
+            return 'text-sky-600 dark:text-sky-400'
+        default:
+            return 'text-muted-foreground'
+    }
+}

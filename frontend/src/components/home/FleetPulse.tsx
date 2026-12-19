@@ -50,6 +50,8 @@ export default function FleetPulse({ summaryData, loading, compact }: FleetPulse
 
     const total = printers.length
     const activeCount = groupCounts.active
+    // 只有一台（或没有）打印机时，集群分布没有信息量，整块隐藏，只留本周指标
+    const showFleet = total >= 2
 
     const stats = [
         { key: 'time', label: '本周打印时长', ...formatHours(summaryData?.weeklyUsedTime) },
@@ -62,73 +64,75 @@ export default function FleetPulse({ summaryData, loading, compact }: FleetPulse
             aria-label="概况"
             className={cn(
                 'grid overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs',
-                compact ? 'grid-cols-3' : 'grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]',
+                compact || !showFleet ? 'grid-cols-3' : 'grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]',
             )}
         >
             {/* 集群状态 */}
-            <div className={cn('flex flex-col gap-3', compact ? 'col-span-3 border-b p-4' : 'border-r p-5')}>
-                <span className="text-xs font-medium text-muted-foreground">打印机集群</span>
+            {showFleet && (
+                <div className={cn('flex flex-col gap-3', compact ? 'col-span-3 border-b p-4' : 'border-r p-5')}>
+                    <span className="text-xs font-medium text-muted-foreground">打印机集群</span>
 
-                {loading ? (
-                    <>
-                        <Skeleton className="h-8 w-32" />
-                        <Skeleton className="h-2 w-full" />
-                    </>
-                ) : (
-                    <>
-                        <div className="flex items-baseline gap-2">
-                            <span className={cn('font-semibold tabular-nums tracking-tight', compact ? 'text-2xl' : 'text-3xl')}>
-                                {activeCount}
-                            </span>
-                            <span className="text-sm text-muted-foreground tabular-nums">
-                                / {total} 台工作中
-                            </span>
-                        </div>
+                    {loading ? (
+                        <>
+                            <Skeleton className="h-8 w-32" />
+                            <Skeleton className="h-2 w-full" />
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex items-baseline gap-2">
+                                <span className={cn('font-semibold tabular-nums tracking-tight', compact ? 'text-2xl' : 'text-3xl')}>
+                                    {activeCount}
+                                </span>
+                                <span className="text-sm text-muted-foreground tabular-nums">
+                                    / {total} 台工作中
+                                </span>
+                            </div>
 
-                        {/* 分段状态条 */}
-                        <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted" data-keep-round>
-                            {total > 0 && statusGroupOrder.map((group) => {
-                                const count = groupCounts[group]
-                                if (!count) return null
-                                return (
-                                    <div
-                                        key={group}
-                                        className="h-full transition-all duration-500 first:rounded-l-full last:rounded-r-full"
-                                        style={{
-                                            width: `${(count / total) * 100}%`,
-                                            backgroundColor: statusGroupMeta[group].color,
-                                        }}
-                                        title={`${statusGroupMeta[group].label} ${count} 台`}
-                                    />
-                                )
-                            })}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                            {statusGroupOrder.map((group) => {
-                                const count = groupCounts[group]
-                                return (
-                                    <span
-                                        key={group}
-                                        className={cn(
-                                            'inline-flex items-center gap-1.5 text-xs tabular-nums',
-                                            count ? 'text-foreground' : 'text-muted-foreground/60',
-                                        )}
-                                    >
-                                        <span
-                                            className="h-2 w-2 rounded-full"
-                                            data-keep-round
-                                            style={{ backgroundColor: statusGroupMeta[group].color, opacity: count ? 1 : 0.35 }}
+                            {/* 分段状态条 */}
+                            <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted" data-keep-round>
+                                {total > 0 && statusGroupOrder.map((group) => {
+                                    const count = groupCounts[group]
+                                    if (!count) return null
+                                    return (
+                                        <div
+                                            key={group}
+                                            className="h-full transition-all duration-500 first:rounded-l-full last:rounded-r-full"
+                                            style={{
+                                                width: `${(count / total) * 100}%`,
+                                                backgroundColor: statusGroupMeta[group].color,
+                                            }}
+                                            title={`${statusGroupMeta[group].label} ${count} 台`}
                                         />
-                                        {statusGroupMeta[group].label}
-                                        <span className="font-medium">{count}</span>
-                                    </span>
-                                )
-                            })}
-                        </div>
-                    </>
-                )}
-            </div>
+                                    )
+                                })}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                {statusGroupOrder.map((group) => {
+                                    const count = groupCounts[group]
+                                    return (
+                                        <span
+                                            key={group}
+                                            className={cn(
+                                                'inline-flex items-center gap-1.5 text-xs tabular-nums',
+                                                count ? 'text-foreground' : 'text-muted-foreground/60',
+                                            )}
+                                        >
+                                            <span
+                                                className="h-2 w-2 rounded-full"
+                                                data-keep-round
+                                                style={{ backgroundColor: statusGroupMeta[group].color, opacity: count ? 1 : 0.35 }}
+                                            />
+                                            {statusGroupMeta[group].label}
+                                            <span className="font-medium">{count}</span>
+                                        </span>
+                                    )
+                                })}
+                            </div>
+                        </>
+                    )}
+                </div>
+            )}
 
             {/* 本周指标 */}
             {stats.map((stat, index) => (
