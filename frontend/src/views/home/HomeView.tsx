@@ -1,94 +1,87 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getHomeSummary } from '@/api/home'
-import { statusMap } from '@/assets/config/statusMap'
 import { toast } from 'sonner'
-import { Timer, Printer, Package2, ArrowUpDown, ScanLine, PrinterIcon } from 'lucide-react'
+import {
+    AlertTriangle,
+    ArrowRight,
+    ArrowUpDown,
+    History,
+    PackagePlus,
+    PrinterIcon,
+    RefreshCw,
+    ScanLine,
+} from 'lucide-react'
+import { getHomeSummary } from '@/api/home'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import RecentActivities from '@/components/home/RecentActivities'
 import PrinterSortModal from '@/components/home/PrinterSortModal'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
+import FleetPulse from '@/components/home/FleetPulse'
+import { PrinterCard, PrinterRow } from '@/components/home/PrinterCard'
+import {
+    ActivityTabs,
+    LowStockList,
+    Panel,
+    RecentSpoolList,
+    UsageTimelineList,
+    type ActivityTab,
+} from '@/components/home/ActivityPanels'
 import { showRequestError } from '@/request'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { cn } from '@/lib/utils'
 
-// Printer images
-import a1Img from '@/assets/images/printer/home/a1.webp'
-import a1MiniImg from '@/assets/images/printer/home/a1_mini.webp'
-import a2lImg from '@/assets/images/printer/home/a2l.webp'
-import x1cImg from '@/assets/images/printer/home/x1c.webp'
-import x2dImg from '@/assets/images/printer/home/x2d.webp'
-import p1sImg from '@/assets/images/printer/home/p1s.webp'
-import p2sImg from '@/assets/images/printer/home/p2s.webp'
-import p3cImg from '@/assets/images/printer/home/p3c.webp'
-import h2dImg from '@/assets/images/printer/home/h2d.webp'
-import h2sImg from '@/assets/images/printer/home/h2s.webp'
-import h2cImg from '@/assets/images/printer/home/h2c.webp'
-import h3cImg from '@/assets/images/printer/home/h3c.webp'
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
-const printerImages: Record<string, string> = {
-    A1: a1Img,
-    A1MINI: a1MiniImg,
-    A2L: a2lImg,
-    X1C: x1cImg,
-    X2D: x2dImg,
-    P1S: p1sImg,
-    P2S: p2sImg,
-    P3C: p3cImg,
-    H2D: h2dImg,
-    H2S: h2sImg,
-    H2C: h2cImg,
-    H3C: h3cImg,
+function formatToday(date: Date) {
+    return `${date.getMonth() + 1}月${date.getDate()}日 ${WEEKDAYS[date.getDay()]}`
 }
 
-const printerStatusColorMap: Record<string, string> = {
-    RUNNING: '#10b981',
-    IDLE: '#3b82f6',
-    OFFLINE: '#9ca3af',
-    FAILED: '#ef4444',
-    FINISH: '#14b8a6',
-    PREPARE: '#6366f1',
-    PAUSE: '#f59e0b',
-    SLICING: '#a855f7',
-    INIT: '#3b82f6',
+function formatClock(date: Date) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
 
-function formatRemainingTime(minutes?: number) {
-    if (!minutes || minutes <= 0) return 'N/A'
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    if (hours > 0) return `${hours}小时${mins}分钟`
-    return `${mins}分钟`
-}
-
-function getPrinterStatus(status?: string) {
-    const normalized = status?.toUpperCase?.() || ''
-    return {
-        label: statusMap[normalized] || status || '未知状态',
-        color: printerStatusColorMap[normalized] || '#9ca3af',
-    }
+/** 面板右上角的「查看全部」链接 */
+function PanelLink({ label, onClick }: { label: string; onClick: () => void }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+            {label}
+            <ArrowRight size={12} />
+        </button>
+    )
 }
 
 export default function HomeView() {
     const [loading, setLoading] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const [summaryData, setSummaryData] = useState<API.HomeVO>()
+    const [updatedAt, setUpdatedAt] = useState<Date>()
     const [sortModalOpen, setSortModalOpen] = useState(false)
     const [scanDialogOpen, setScanDialogOpen] = useState(false)
+    const [activityTab, setActivityTab] = useState<ActivityTab>('usage')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const navigate = useNavigate()
+    const lowStockRef = useRef<HTMLDivElement>(null)
+    const activityRef = useRef<HTMLDivElement>(null)
 
-    const fetchData = useCallback(async () => {
-        setLoading(true)
+    /** silent 为 true 时保留现有内容，仅在刷新按钮上显示转圈 */
+    const fetchData = useCallback(async (silent = false) => {
+        if (silent) setRefreshing(true)
+        else setLoading(true)
         try {
             const res = await getHomeSummary()
             if (res.data?.data) {
                 setSummaryData(res.data.data)
+                setUpdatedAt(new Date())
             }
         } catch (error) {
             showRequestError(error, '获取汇总数据失败')
         } finally {
             setLoading(false)
+            setRefreshing(false)
         }
     }, [])
 
@@ -96,42 +89,30 @@ export default function HomeView() {
         fetchData()
     }, [fetchData])
 
-    const metricCards = useMemo(() => {
-        const data = summaryData
-        const formatCount = (v?: number | null) => (v == null ? '--' : v.toLocaleString())
-        const formatHours = (v?: number | null) => {
-            if (v == null) return { display: '--', suffix: '' }
-            const h = Number(v)
-            if (Number.isNaN(h)) return { display: '--', suffix: '' }
-            const r = h % 1 === 0 ? h.toFixed(0) : h.toFixed(1)
-            return { display: r.replace(/\.0$/, ''), suffix: 'h' }
-        }
-        const formatWeight = (v?: number | null) => {
-            if (v == null) return { display: '--', suffix: '' }
-            if (v >= 1000) return { display: Number((v / 1000).toFixed(1)).toString(), suffix: 'kg' }
-            return { display: v.toString(), suffix: 'g' }
-        }
-
-        const wt = formatHours(data?.weeklyUsedTime)
-        const w = formatWeight(data?.totalUsedSpoolsWeight)
-        const sp = formatCount(data?.successfulPrints)
-
-        return [
-            { key: 'weeklyUsedTime', title: '本周打印时长', display: wt.display, unit: wt.suffix, icon: Timer, hasValue: wt.display !== '--', desc: '七日内累计任务耗时' },
-            { key: 'successfulPrints', title: '本周成功打印', display: sp, unit: sp === '--' ? '' : '次', icon: Printer, hasValue: sp !== '--', desc: '七日内正常完成次数' },
-            { key: 'totalUsedSpoolsWeight', title: '本周耗材消耗', display: w.display, unit: w.suffix, icon: Package2, hasValue: w.display !== '--', desc: '七日内累计净重消耗' },
-        ]
-    }, [summaryData])
-
     const printers = useMemo(() => summaryData?.printers ?? [], [summaryData?.printers])
-    const runningCount = useMemo(() => printers.filter((p) => p.status?.toUpperCase() === 'RUNNING').length, [printers])
+    const lowStock = useMemo(() => summaryData?.lowStock ?? [], [summaryData?.lowStock])
+    const recentlyAdded = summaryData?.recentlyAdded ?? []
+    const usedRecords = summaryData?.last10UsedRecords ?? []
 
-    const goToPrinterDetail = (printer: API.PrinterHomeSummaryVO) => {
+    const goToPrinterDetail = useCallback((printer: API.PrinterHomeSummaryVO) => {
         if (!printer.id) {
             toast.warning('无法定位该设备 ID')
             return
         }
         navigate(`/device/manage?printerId=${printer.id}`)
+    }, [navigate])
+
+    const goToSpoolDetail = useCallback((id?: number) => {
+        if (id) navigate(`/spool/detail/${id}`)
+    }, [navigate])
+
+    const focusLowStock = () => {
+        if (isMobile) {
+            setActivityTab('lowStock')
+            activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else {
+            lowStockRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
     }
 
     const handleScanResult = useCallback((rawText: string) => {
@@ -172,230 +153,206 @@ export default function HomeView() {
         }
     }, [navigate])
 
-    /* ─── Standard Card Classes ─── */
-    const cardBase = 'rounded-xl border bg-card text-card-foreground shadow-xs'
-
-    return (
-        <div className={isMobile ? 'min-h-full' : 'min-h-full p-6'}>
-            {/* Page header */}
-            <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <div className={isMobile ? 'flex min-h-8 items-center' : undefined}>
-                        <h1 className={`font-bold tracking-tight text-foreground ${isMobile ? 'text-xl' : 'text-2xl'}`}>概览</h1>
-                    </div>
-                </div>
+    /* ─── 页头 ─── */
+    const header = (
+        <header className={cn('flex gap-3', isMobile ? 'items-center justify-between' : 'items-end justify-between')}>
+            <div className="min-w-0">
+                <h1 className={cn('font-semibold tracking-tight text-foreground', isMobile ? 'text-xl leading-8' : 'text-2xl')}>
+                    概览
+                </h1>
+                {!isMobile && (
+                    <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                        {formatToday(new Date())}
+                        {updatedAt && <span className="text-muted-foreground/70"> · 数据更新于 {formatClock(updatedAt)}</span>}
+                    </p>
+                )}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+                {!loading && lowStock.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={focusLowStock}
+                        className={cn(
+                            'inline-flex h-9 items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300',
+                            isMobile && 'h-8 px-2.5',
+                        )}
+                    >
+                        <AlertTriangle size={14} />
+                        {isMobile ? lowStock.length : `${lowStock.length} 卷耗材即将用完`}
+                    </button>
+                )}
                 <Button
                     type="button"
                     variant="outline"
+                    size="icon"
+                    onClick={() => fetchData(true)}
+                    disabled={loading || refreshing}
+                    aria-label="刷新"
+                    title="刷新"
+                    className={cn('cursor-pointer', isMobile && 'size-8')}
+                >
+                    <RefreshCw size={15} className={cn(refreshing && 'animate-spin')} />
+                </Button>
+                <Button
+                    type="button"
+                    variant={isMobile ? 'outline' : 'default'}
                     onClick={() => setScanDialogOpen(true)}
-                    className="cursor-pointer self-start"
+                    className={cn('cursor-pointer', isMobile && 'h-8 px-2.5')}
                 >
                     <ScanLine size={16} />
-                    二维码
+                    扫码
+                </Button>
+            </div>
+        </header>
+    )
+
+    /* ─── 打印机区块 ─── */
+    const printerSection = (
+        <section aria-label="打印机">
+            <div className="mb-3 flex items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">打印机</h2>
+                    {!loading && printers.length > 0 && (
+                        <span className="text-xs tabular-nums text-muted-foreground">{printers.length} 台</span>
+                    )}
+                </div>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 cursor-pointer gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() => setSortModalOpen(true)}
+                >
+                    <ArrowUpDown size={13} />
+                    排序
                 </Button>
             </div>
 
-            <div className="flex flex-col gap-8">
-                {/* ── Metric cards ── */}
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    {metricCards.map((metric) => (
-                        <div
-                            key={metric.key}
-                            className={cn(
-                                cardBase,
-                                'group relative overflow-hidden p-5 transition-colors hover:border-primary/40',
-                            )}
-                        >
-                            <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0 flex-1">
-                                    <h3 className="text-sm font-medium text-muted-foreground">{metric.title}</h3>
-                                    {loading ? (
-                                        <Skeleton className="mt-3 h-8 w-24" />
-                                    ) : (
-                                        <div className="mt-3 flex items-baseline gap-1">
-                                            <span
-                                                className="text-3xl font-semibold tracking-tight tabular-nums"
-                                                style={{ color: metric.hasValue ? 'var(--color-foreground)' : 'var(--color-muted-foreground)' }}
-                                            >
-                                                {metric.display}
-                                            </span>
-                                            {metric.unit && (
-                                                <span className="ml-0.5 text-sm font-medium text-muted-foreground">{metric.unit}</span>
-                                            )}
-                                        </div>
-                                    )}
-                                    <p className="mt-1.5 text-xs text-muted-foreground">{metric.desc}</p>
+            {loading ? (
+                <div className={cn('grid gap-3', !isMobile && 'grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3')}>
+                    {[1, 2, 3].map((i) => (
+                        <div key={i} className="overflow-hidden rounded-xl border bg-card p-4">
+                            {isMobile ? (
+                                <div className="flex items-center gap-3">
+                                    <Skeleton className="h-14 w-14 rounded-lg" />
+                                    <div className="flex-1 space-y-2">
+                                        <Skeleton className="h-4 w-2/3" />
+                                        <Skeleton className="h-3 w-1/3" />
+                                    </div>
                                 </div>
-                                <metric.icon size={18} className="shrink-0 text-primary/70" />
-                            </div>
+                            ) : (
+                                <>
+                                    <Skeleton className="h-4 w-1/2" />
+                                    <Skeleton className="mt-4 h-40 w-full" />
+                                    <Skeleton className="mt-4 h-6 w-1/3" />
+                                </>
+                            )}
                         </div>
                     ))}
                 </div>
-
-                {/* ── Printer status section ── */}
-                <section>
-                    <div className="mb-4 flex items-center justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground">打印机状态</h2>
-                            {!loading && printers.length > 0 && (
-                                <span className="inline-flex items-center gap-1.5 text-xs leading-none text-muted-foreground tabular-nums">
-                                    <span>共 {printers.length} 台</span>
-                                    {runningCount > 0 && (
-                                        <>
-                                            <span className="text-muted-foreground/50">·</span>
-                                            <span className="inline-flex items-center gap-1">
-                                                <span className="relative flex h-1.5 w-1.5">
-                                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
-                                                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                                </span>
-                                                {runningCount} 台打印中
-                                            </span>
-                                        </>
-                                    )}
-                                </span>
-                            )}
-                        </div>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-auto cursor-pointer items-center gap-1 px-0 py-0 text-sm text-primary hover:bg-transparent hover:text-primary/80"
-                            onClick={() => setSortModalOpen(true)}
-                        >
-                            <ArrowUpDown size={14} />
-                            排序
-                        </Button>
+            ) : printers.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/60 px-6 py-12 text-center">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground" data-keep-round>
+                        <PrinterIcon size={20} />
                     </div>
+                    <div>
+                        <p className="text-sm font-medium text-foreground">暂无打印机</p>
+                        <p className="mt-1 text-xs text-muted-foreground">前往设备管理添加你的第一台打印机</p>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-1 cursor-pointer"
+                        onClick={() => navigate('/device/manage')}
+                    >
+                        前往管理
+                    </Button>
+                </div>
+            ) : isMobile ? (
+                <div className="flex flex-col gap-2.5">
+                    {printers.map((printer) => (
+                        <PrinterRow key={printer.id} printer={printer} onOpen={goToPrinterDetail} />
+                    ))}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {printers.map((printer) => (
+                        <PrinterCard key={printer.id} printer={printer} onOpen={goToPrinterDetail} />
+                    ))}
+                </div>
+            )}
+        </section>
+    )
 
-                    {loading ? (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {[1, 2, 3, 4].map((i) => (
-                                <div key={i} className={cn(cardBase, 'overflow-hidden')}>
-                                    <Skeleton className="h-[200px] w-full rounded-none" />
-                                    <div className="border-t border-border/40 p-4">
-                                        <Skeleton className="h-4 w-3/4" />
-                                    </div>
-                                </div>
-                            ))}
+    return (
+        <div className={isMobile ? 'min-h-full' : 'min-h-full p-6'}>
+            <div className={cn('flex flex-col', isMobile ? 'gap-4' : 'gap-6')}>
+                {header}
+
+                <FleetPulse summaryData={summaryData} loading={loading} compact={isMobile} />
+
+                {isMobile ? (
+                    <>
+                        {printerSection}
+                        <div ref={activityRef} className="scroll-mt-4">
+                            <h2 className="mb-3 text-base font-semibold tracking-tight text-foreground">耗材动态</h2>
+                            <ActivityTabs
+                                summaryData={summaryData}
+                                loading={loading}
+                                tab={activityTab}
+                                onTabChange={setActivityTab}
+                                onOpenSpool={goToSpoolDetail}
+                                onViewAll={(tab) => navigate(tab === 'usage' ? '/record/manage' : '/spool/manage')}
+                            />
                         </div>
-                    ) : printers.length === 0 ? (
-                        <div className={cn(cardBase, 'flex h-48 flex-col items-center justify-center gap-3 border-dashed')}>
-                            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted/50 text-muted-foreground">
-                                <PrinterIcon size={20} />
-                            </div>
-                            <div className="text-center">
-                                <p className="text-sm font-medium text-foreground">暂无打印机</p>
-                                <p className="mt-1 text-xs text-muted-foreground">前往设备管理添加你的第一台打印机</p>
-                            </div>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="mt-1 cursor-pointer"
-                                onClick={() => navigate('/device/manage')}
+                    </>
+                ) : (
+                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                        {/* 主列：打印机 + 使用时间线 */}
+                        <div className="flex min-w-0 flex-col gap-6">
+                            {printerSection}
+                            <Panel
+                                title="最近使用"
+                                icon={<History size={15} />}
+                                count={usedRecords.length}
+                                action={<PanelLink label="全部记录" onClick={() => navigate('/record/manage')} />}
                             >
-                                前往管理
-                            </Button>
+                                <UsageTimelineList records={usedRecords} loading={loading} onOpenSpool={goToSpoolDetail} />
+                            </Panel>
                         </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {printers.map((printer) => {
-                                const status = getPrinterStatus(printer.status)
-                                const isRunning = printer.status?.toUpperCase() === 'RUNNING'
-                                return (
-                                    <div
-                                        key={printer.id}
-                                        className={cn(
-                                            'group relative flex cursor-pointer flex-col overflow-hidden transition-all',
-                                            cardBase,
-                                            'hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm',
-                                            'focus-visible:outline-2 focus-visible:outline-primary',
-                                        )}
-                                        role="button"
-                                        tabIndex={0}
-                                        onClick={() => goToPrinterDetail(printer)}
-                                        onKeyDown={(e) => e.key === 'Enter' && goToPrinterDetail(printer)}
-                                    >
-                                        {/* Status pill (tinted, calmer) */}
-                                        <div className="absolute right-3 top-3 z-10">
-                                            <span
-                                                className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm"
-                                                style={{
-                                                    color: status.color,
-                                                    borderColor: `${status.color}33`,
-                                                    backgroundColor: `${status.color}14`,
-                                                }}
-                                            >
-                                                {isRunning && (
-                                                    <span className="relative flex h-1.5 w-1.5">
-                                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style={{ backgroundColor: status.color }} />
-                                                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full" style={{ backgroundColor: status.color }} />
-                                                    </span>
-                                                )}
-                                                {status.label}
-                                            </span>
-                                        </div>
 
-                                        {/* Printer image */}
-                                        <div className="relative flex h-[200px] w-full items-center justify-center overflow-hidden bg-gradient-to-b from-muted/40 to-muted/10 p-5">
-                                            <img
-                                                src={printerImages[printer.model?.toUpperCase() || ''] || p1sImg}
-                                                alt={printer.model || '打印机图片'}
-                                                className="max-h-full max-w-full object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105"
-                                            />
-
-                                            {/* Progress bar overlay (RUNNING only) */}
-                                            {isRunning && (
-                                                <div className="absolute inset-x-4 bottom-3 flex flex-col gap-1">
-                                                    <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-foreground/80">
-                                                        <span>{printer.mcPercent ?? 0}%</span>
-                                                        <span className="text-muted-foreground">剩 {formatRemainingTime(printer.remainingTime)}</span>
-                                                    </div>
-                                                    <div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
-                                                        <div
-                                                            className="h-full rounded-full transition-all"
-                                                            style={{
-                                                                width: `${Math.min(printer.mcPercent ?? 0, 100)}%`,
-                                                                backgroundColor: status.color,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Printer info */}
-                                        <div className="flex items-center justify-between gap-2 border-t border-border/40 px-4 py-3">
-                                            <span className="truncate text-sm font-semibold text-foreground">
-                                                {printer.name || '未命名打印机'}
-                                            </span>
-                                            {printer.model && (
-                                                <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-muted-foreground">
-                                                    {printer.model}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    )}
-                </section>
-
-                {/* ── Recent activities ── */}
-                <section>
-                    <div className="mb-4">
-                        <h2 className="text-lg font-semibold tracking-tight text-foreground">最近活动</h2>
+                        {/* 侧栏：库存预警 + 新入库 */}
+                        <aside className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1">
+                            <div ref={lowStockRef} className="scroll-mt-24">
+                                <Panel
+                                    title="库存不足"
+                                    icon={<AlertTriangle size={15} />}
+                                    count={lowStock.length}
+                                    tone={lowStock.length > 0 ? 'warning' : 'default'}
+                                    action={<PanelLink label="耗材库" onClick={() => navigate('/spool/manage')} />}
+                                    bodyClassName="max-h-[360px] overflow-y-auto themed-scrollbar"
+                                >
+                                    <LowStockList spools={lowStock} loading={loading} onOpenSpool={goToSpoolDetail} />
+                                </Panel>
+                            </div>
+                            <Panel
+                                title="最近添加"
+                                icon={<PackagePlus size={15} />}
+                                count={recentlyAdded.length}
+                                action={<PanelLink label="全部" onClick={() => navigate('/spool/manage')} />}
+                            >
+                                <RecentSpoolList spools={recentlyAdded} loading={loading} onOpenSpool={goToSpoolDetail} />
+                            </Panel>
+                        </aside>
                     </div>
-                    <RecentActivities summaryData={summaryData} loading={loading} />
-                </section>
+                )}
             </div>
 
-            {/* Sort modal */}
             <PrinterSortModal
                 open={sortModalOpen}
                 onOpenChange={setSortModalOpen}
-                onSuccess={fetchData}
+                onSuccess={() => fetchData(true)}
             />
             <HomeScanDialog
                 open={scanDialogOpen}
