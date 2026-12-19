@@ -218,10 +218,6 @@ export function PrinterRow({ printer, onOpen }: PrinterCardProps) {
             aria-label={`${printer.name || '未命名打印机'}，${meta.label}`}
             className="relative flex cursor-pointer flex-col gap-2.5 overflow-hidden rounded-xl border bg-card p-3 text-card-foreground shadow-xs transition-colors active:bg-muted/60"
         >
-            <div
-                className="absolute inset-y-0 left-0 w-[3px]"
-                style={{ backgroundColor: meta.color, opacity: offline ? 0.35 : 1 }}
-            />
             <div className="flex items-center gap-3">
                 <div
                     className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-lg p-1"
@@ -280,12 +276,6 @@ export function PrinterHeroCard({ printer, onOpen }: PrinterCardProps) {
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
             )}
         >
-            {/* 左侧状态色条 */}
-            <div
-                className="absolute inset-y-0 left-0 z-10 w-[3px]"
-                style={{ backgroundColor: meta.color, opacity: offline ? 0.35 : 1 }}
-            />
-
             {/* 机身展台 */}
             <div className="relative flex min-h-[260px] items-center justify-center border-r bg-muted/30 p-6">
                 <div

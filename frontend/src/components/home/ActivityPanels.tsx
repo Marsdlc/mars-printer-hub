@@ -1,7 +1,8 @@
-import { useMemo, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { ArrowRight, History, PackagePlus, PackageCheck } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SpoolAppearanceTag } from '@/components/spool/SpoolAppearanceTag'
+import { useRemoteSpoolConfig } from '@/hooks/useRemoteConfig'
 import { formatDate } from '@/utils/dateUtils'
 import { cn } from '@/lib/utils'
 import MiniSpool from './MiniSpool'
@@ -184,6 +185,42 @@ export function UsageTimelineList({ records, loading, onOpenSpool }: UsageTimeli
     )
 }
 
+/* ───────────────────────── 耗材头像：品牌 LOGO + 颜色角标 ───────────────────────── */
+
+/** 按品牌名查远程耗材配置里的 LOGO，配置未加载或没有匹配时返回空串 */
+function useBrandLogo() {
+    const { spoolConfig, ensureSpoolConfigLoaded } = useRemoteSpoolConfig()
+    useEffect(() => {
+        void ensureSpoolConfigLoaded()
+    }, [ensureSpoolConfigLoaded])
+    return useCallback(
+        (brand?: string) => (brand && spoolConfig?.brands.find((b) => b.name === brand)?.logo) || '',
+        [spoolConfig],
+    )
+}
+
+interface SpoolAvatarProps {
+    logo: string
+    alt?: string
+    color?: string
+    percent?: number
+    ringColor?: string
+    className?: string
+}
+
+/** 有品牌 LOGO 时显示 LOGO，右下角用小料盘标出耗材颜色；没有 LOGO 时退回料盘图形 */
+function SpoolAvatar({ logo, alt, color, percent, ringColor, className }: SpoolAvatarProps) {
+    if (!logo) return <MiniSpool color={color} percent={percent} ringColor={ringColor} className={className} />
+    return (
+        <span className={cn('relative inline-block shrink-0', className)}>
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-background ring-1 ring-border/60">
+                <img src={logo} alt={alt} loading="lazy" className="h-full w-full object-cover" />
+            </span>
+            <MiniSpool color={color} className="absolute -right-1 -bottom-1 h-4 w-4 rounded-full bg-card ring-2 ring-card" />
+        </span>
+    )
+}
+
 /* ───────────────────────── 库存预警 ───────────────────────── */
 
 interface SpoolListProps {
@@ -193,6 +230,7 @@ interface SpoolListProps {
 }
 
 export function LowStockList({ spools, loading, onOpenSpool }: SpoolListProps) {
+    const getBrandLogo = useBrandLogo()
     if (loading) return <ListSkeleton rows={3} />
     if (spools.length === 0) {
         return <EmptyState icon={<PackageCheck size={18} />} text="库存充足" sub="剩余低于 10% 的耗材会出现在这里" />
@@ -205,7 +243,14 @@ export function LowStockList({ spools, loading, onOpenSpool }: SpoolListProps) {
                 const color = getStockColor(percent)
                 return (
                     <button key={item.id} type="button" className={rowBase} onClick={() => onOpenSpool(item.id)}>
-                        <MiniSpool color={item.color} percent={percent} ringColor={color} className="h-10 w-10" />
+                        <SpoolAvatar
+                            logo={getBrandLogo(item.brand)}
+                            alt={item.brand}
+                            color={item.color}
+                            percent={percent}
+                            ringColor={color}
+                            className="h-10 w-10"
+                        />
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                             <span className="truncate text-sm font-medium text-foreground" title={item.name}>
                                 {item.name}
@@ -231,6 +276,7 @@ export function LowStockList({ spools, loading, onOpenSpool }: SpoolListProps) {
 /* ───────────────────────── 最近添加 ───────────────────────── */
 
 export function RecentSpoolList({ spools, loading, onOpenSpool }: SpoolListProps) {
+    const getBrandLogo = useBrandLogo()
     if (loading) return <ListSkeleton rows={4} />
     if (spools.length === 0) {
         return <EmptyState icon={<PackagePlus size={18} />} text="暂无新耗材" sub="入库的耗材会显示在这里" />
@@ -240,7 +286,7 @@ export function RecentSpoolList({ spools, loading, onOpenSpool }: SpoolListProps
         <div className="flex flex-col gap-0.5 p-2">
             {spools.map((item) => (
                 <button key={item.id} type="button" className={rowBase} onClick={() => onOpenSpool(item.id)}>
-                    <MiniSpool color={item.color} className="h-9 w-9" />
+                    <SpoolAvatar logo={getBrandLogo(item.brand)} alt={item.brand} color={item.color} className="h-10 w-10" />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <div className="flex items-center justify-between gap-2">
                             <span className="truncate text-sm font-medium text-foreground" title={item.name}>

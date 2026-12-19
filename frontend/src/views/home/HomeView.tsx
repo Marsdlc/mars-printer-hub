@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -64,8 +64,6 @@ export default function HomeView() {
     const [activityTab, setActivityTab] = useState<ActivityTab>('usage')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const navigate = useNavigate()
-    const lowStockRef = useRef<HTMLDivElement>(null)
-    const activityRef = useRef<HTMLDivElement>(null)
 
     /** silent 为 true 时保留现有内容，仅在刷新按钮上显示转圈 */
     const fetchData = useCallback(async (silent = false) => {
@@ -105,15 +103,6 @@ export default function HomeView() {
     const goToSpoolDetail = useCallback((id?: number) => {
         if (id) navigate(`/spool/detail/${id}`)
     }, [navigate])
-
-    const focusLowStock = () => {
-        if (isMobile) {
-            setActivityTab('lowStock')
-            activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        } else {
-            lowStockRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-    }
 
     const handleScanResult = useCallback((rawText: string) => {
         const text = rawText.trim()
@@ -168,19 +157,6 @@ export default function HomeView() {
                 )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-                {!loading && lowStock.length > 0 && (
-                    <button
-                        type="button"
-                        onClick={focusLowStock}
-                        className={cn(
-                            'inline-flex h-9 items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300',
-                            isMobile && 'h-8 px-2.5',
-                        )}
-                    >
-                        <AlertTriangle size={14} />
-                        {isMobile ? lowStock.length : `${lowStock.length} 卷耗材即将用完`}
-                    </button>
-                )}
                 <Button
                     type="button"
                     variant="outline"
@@ -297,7 +273,7 @@ export default function HomeView() {
                 {isMobile ? (
                     <>
                         {printerSection}
-                        <div ref={activityRef} className="scroll-mt-4">
+                        <div>
                             <h2 className="mb-3 text-base font-semibold tracking-tight text-foreground">耗材动态</h2>
                             <ActivityTabs
                                 summaryData={summaryData}
@@ -324,20 +300,18 @@ export default function HomeView() {
                             </Panel>
                         </div>
 
-                        {/* 侧栏：库存预警 + 新入库 */}
-                        <aside className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1">
-                            <div ref={lowStockRef} className="scroll-mt-24">
-                                <Panel
-                                    title="库存不足"
-                                    icon={<AlertTriangle size={15} />}
-                                    count={lowStock.length}
-                                    tone={lowStock.length > 0 ? 'warning' : 'default'}
-                                    action={<PanelLink label="耗材库" onClick={() => navigate('/spool/manage')} />}
-                                    bodyClassName="max-h-[360px] overflow-y-auto themed-scrollbar"
-                                >
-                                    <LowStockList spools={lowStock} loading={loading} onOpenSpool={goToSpoolDetail} />
-                                </Panel>
-                            </div>
+                        {/* 侧栏：库存预警 + 新入库。lg:pt-10 = 左栏「打印机」标题行高度（h-7 + mb-3），让两侧卡片上沿对齐 */}
+                        <aside className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1 lg:pt-10">
+                            <Panel
+                                title="库存不足"
+                                icon={<AlertTriangle size={15} />}
+                                count={lowStock.length}
+                                tone={lowStock.length > 0 ? 'warning' : 'default'}
+                                action={<PanelLink label="耗材库" onClick={() => navigate('/spool/manage')} />}
+                                bodyClassName="max-h-[360px] overflow-y-auto themed-scrollbar"
+                            >
+                                <LowStockList spools={lowStock} loading={loading} onOpenSpool={goToSpoolDetail} />
+                            </Panel>
                             <Panel
                                 title="最近添加"
                                 icon={<PackagePlus size={15} />}
