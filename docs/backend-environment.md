@@ -88,7 +88,7 @@ Redis 保存会话、打印任务状态和订单草稿，也用于限流。三�
 | `PASSKEY_CHALLENGETTLSECONDS` | `300` | 注册或登录请求在 Redis 中保留的秒数 |
 | `PASSKEY_TIMEOUTMILLISECONDS` | `60000` | 传给浏览器的 Passkey 操作超时，单位毫秒 |
 
-[Dockerfile](../Dockerfile) 中 `JAVA_OPTS` 的默认值为 `-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseContainerSupport`。覆盖时要保留仍需要的选项。`dev` 的差异来自 [application-dev.yml](../backend/src/main/resources/application-dev.yml)，该文件未打入 `-Pweb` 构建和发布镜像。
+[Dockerfile](../Dockerfile) 中 `JAVA_OPTS` 的默认值为 `-Xms64m -Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=64m`。覆盖时要保留仍需要的选项。`dev` 的差异来自 [application-dev.yml](../backend/src/main/resources/application-dev.yml)，该文件未打入 `-Pweb` 构建和发布镜像。
 
 **Passkey 的 RP ID 与来源优先使用系统设置中已经保存的值**，未保存时才分别回退到上表。更换域名后可先核对[系统设置](../backend/src/main/java/cn/mars/marsprinterhub/service/SysConfigService.java)。CORS 与 Passkey 的来源列表各自独立。
 

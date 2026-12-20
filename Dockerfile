@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /app/logs /data && chown 10001:10001 /app/logs /data && chmod 1777 /app/logs
 WORKDIR /app
-ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseContainerSupport" \
+ENV JAVA_OPTS="-Xms64m -Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=64m" \
     SPRING_PROFILES_ACTIVE=prod
 COPY --from=build /tmp/app.jar ./app.jar
 COPY LICENSE THIRD_PARTY_NOTICES.md ./
