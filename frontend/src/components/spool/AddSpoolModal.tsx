@@ -679,16 +679,21 @@ export default function AddSpoolModal({
                         <Label className="flex items-center gap-1">
                             料盘重量(克)
                             {spoolWeightTip && (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <HelpCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground" />
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top" className="max-w-xs">
-                                            <p>{spoolWeightTip}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
+                                // Tooltip 在触屏上不会响应点击，改用 Popover 以兼容移动端
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            type="button"
+                                            aria-label="料盘重量说明"
+                                            className="inline-flex cursor-help items-center justify-center rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <HelpCircle className="h-3.5 w-3.5" />
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent side="top" className="w-auto max-w-xs px-3 py-2 text-xs">
+                                        {spoolWeightTip}
+                                    </PopoverContent>
+                                </Popover>
                             )}
                         </Label>
                         <DecimalInput
