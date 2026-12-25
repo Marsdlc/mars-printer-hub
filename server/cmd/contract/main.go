@@ -7,13 +7,12 @@
 //
 //	go run ./cmd/contract -base http://127.0.0.1:8123 -suite device -sqlite /path/hub.db -printers 127.0.0.1:8883 -record
 //
-// 用例需要拓竹云时，用 -cloud 0.0.0.0:443 启动假拓竹云。Java 版要用 -Djdk.net.hosts.file 把 api.bambulab.cn 指向本机，
-// 并用 -Djavax.net.ssl.trustStore 信任 -cert 中的证书。
+// 用例需要拓竹云时，用 -cloud 127.0.0.1:18443 启动假拓竹云，并临时把 Java 版 BambuRegionConfig 中的接口地址改成
+// http://127.0.0.1:18443 后构建。
 package main
 
 import (
 	"bytes"
-	"crypto/tls"
 	"database/sql"
 	"encoding/json"
 	"flag"
@@ -35,16 +34,15 @@ func main() {
 	record := flag.Bool("record", false, "把响应写入 golden，只能对 Java 版使用")
 	sqlite := flag.String("sqlite", "", "服务使用的 SQLite 文件，供 sql 步骤写入数据")
 	printers := flag.String("printers", "", "假打印机的监听地址")
-	cloud := flag.String("cloud", "", "假拓竹云的监听地址，使用 HTTPS")
-	certificate := flag.String("cert", "", "假拓竹云的证书和私钥文件，PEM 格式")
+	cloud := flag.String("cloud", "", "假拓竹云的监听地址")
 	flag.Parse()
-	if err := run(*base, *suite, *dir, *sqlite, *printers, *cloud, *certificate, *record); err != nil {
+	if err := run(*base, *suite, *dir, *sqlite, *printers, *cloud, *record); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(base, suite, dir, sqlite, printers, cloud, certificate string, record bool) error {
+func run(base, suite, dir, sqlite, printers, cloud string, record bool) error {
 	target := contract.Target{BaseURL: base}
 	if sqlite != "" {
 		db, err := sql.Open("sqlite", "file:"+sqlite+"?mode=rw&_pragma=busy_timeout(5000)")
@@ -63,11 +61,7 @@ func run(base, suite, dir, sqlite, printers, cloud, certificate string, record b
 		target.Printers = started
 	}
 	if cloud != "" {
-		pair, err := tls.LoadX509KeyPair(certificate, certificate)
-		if err != nil {
-			return err
-		}
-		started, err := fakecloud.Start(cloud, &pair)
+		started, err := fakecloud.Start(cloud)
 		if err != nil {
 			return err
 		}

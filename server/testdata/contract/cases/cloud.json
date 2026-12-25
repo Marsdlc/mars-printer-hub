@@ -1,0 +1,877 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_username, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', NULL, NULL, NULL, NULL, 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'mock2', '10002', 'token2', '2099-01-01 00:00:00.000', 'Other', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 'expired', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'expired', 'user', 'mock3', '10003', 'token3', '2026-01-01 00:00:00.000', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO printers (id, user_id, name, device_id, model, access_code, ip_address, sort, create_time, update_time) VALUES (1, 2, '换主人的机器', 'MOCKMOVE', 'C12', '12345678', '127.0.0.1', 1, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, '一号机', 'MOCKP1S', 'C12', '12345678', '127.0.0.1', 3, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (4, 1, '双喷头', 'MOCKH2D', 'O1D', '12345678', '127.0.0.1', 4, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (5, 1, '料架', 'MOCKRACK', 'QQ1', '12345678', '127.0.0.1', 5, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 1, '旧名称', 'MOCKOLD', 'N10', '22222222', '127.0.0.1', 2, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO ams (id, printer_id, user_id, ams_no) VALUES (11, 1, 2, 0)",
+      "INSERT INTO ams_slots (id, ams_id, user_id, slot_no, spool_id) VALUES (111, 11, 2, 0, 1)",
+      "INSERT INTO spools (id, user_id, name, net_weight, used_weight, is_delete, create_time, update_time) VALUES (1, 2, '耗材', 1000, 0, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 expired",
+    "client": "expired",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "expired",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "状态：没有登录拓竹",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/auth/status"
+  },
+  {
+    "name": "状态：已登录",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/bambu/auth/status"
+  },
+  {
+    "name": "状态：已过期",
+    "client": "expired",
+    "method": "GET",
+    "path": "/api/bambu/auth/status"
+  },
+  {
+    "name": "设备列表：没有登录拓竹",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/list"
+  },
+  {
+    "name": "设备列表：已过期",
+    "client": "expired",
+    "method": "GET",
+    "path": "/api/bambu/devices/list"
+  },
+  {
+    "name": "用户 ID：没有登录拓竹",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/uid"
+  },
+  {
+    "name": "登录拓竹：缺少密码",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/login",
+    "deviation": "Java 版缺少参数时报系统错误，Go 版说明原因",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "邮箱和密码不能为空"
+      }
+    },
+    "body": {
+      "email": "a@example.com"
+    }
+  },
+  {
+    "name": "需要验证码",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "body": {
+          "loginType": "verifyCode",
+          "accessToken": "",
+          "error": ""
+        }
+      }
+    }
+  },
+  {
+    "name": "登录拓竹：需要验证码",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/login",
+    "body": {
+      "email": "a@example.com",
+      "password": "p"
+    }
+  },
+  {
+    "name": "密码错误",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "body": {
+          "error": "incorrect password"
+        }
+      }
+    }
+  },
+  {
+    "name": "登录拓竹：密码错误",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/login",
+    "body": {
+      "email": "a@example.com",
+      "password": "p"
+    }
+  },
+  {
+    "name": "服务出错",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "status": 500,
+        "body": {}
+      }
+    }
+  },
+  {
+    "name": "登录拓竹：服务出错",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/login",
+    "body": {
+      "email": "a@example.com",
+      "password": "p"
+    }
+  },
+  {
+    "name": "登录拓竹：缺少验证码",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/bambu/login-with-code",
+    "deviation": "Java 版缺少参数时报系统错误，Go 版说明原因",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "验证码不能为空"
+      }
+    },
+    "body": {
+      "account": "13800000000"
+    }
+  },
+  {
+    "name": "验证码过期",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "body": {
+          "error": "code expired"
+        }
+      }
+    }
+  },
+  {
+    "name": "验证码登录：已过期",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/bambu/login-with-code",
+    "body": {
+      "account": "13800000000",
+      "code": "1"
+    }
+  },
+  {
+    "name": "验证码错误",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "body": {
+          "error": "code is incorrect"
+        }
+      }
+    }
+  },
+  {
+    "name": "验证码登录：错误",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/bambu/login-with-code",
+    "body": {
+      "account": "13800000000",
+      "code": "1"
+    }
+  },
+  {
+    "name": "登录成功",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/user/login": {
+        "body": {
+          "accessToken": "new-token",
+          "expiresIn": 7776000,
+          "loginType": ""
+        }
+      },
+      "/v1/design-user-service/my/preference": {
+        "body": {
+          "uid": 10001
+        }
+      },
+      "/v1/user-service/user/sendsmscode": {},
+      "/v1/user-service/user/sendemail/code": {}
+    }
+  },
+  {
+    "name": "登录拓竹",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/login",
+    "body": {
+      "email": "a@example.com",
+      "password": "p"
+    }
+  },
+  {
+    "name": "验证码登录",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/bambu/login-with-code",
+    "body": {
+      "account": "b@example.com",
+      "code": "1"
+    }
+  },
+  {
+    "name": "发送验证码：缺少账号",
+    "client": "expired",
+    "method": "POST",
+    "path": "/api/bambu/send-sms-code",
+    "body": {}
+  },
+  {
+    "name": "发送验证码",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/send-sms-code",
+    "body": {
+      "account": "13800000000"
+    }
+  },
+  {
+    "name": "发送邮箱验证码",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/bambu/send-sms-code",
+    "body": {
+      "account": "b@example.com"
+    }
+  },
+  {
+    "name": "状态：登录之后",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/auth/status"
+  },
+  {
+    "name": "用户 ID",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/uid"
+  },
+  {
+    "name": "用户：登录之后",
+    "client": "",
+    "query": "SELECT id, bambu_username, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region FROM user ORDER BY id"
+  },
+  {
+    "name": "设备列表",
+    "client": "",
+    "cloud": {
+      "/v1/iot-service/api/user/bind": {
+        "body": {
+          "message": "success",
+          "code": null,
+          "error": null,
+          "devices": [
+            {
+              "dev_id": "MOCKP1S",
+              "name": "一号机",
+              "online": true,
+              "print_status": "RUNNING",
+              "dev_model_name": "C12",
+              "dev_product_name": "P1S",
+              "dev_access_code": "12345678",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            },
+            {
+              "dev_id": "MOCKMOVE",
+              "name": "换主人的机器",
+              "online": false,
+              "print_status": "SUCCESS",
+              "dev_model_name": "C12",
+              "dev_product_name": "P1S",
+              "dev_access_code": "12345678",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            },
+            {
+              "dev_id": "MOCKOLD",
+              "name": "料架机",
+              "online": true,
+              "print_status": "SUCCESS",
+              "dev_model_name": "ZZ99",
+              "dev_product_name": "新机型",
+              "dev_access_code": "22222222",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            },
+            {
+              "dev_id": "MOCKH2D",
+              "name": "双喷头",
+              "online": true,
+              "print_status": "SUCCESS",
+              "dev_model_name": "O1D",
+              "dev_product_name": "H2D",
+              "dev_access_code": "12345678",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            },
+            {
+              "dev_id": "MOCKRACK",
+              "name": "识别出的料架机",
+              "online": true,
+              "print_status": "SUCCESS",
+              "dev_model_name": "QQ1",
+              "dev_product_name": "未知",
+              "dev_access_code": "12345678",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            },
+            {
+              "dev_id": "MOCKP3C",
+              "name": "商品名识别",
+              "online": true,
+              "print_status": "SUCCESS",
+              "dev_model_name": "QQ2",
+              "dev_product_name": "Bambu Lab P3C",
+              "dev_access_code": "12345678",
+              "nozzle_diameter": 0.4,
+              "dev_structure": "CoreXY"
+            }
+          ]
+        }
+      },
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 2,
+          "hits": [
+            {
+              "id": 1,
+              "title": "一",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "2026-01-01T00:00:00Z",
+              "endTime": "2026-01-01T01:00:00Z",
+              "weight": 12.5,
+              "cover": "https://example.com/a.png",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 12.5,
+                  "filamentType": "PLA",
+                  "sourceColor": "FF"
+                }
+              ]
+            },
+            {
+              "id": 9007199254740993,
+              "title": "二",
+              "designTitle": "设计",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "2026-01-02T00:00:00Z",
+              "weight": 1,
+              "length": 3,
+              "isPrintable": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "设备：全部",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/list"
+  },
+  {
+    "name": "设备：在线",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/online"
+  },
+  {
+    "name": "设备：正在打印",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/printing"
+  },
+  {
+    "name": "设备：单台",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S"
+  },
+  {
+    "name": "设备：不存在",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/NONE"
+  },
+  {
+    "name": "访问码",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/access-code"
+  },
+  {
+    "name": "访问码：不存在",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/NONE/access-code"
+  },
+  {
+    "name": "任务列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/tasks"
+  },
+  {
+    "name": "任务列表：筛选",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/tasks?offset=0&limit=5&statusList=2&query=x"
+  },
+  {
+    "name": "最新任务",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/tasks/latest/MOCKP1S"
+  },
+  {
+    "name": "最新任务：没有",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/tasks/latest/NONE"
+  },
+  {
+    "name": "任务列表：没有登录拓竹",
+    "client": "expired",
+    "method": "GET",
+    "path": "/api/bambu/tasks"
+  },
+  {
+    "name": "打印机的完整状态",
+    "client": "",
+    "reply": {
+      "MOCKP1S": {
+        "print": {
+          "gcode_state": "FINISH",
+          "mc_percent": 100,
+          "net": {
+            "conf": 16,
+            "info": [
+              {
+                "ip": 16777343,
+                "mask": 16777215
+              }
+            ]
+          },
+          "ams": {
+            "tray_now": "255",
+            "ams": [
+              {
+                "id": "0",
+                "humidity_raw": "20",
+                "tray": [
+                  {
+                    "id": "0",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "1",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "2",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "3",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              },
+              {
+                "id": "1",
+                "tray": [
+                  {
+                    "id": "0"
+                  },
+                  {
+                    "id": "1",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              }
+            ]
+          },
+          "vt_tray": {
+            "id": "254",
+            "tray_type": "PLA",
+            "tray_info_idx": "GFA00",
+            "tray_color": "FF0000FF"
+          }
+        }
+      },
+      "MOCKMOVE": {
+        "print": {
+          "gcode_state": "FINISH",
+          "mc_percent": 100,
+          "net": {
+            "conf": 16,
+            "info": [
+              {
+                "ip": 16777343,
+                "mask": 16777215
+              }
+            ]
+          },
+          "ams": {
+            "tray_now": "255",
+            "ams": [
+              {
+                "id": "0",
+                "humidity_raw": "20",
+                "tray": [
+                  {
+                    "id": "0",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "1",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "2",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "3",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "MOCKOLD": {
+        "print": {
+          "gcode_state": "FINISH",
+          "mc_percent": 100,
+          "net": {
+            "conf": 16,
+            "info": [
+              {
+                "ip": 16777343,
+                "mask": 16777215
+              }
+            ]
+          }
+        }
+      },
+      "MOCKH2D": {
+        "print": {
+          "gcode_state": "FINISH",
+          "mc_percent": 100,
+          "net": {
+            "conf": 16,
+            "info": [
+              {
+                "ip": 16777343,
+                "mask": 16777215
+              }
+            ]
+          },
+          "ams": {
+            "tray_now": "255",
+            "ams": [
+              {
+                "id": "0",
+                "humidity_raw": "20",
+                "tray": [
+                  {
+                    "id": "0",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "1",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "2",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  },
+                  {
+                    "id": "3",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              },
+              {
+                "id": "128",
+                "tray": [
+                  {
+                    "id": "0",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              }
+            ]
+          },
+          "vir_slot": [
+            {
+              "id": "254",
+              "tray_type": "PLA",
+              "tray_info_idx": "GFA00",
+              "tray_color": "FF0000FF"
+            },
+            {
+              "id": "255",
+              "tray_type": "PLA",
+              "tray_info_idx": "GFA00",
+              "tray_color": "FF0000FF"
+            }
+          ]
+        }
+      },
+      "MOCKRACK": {
+        "print": {
+          "gcode_state": "FINISH",
+          "mc_percent": 100,
+          "net": {
+            "conf": 16,
+            "info": [
+              {
+                "ip": 16777343,
+                "mask": 16777215
+              }
+            ]
+          },
+          "ams": {
+            "tray_now": "255",
+            "ams": [
+              {
+                "id": "32",
+                "info": "6",
+                "tray": [
+                  {
+                    "id": "0",
+                    "tray_type": "PLA",
+                    "tray_info_idx": "GFA00",
+                    "tray_color": "FF0000FF"
+                  }
+                ]
+              }
+            ]
+          },
+          "vir_slot": [
+            {
+              "id": "254"
+            },
+            {
+              "id": "255"
+            }
+          ]
+        },
+        "info": {
+          "module": [
+            {
+              "name": "n10a/32",
+              "product_name": "AMS 3H"
+            },
+            {
+              "name": "ota",
+              "product_name": "Bambu Lab H3C"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "同步打印机：没有登录拓竹",
+    "client": "expired",
+    "method": "POST",
+    "path": "/api/printer/sync"
+  },
+  {
+    "name": "同步打印机",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/sync"
+  },
+  {
+    "name": "同步之后：打印机",
+    "client": "",
+    "query": "SELECT id, user_id, name, device_id, model, access_code, ip_address FROM printers ORDER BY device_id"
+  },
+  {
+    "name": "同步之后：槽位",
+    "client": "",
+    "query": "SELECT p.device_id, a.user_id, a.ams_no, s.slot_no, s.spool_id FROM ams a JOIN printers p ON p.id = a.printer_id LEFT JOIN ams_slots s ON s.ams_id = a.id ORDER BY p.device_id, a.ams_no, s.slot_no"
+  },
+  {
+    "name": "同步之后：列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "改掉连接信息",
+    "client": "",
+    "sql": [
+      "UPDATE printers SET access_code = 'old', ip_address = '10.0.0.1' WHERE device_id = 'MOCKP1S'"
+    ]
+  },
+  {
+    "name": "改掉之后",
+    "client": "",
+    "query": "SELECT id, access_code, ip_address FROM printers WHERE device_id = 'MOCKP1S'"
+  },
+  {
+    "name": "刷新连接信息：缺少编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/refresh",
+    "body": {}
+  },
+  {
+    "name": "刷新连接信息：不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/refresh",
+    "body": {
+      "printerId": 999
+    }
+  },
+  {
+    "name": "刷新连接信息",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/refresh",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "刷新之后",
+    "client": "",
+    "query": "SELECT id, user_id, name, device_id, model, access_code, ip_address FROM printers ORDER BY device_id"
+  },
+  {
+    "name": "刷新连接信息：别人的",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/printer/refresh",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "切换区域",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/user/bambu-region",
+    "body": {
+      "bambuRegion": "Other"
+    }
+  },
+  {
+    "name": "解绑拓竹",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/unbind"
+  },
+  {
+    "name": "解绑之后：用户",
+    "client": "",
+    "query": "SELECT id, bambu_username, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region FROM user ORDER BY id"
+  },
+  {
+    "name": "解绑之后：打印机",
+    "client": "",
+    "query": "SELECT id, user_id, name, device_id, model, access_code, ip_address FROM printers ORDER BY device_id"
+  },
+  {
+    "name": "解绑之后：槽位",
+    "client": "",
+    "query": "SELECT p.device_id, a.user_id, a.ams_no, s.slot_no, s.spool_id FROM ams a JOIN printers p ON p.id = a.printer_id LEFT JOIN ams_slots s ON s.ams_id = a.id ORDER BY p.device_id, a.ams_no, s.slot_no"
+  },
+  {
+    "name": "解绑之后：设备列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/list"
+  }
+]

@@ -1,0 +1,1347 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 expired",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "状态：没有登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "loggedIn": false,
+        "userId": "",
+        "username": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "状态：已登录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "loggedIn": true,
+        "userId": "10002",
+        "username": "mock2"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "状态：已过期",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "loggedIn": false,
+        "userId": "10003",
+        "username": "mock3"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备列表：没有登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "用户未登录"
+    }
+  },
+  {
+    "name": "设备列表：已过期",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "用户未登录"
+    }
+  },
+  {
+    "name": "用户 ID：没有登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "uid": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录拓竹：缺少密码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "需要验证码"
+  },
+  {
+    "name": "登录拓竹：需要验证码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "需要验证码登录"
+    }
+  },
+  {
+    "name": "密码错误"
+  },
+  {
+    "name": "登录拓竹：密码错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "incorrect password"
+    }
+  },
+  {
+    "name": "服务出错"
+  },
+  {
+    "name": "登录拓竹：服务出错",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50100,
+      "data": null,
+      "message": "认证失败"
+    }
+  },
+  {
+    "name": "登录拓竹：缺少验证码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "验证码过期"
+  },
+  {
+    "name": "验证码登录：已过期",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "验证码已过期"
+    }
+  },
+  {
+    "name": "验证码错误"
+  },
+  {
+    "name": "验证码登录：错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "验证码错误"
+    }
+  },
+  {
+    "name": "登录成功"
+  },
+  {
+    "name": "登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "message": "登录成功",
+        "success": true,
+        "userId": "10001",
+        "username": "a@example.com"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "验证码登录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "message": "登录成功",
+        "success": true,
+        "username": "b@example.com"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "发送验证码：缺少账号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "账号不能为空"
+    }
+  },
+  {
+    "name": "发送验证码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "message": "验证码发送成功",
+        "success": true
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "发送邮箱验证码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "message": "验证码发送成功",
+        "success": true
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "状态：登录之后",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "loggedIn": true,
+        "userId": "10001",
+        "username": "a@example.com"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "用户 ID",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "uid": "10001"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "用户：登录之后",
+    "body": [
+      {
+        "bambu_region": "China",
+        "bambu_token": "new-token",
+        "bambu_token_expire_time": "<时间>",
+        "bambu_user_id": "10001",
+        "bambu_username": "a@example.com",
+        "id": "1"
+      },
+      {
+        "bambu_region": "Other",
+        "bambu_token": "new-token",
+        "bambu_token_expire_time": "<时间>",
+        "bambu_user_id": "10001",
+        "bambu_username": "b@example.com",
+        "id": "2"
+      },
+      {
+        "bambu_region": "China",
+        "bambu_token": "token3",
+        "bambu_token_expire_time": "<时间>",
+        "bambu_user_id": "10003",
+        "bambu_username": "mock3",
+        "id": "3"
+      }
+    ]
+  },
+  {
+    "name": "设备列表"
+  },
+  {
+    "name": "设备：全部",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKP1S",
+          "dev_model_name": "C12",
+          "dev_product_name": "P1S",
+          "dev_structure": "CoreXY",
+          "name": "一号机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "RUNNING"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKMOVE",
+          "dev_model_name": "C12",
+          "dev_product_name": "P1S",
+          "dev_structure": "CoreXY",
+          "name": "换主人的机器",
+          "nozzle_diameter": 0.4,
+          "online": false,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "22222222",
+          "dev_id": "MOCKOLD",
+          "dev_model_name": "ZZ99",
+          "dev_product_name": "新机型",
+          "dev_structure": "CoreXY",
+          "name": "料架机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKH2D",
+          "dev_model_name": "O1D",
+          "dev_product_name": "H2D",
+          "dev_structure": "CoreXY",
+          "name": "双喷头",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKRACK",
+          "dev_model_name": "QQ1",
+          "dev_product_name": "未知",
+          "dev_structure": "CoreXY",
+          "name": "识别出的料架机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKP3C",
+          "dev_model_name": "QQ2",
+          "dev_product_name": "Bambu Lab P3C",
+          "dev_structure": "CoreXY",
+          "name": "商品名识别",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备：在线",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKP1S",
+          "dev_model_name": "C12",
+          "dev_product_name": "P1S",
+          "dev_structure": "CoreXY",
+          "name": "一号机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "RUNNING"
+        },
+        {
+          "dev_access_code": "22222222",
+          "dev_id": "MOCKOLD",
+          "dev_model_name": "ZZ99",
+          "dev_product_name": "新机型",
+          "dev_structure": "CoreXY",
+          "name": "料架机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKH2D",
+          "dev_model_name": "O1D",
+          "dev_product_name": "H2D",
+          "dev_structure": "CoreXY",
+          "name": "双喷头",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKRACK",
+          "dev_model_name": "QQ1",
+          "dev_product_name": "未知",
+          "dev_structure": "CoreXY",
+          "name": "识别出的料架机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        },
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKP3C",
+          "dev_model_name": "QQ2",
+          "dev_product_name": "Bambu Lab P3C",
+          "dev_structure": "CoreXY",
+          "name": "商品名识别",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "SUCCESS"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备：正在打印",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "dev_access_code": "12345678",
+          "dev_id": "MOCKP1S",
+          "dev_model_name": "C12",
+          "dev_product_name": "P1S",
+          "dev_structure": "CoreXY",
+          "name": "一号机",
+          "nozzle_diameter": 0.4,
+          "online": true,
+          "print_status": "RUNNING"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备：单台",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "dev_access_code": "12345678",
+        "dev_id": "MOCKP1S",
+        "dev_model_name": "C12",
+        "dev_product_name": "P1S",
+        "dev_structure": "CoreXY",
+        "name": "一号机",
+        "nozzle_diameter": 0.4,
+        "online": true,
+        "print_status": "RUNNING"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "设备不存在"
+    }
+  },
+  {
+    "name": "访问码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accessCode": "12345678",
+        "deviceId": "MOCKP1S",
+        "message": "获取访问码成功"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "访问码：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "设备不存在或访问码为空"
+    }
+  },
+  {
+    "name": "任务列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "hits": [
+          {
+            "amsDetailMapping": [
+              {
+                "ams": 0,
+                "filamentId": null,
+                "filamentType": "PLA",
+                "sourceColor": "FF",
+                "targetColor": null,
+                "targetFilamentType": null,
+                "weight": 12.5
+              }
+            ],
+            "bedType": null,
+            "costTime": null,
+            "cover": "https://example.com/a.png",
+            "designId": null,
+            "designTitle": null,
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": "2026-01-01T01:00:00Z",
+            "feedbackStatus": null,
+            "id": 1,
+            "instanceId": null,
+            "isPrintable": null,
+            "isPublicProfile": null,
+            "length": null,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-01T00:00:00Z",
+            "status": 2,
+            "title": "一",
+            "weight": 12.5
+          },
+          {
+            "amsDetailMapping": null,
+            "bedType": null,
+            "costTime": null,
+            "cover": null,
+            "designId": null,
+            "designTitle": "设计",
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": null,
+            "feedbackStatus": null,
+            "id": "9007199254740993",
+            "instanceId": null,
+            "isPrintable": true,
+            "isPublicProfile": null,
+            "length": 3,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-02T00:00:00Z",
+            "status": 4,
+            "title": "二",
+            "weight": 1
+          }
+        ],
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "任务列表：筛选",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "hits": [
+          {
+            "amsDetailMapping": [
+              {
+                "ams": 0,
+                "filamentId": null,
+                "filamentType": "PLA",
+                "sourceColor": "FF",
+                "targetColor": null,
+                "targetFilamentType": null,
+                "weight": 12.5
+              }
+            ],
+            "bedType": null,
+            "costTime": null,
+            "cover": "https://example.com/a.png",
+            "designId": null,
+            "designTitle": null,
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": "2026-01-01T01:00:00Z",
+            "feedbackStatus": null,
+            "id": 1,
+            "instanceId": null,
+            "isPrintable": null,
+            "isPublicProfile": null,
+            "length": null,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-01T00:00:00Z",
+            "status": 2,
+            "title": "一",
+            "weight": 12.5
+          },
+          {
+            "amsDetailMapping": null,
+            "bedType": null,
+            "costTime": null,
+            "cover": null,
+            "designId": null,
+            "designTitle": "设计",
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": null,
+            "feedbackStatus": null,
+            "id": "9007199254740993",
+            "instanceId": null,
+            "isPrintable": true,
+            "isPublicProfile": null,
+            "length": 3,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-02T00:00:00Z",
+            "status": 4,
+            "title": "二",
+            "weight": 1
+          }
+        ],
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "最新任务",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "amsDetailMapping": null,
+        "bedType": null,
+        "costTime": null,
+        "cover": null,
+        "designId": null,
+        "designTitle": "设计",
+        "deviceId": "MOCKP1S",
+        "deviceModel": null,
+        "deviceName": null,
+        "endTime": null,
+        "feedbackStatus": null,
+        "id": "9007199254740993",
+        "instanceId": null,
+        "isPrintable": true,
+        "isPublicProfile": null,
+        "length": 3,
+        "mode": null,
+        "modelId": null,
+        "plateIndex": null,
+        "plateName": null,
+        "profileId": null,
+        "startTime": "2026-01-02T00:00:00Z",
+        "status": 4,
+        "title": "二",
+        "weight": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "最新任务：没有",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": null,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "任务列表：没有登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "hits": [
+          {
+            "amsDetailMapping": [
+              {
+                "ams": 0,
+                "filamentId": null,
+                "filamentType": "PLA",
+                "sourceColor": "FF",
+                "targetColor": null,
+                "targetFilamentType": null,
+                "weight": 12.5
+              }
+            ],
+            "bedType": null,
+            "costTime": null,
+            "cover": "https://example.com/a.png",
+            "designId": null,
+            "designTitle": null,
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": "2026-01-01T01:00:00Z",
+            "feedbackStatus": null,
+            "id": 1,
+            "instanceId": null,
+            "isPrintable": null,
+            "isPublicProfile": null,
+            "length": null,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-01T00:00:00Z",
+            "status": 2,
+            "title": "一",
+            "weight": 12.5
+          },
+          {
+            "amsDetailMapping": null,
+            "bedType": null,
+            "costTime": null,
+            "cover": null,
+            "designId": null,
+            "designTitle": "设计",
+            "deviceId": "MOCKP1S",
+            "deviceModel": null,
+            "deviceName": null,
+            "endTime": null,
+            "feedbackStatus": null,
+            "id": "9007199254740993",
+            "instanceId": null,
+            "isPrintable": true,
+            "isPublicProfile": null,
+            "length": 3,
+            "mode": null,
+            "modelId": null,
+            "plateIndex": null,
+            "plateName": null,
+            "profileId": null,
+            "startTime": "2026-01-02T00:00:00Z",
+            "status": 4,
+            "title": "二",
+            "weight": 1
+          }
+        ],
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印机的完整状态"
+  },
+  {
+    "name": "同步打印机：没有登录拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "用户未登录"
+    }
+  },
+  {
+    "name": "同步打印机",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "同步成功：换主人的机器、一号机、双喷头、识别出的料架机"
+    }
+  },
+  {
+    "name": "同步之后：打印机",
+    "body": [
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKH2D",
+        "id": "4",
+        "ip_address": "127.0.0.1",
+        "model": "O1D",
+        "name": "双喷头",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKMOVE",
+        "id": "1",
+        "ip_address": "127.0.0.1",
+        "model": "C12",
+        "name": "换主人的机器",
+        "user_id": "1"
+      },
+      {
+        "access_code": "22222222",
+        "device_id": "MOCKOLD",
+        "id": "2",
+        "ip_address": "127.0.0.1",
+        "model": "N10",
+        "name": "料架机",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKP1S",
+        "id": "3",
+        "ip_address": "127.0.0.1",
+        "model": "C12",
+        "name": "一号机",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKP3C",
+        "id": "6",
+        "ip_address": null,
+        "model": "N11",
+        "name": "商品名识别",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKRACK",
+        "id": "5",
+        "ip_address": "127.0.0.1",
+        "model": "N10",
+        "name": "识别出的料架机",
+        "user_id": "1"
+      }
+    ]
+  },
+  {
+    "name": "同步之后：槽位",
+    "body": [
+      {
+        "ams_no": "0",
+        "device_id": "MOCKH2D",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKH2D",
+        "slot_no": "1",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKH2D",
+        "slot_no": "2",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKH2D",
+        "slot_no": "3",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "128",
+        "device_id": "MOCKH2D",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "254",
+        "device_id": "MOCKH2D",
+        "slot_no": "254",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "255",
+        "device_id": "MOCKH2D",
+        "slot_no": "255",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKMOVE",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKMOVE",
+        "slot_no": "1",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKMOVE",
+        "slot_no": "2",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKMOVE",
+        "slot_no": "3",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKP1S",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKP1S",
+        "slot_no": "1",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKP1S",
+        "slot_no": "2",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "0",
+        "device_id": "MOCKP1S",
+        "slot_no": "3",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "1",
+        "device_id": "MOCKP1S",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "1",
+        "device_id": "MOCKP1S",
+        "slot_no": "1",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "254",
+        "device_id": "MOCKP1S",
+        "slot_no": "254",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "0",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "1",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "2",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "3",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "4",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "5",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "6",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "7",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "32",
+        "device_id": "MOCKRACK",
+        "slot_no": "8",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "254",
+        "device_id": "MOCKRACK",
+        "slot_no": "254",
+        "spool_id": null,
+        "user_id": "1"
+      },
+      {
+        "ams_no": "255",
+        "device_id": "MOCKRACK",
+        "slot_no": "255",
+        "spool_id": null,
+        "user_id": "1"
+      }
+    ]
+  },
+  {
+    "name": "同步之后：列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "deviceId": "MOCKP3C",
+          "id": 6,
+          "model": "P3C",
+          "name": "商品名识别",
+          "sort": 0
+        },
+        {
+          "deviceId": "MOCKMOVE",
+          "id": 1,
+          "model": "P1S",
+          "name": "换主人的机器",
+          "sort": 1
+        },
+        {
+          "deviceId": "MOCKOLD",
+          "id": 2,
+          "model": "H3C",
+          "name": "料架机",
+          "sort": 2
+        },
+        {
+          "deviceId": "MOCKP1S",
+          "id": 3,
+          "model": "P1S",
+          "name": "一号机",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKH2D",
+          "id": 4,
+          "model": "H2D",
+          "name": "双喷头",
+          "sort": 4
+        },
+        {
+          "deviceId": "MOCKRACK",
+          "id": 5,
+          "model": "H3C",
+          "name": "识别出的料架机",
+          "sort": 5
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "改掉连接信息"
+  },
+  {
+    "name": "改掉之后",
+    "body": [
+      {
+        "access_code": "old",
+        "id": "3",
+        "ip_address": "10.0.0.1"
+      }
+    ]
+  },
+  {
+    "name": "刷新连接信息：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机id不能为空"
+    }
+  },
+  {
+    "name": "刷新连接信息：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "刷新连接信息",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "刷新之后",
+    "body": [
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKH2D",
+        "id": "4",
+        "ip_address": "127.0.0.1",
+        "model": "O1D",
+        "name": "双喷头",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKMOVE",
+        "id": "1",
+        "ip_address": "127.0.0.1",
+        "model": "C12",
+        "name": "换主人的机器",
+        "user_id": "1"
+      },
+      {
+        "access_code": "22222222",
+        "device_id": "MOCKOLD",
+        "id": "2",
+        "ip_address": "127.0.0.1",
+        "model": "N10",
+        "name": "料架机",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKP1S",
+        "id": "3",
+        "ip_address": "127.0.0.1",
+        "model": "C12",
+        "name": "一号机",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKP3C",
+        "id": "6",
+        "ip_address": null,
+        "model": "N11",
+        "name": "商品名识别",
+        "user_id": "1"
+      },
+      {
+        "access_code": "12345678",
+        "device_id": "MOCKRACK",
+        "id": "5",
+        "ip_address": "127.0.0.1",
+        "model": "N10",
+        "name": "识别出的料架机",
+        "user_id": "1"
+      }
+    ]
+  },
+  {
+    "name": "刷新连接信息：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "切换区域",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "解绑拓竹",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "message": "解绑成功",
+        "success": true
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑之后：用户",
+    "body": [
+      {
+        "bambu_region": "China",
+        "bambu_token": null,
+        "bambu_token_expire_time": null,
+        "bambu_user_id": null,
+        "bambu_username": null,
+        "id": "1"
+      },
+      {
+        "bambu_region": "Other",
+        "bambu_token": "new-token",
+        "bambu_token_expire_time": "<时间>",
+        "bambu_user_id": "10001",
+        "bambu_username": "b@example.com",
+        "id": "2"
+      },
+      {
+        "bambu_region": "China",
+        "bambu_token": "token3",
+        "bambu_token_expire_time": "<时间>",
+        "bambu_user_id": "10003",
+        "bambu_username": "mock3",
+        "id": "3"
+      }
+    ]
+  },
+  {
+    "name": "解绑之后：打印机",
+    "body": []
+  },
+  {
+    "name": "解绑之后：槽位",
+    "body": []
+  },
+  {
+    "name": "解绑之后：设备列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "用户未登录"
+    }
+  }
+]

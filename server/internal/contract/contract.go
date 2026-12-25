@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/Marsdlc/mars-printer-hub/server/internal/fakecloud"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 )
@@ -39,6 +41,8 @@ type Step struct {
 	GoSQL []string `json:"goSql,omitempty"`
 	// Publish 让假打印机发送消息。
 	Publish *Publish `json:"publish,omitempty"`
+	// Reply 设置假打印机收到完整状态请求时的回复，键是设备 ID。
+	Reply map[string]json.RawMessage `json:"reply,omitempty"`
 	// Commands 比较这台打印机到目前为止收到的控制指令。
 	Commands string `json:"commands,omitempty"`
 	// Cloud 设置假拓竹云各路径的响应。
@@ -119,6 +123,7 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 		values[name] = time.Now().Add(-ago).UTC().Format(time.RFC3339)
 	}
 	results := make([]Result, 0, len(steps))
+	wait := timeout
 	for i, step := range steps {
 		step = step.expand(values)
 		client := clients[step.Client]
@@ -131,11 +136,18 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 		if golden != nil {
 			step.SQL = append(step.SQL, step.GoSQL...)
 		}
+		if golden == nil && step.Query != "" {
+			time.Sleep(settle / 3)
+		}
 		result, err := do(client, target, step)
 		if repeatable := step.Method == http.MethodGet || step.Commands != "" || step.Query != ""; target.Printers != nil && repeatable && i < len(golden) {
-			for deadline := time.Now().Add(timeout); err == nil && time.Now().Before(deadline) && !same(step, golden[i], result); {
+			for deadline := time.Now().Add(wait); err == nil && time.Now().Before(deadline) && !same(step, golden[i], result); {
 				time.Sleep(50 * time.Millisecond)
 				result, err = do(client, target, step)
+			}
+			if !same(step, golden[i], result) {
+				// 已经有差异，后面的步骤多半也不同，不必每步都等满
+				wait = 300 * time.Millisecond
 			}
 		}
 		if err != nil {
@@ -224,6 +236,11 @@ func do(client *http.Client, target Target, step Step) (Result, error) {
 			}
 		}
 		return Result{Name: step.Name}, nil
+	case step.Reply != nil:
+		for deviceID, message := range step.Reply {
+			target.Printers.Reply(deviceID, message)
+		}
+		return Result{Name: step.Name}, nil
 	case step.Cloud != nil:
 		target.Cloud.Set(step.Cloud)
 		return Result{Name: step.Name}, nil
@@ -240,7 +257,10 @@ func do(client *http.Client, target Target, step Step) (Result, error) {
 	return request(client, target.BaseURL, step)
 }
 
-var datetime = regexp.MustCompile(`^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d`)
+var (
+	datetime = regexp.MustCompile(`^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d`)
+	fraction = regexp.MustCompile(`^-?\d+\.\d+$`)
+)
 
 // query 返回查询结果。数字和时间换成统一的写法，SQLite 和 MySQL 才能比较。
 func query(db *sql.DB, statement string) (any, error) {
@@ -277,6 +297,9 @@ func query(db *sql.DB, statement string) (any, error) {
 			}
 			if text, ok := value.(string); ok && datetime.MatchString(text) {
 				value = "<时间>"
+			} else if ok && fraction.MatchString(text) {
+				// MySQL 的重量和金额只有两位小数，SQLite 按原样保存
+				value = decimal.RequireFromString(text).Round(2).String()
 			}
 			row[columns[i]] = value
 		}

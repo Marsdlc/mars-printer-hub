@@ -56,7 +56,7 @@ func TestContract(t *testing.T) {
 					t.Fatal(err)
 				}
 				t.Cleanup(printers.Close)
-				bambuCloud, err := fakecloud.Start("", nil)
+				bambuCloud, err := fakecloud.Start("")
 				if err != nil {
 					t.Fatal(err)
 				}

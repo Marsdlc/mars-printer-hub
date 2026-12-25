@@ -2,7 +2,6 @@
 package fakecloud
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"net"
 	"net/http"
@@ -25,8 +24,8 @@ type Response struct {
 	Body   json.RawMessage `json:"body"`
 }
 
-// Start 启动假拓竹云。address 为空时监听随机端口；certificate 不为 nil 时使用 HTTPS。
-func Start(address string, certificate *tls.Certificate) (*Cloud, error) {
+// Start 启动假拓竹云。address 为空时监听随机端口。
+func Start(address string) (*Cloud, error) {
 	c := &Cloud{responses: map[string]Response{}}
 	c.server = httptest.NewUnstartedServer(c)
 	if address != "" {
@@ -37,12 +36,7 @@ func Start(address string, certificate *tls.Certificate) (*Cloud, error) {
 		c.server.Listener.Close()
 		c.server.Listener = listener
 	}
-	if certificate == nil {
-		c.server.Start()
-	} else {
-		c.server.TLS = &tls.Config{Certificates: []tls.Certificate{*certificate}}
-		c.server.StartTLS()
-	}
+	c.server.Start()
 	c.URL = c.server.URL
 	return c, nil
 }

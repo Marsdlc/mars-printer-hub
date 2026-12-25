@@ -1,0 +1,3935 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_username, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', 'mock', '10001', 'mock-token', '2099-01-01 00:00:00.000', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'mock2', '10002', 'mock-token', '2099-01-01 00:00:00.000', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO printers (id, user_id, name, device_id, model, access_code, ip_address, sort, create_time, update_time) VALUES (1, 1, '一号机', 'MOCKP1S', 'C12', '12345678', '127.0.0.1', 1, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 2, '别人的机器', 'MOCKOTHER', 'C11', '12345678', '127.0.0.1', 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, '料架机', 'MOCKH3C', 'N10', '12345678', '127.0.0.1', 2, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO ams (id, printer_id, user_id, ams_no) VALUES (11, 1, 1, 0), (12, 1, 1, 254), (31, 3, 1, 32)",
+      "INSERT INTO ams_slots (id, ams_id, user_id, slot_no, spool_id) VALUES (111, 11, 1, 0, 1), (112, 11, 1, 1, 2), (113, 11, 1, 2, 3), (114, 11, 1, 3, NULL), (121, 12, 1, 254, 4), (311, 31, 1, 0, NULL), (312, 31, 1, 1, 5), (313, 31, 1, 2, NULL), (314, 31, 1, 3, NULL), (315, 31, 1, 4, NULL), (316, 31, 1, 5, NULL), (317, 31, 1, 6, NULL), (318, 31, 1, 7, NULL), (319, 31, 1, 8, NULL)",
+      "INSERT INTO spools (id, user_id, name, material_type, color, net_weight, used_weight, price, is_delete, create_time, update_time) VALUES (1, 1, '耗材1', 'PLA', '#FF0000', 1000, 0, 60, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 1, '耗材2', 'PLA', '#FF0000', 1000, 100.5, 59.9, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, '耗材3', 'PLA', '#FF0000', 1000, 0, NULL, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (4, 1, '耗材4', 'PLA', '#FF0000', 1000, 10, 100, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (5, 1, '耗材5', 'PLA', '#FF0000', 1000, 0, 200, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO user_config (user_id, config_json) VALUES (1, '{\"powerWatt\":0,\"electricityPricePerKwh\":0.5,\"depreciationPerHour\":0}')"
+    ]
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "没有任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 0,
+          "hits": []
+        }
+      }
+    }
+  },
+  {
+    "name": "连接打印机",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKP1S"
+  },
+  {
+    "name": "空闲",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "FINISH",
+            "mc_percent": 100,
+            "layer_num": 10,
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "单色：准备",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "单色：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1001,
+              "title": "任务1001",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 33.335,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 33.335,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ],
+              "designTitle": "小船"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "单色：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "print": {
+            "layer_num": 1,
+            "mc_percent": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "单色：开始：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "单色：开始：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "单色：任务完成",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1001,
+              "title": "任务1001",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 33.335,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 33.335,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ],
+              "designTitle": "小船"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "单色：完成",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "单色：完成：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "单色：完成：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "取消 30%：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1002,
+              "title": "任务1002",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 100,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 100,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "取消 30%：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "取消 30%：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "取消 30%：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1002,
+              "title": "任务1002",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 100,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 100,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "取消 30%：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 30
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FAILED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "取消 30%：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "取消 30%：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "多色取消 75%：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1003,
+              "title": "任务1003",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 70.5,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 20,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 1,
+                  "weight": 40.5,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 2,
+                  "weight": 10,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "多色取消 75%：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "多色取消 75%：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "多色取消 75%：换槽位",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 1
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "1",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "2",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "多色取消 75%：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1003,
+              "title": "任务1003",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 70.5,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 20,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 1,
+                  "weight": 40.5,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 2,
+                  "weight": 10,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "多色取消 75%：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 75
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FAILED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "多色取消 75%：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "多色取消 75%：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "多色取消 70%：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1004,
+              "title": "任务1004",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 60,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 20,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 1,
+                  "weight": 40,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "多色取消 70%：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "多色取消 70%：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "多色取消 70%：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1004,
+              "title": "任务1004",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 60,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 20,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 1,
+                  "weight": 40,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "多色取消 70%：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 70
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FAILED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "多色取消 70%：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "多色取消 70%：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "99% 结束：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1005,
+              "title": "任务1005",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "99% 结束：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "99% 结束：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "99% 结束：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1005,
+              "title": "任务1005",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "99% 结束：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 99
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "99% 结束：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "99% 结束：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "99% 取消：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1006,
+              "title": "任务1006",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "99% 取消：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "99% 取消：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "99% 取消：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1006,
+              "title": "任务1006",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "99% 取消：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 99
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FAILED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "99% 取消：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "99% 取消：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "外挂料盘写成 255：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1007,
+              "title": "任务1007",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 12.5,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 255,
+                  "weight": 12.5,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "外挂料盘写成 255：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "254",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "外挂料盘写成 255：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "外挂料盘写成 255：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1007,
+              "title": "任务1007",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 12.5,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 255,
+                  "weight": 12.5,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "外挂料盘写成 255：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "外挂料盘写成 255：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "外挂料盘写成 255：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "槽位没有绑定：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1008,
+              "title": "任务1008",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 8,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 3,
+                  "weight": 8,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "槽位没有绑定：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "3",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "槽位没有绑定：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "槽位没有绑定：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1008,
+              "title": "任务1008",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 8,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 3,
+                  "weight": 8,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "槽位没有绑定：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "槽位没有绑定：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "槽位没有绑定：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "无法识别的槽位：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1009,
+              "title": "任务1009",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 8,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 60,
+                  "weight": 8,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "无法识别的槽位：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "无法识别的槽位：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "无法识别的槽位：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1009,
+              "title": "任务1009",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 8,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 60,
+                  "weight": 8,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "无法识别的槽位：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "无法识别的槽位：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "无法识别的槽位：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "关联订单前的任务",
+    "client": "",
+    "sql": [
+      "INSERT INTO order_info (id, user_id, order_name, status, total_income, create_time, update_time) VALUES (1, 1, '订单', 1, 100, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "订单：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1010,
+              "title": "任务1010",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 100,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 100,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "订单：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "订单：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "订单：打印途中关联",
+    "client": "",
+    "sql": [
+      "UPDATE spool_used_records SET order_id = 1 WHERE task_id = 1010"
+    ]
+  },
+  {
+    "name": "订单：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1010,
+              "title": "任务1010",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 100,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 100,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "订单：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "订单：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "订单：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "订单：成本已重算",
+    "client": "",
+    "query": "SELECT id, material_cost, total_income FROM order_info"
+  },
+  {
+    "name": "打开续料拆分",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/device",
+    "body": {
+      "AUTO_REPLENISH_SPLIT_DEDUCTION": true,
+      "AMS_SLOT_AUTO_UNBIND": true,
+      "AUTO_SNAPSHOT": false
+    }
+  },
+  {
+    "name": "续料：准备",
+    "client": "",
+    "sql": [
+      "UPDATE spools SET used_weight = 990 WHERE id = 1",
+      "UPDATE spools SET used_weight = 980 WHERE id = 2",
+      "UPDATE spools SET used_weight = 0 WHERE id = 3"
+    ]
+  },
+  {
+    "name": "续料到同种耗材：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1011,
+              "title": "任务1011",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "续料到同种耗材：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到同种耗材：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "续料到同种耗材：换槽位",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 1
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "1",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到同种耗材：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1011,
+              "title": "任务1011",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "续料到同种耗材：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到同种耗材：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "续料到同种耗材：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "续料：准备二",
+    "client": "",
+    "sql": [
+      "UPDATE spools SET used_weight = 990 WHERE id = 1",
+      "UPDATE spools SET used_weight = 0 WHERE id = 2"
+    ]
+  },
+  {
+    "name": "续料到不同颜色：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1012,
+              "title": "任务1012",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "续料到不同颜色：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到不同颜色：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "续料到不同颜色：换槽位",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 1
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "2",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到不同颜色：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1012,
+              "title": "任务1012",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "续料到不同颜色：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "续料到不同颜色：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "续料到不同颜色：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "续料：准备三",
+    "client": "",
+    "sql": [
+      "UPDATE spools SET used_weight = 990 WHERE id = 1"
+    ]
+  },
+  {
+    "name": "没有换过槽位：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1013,
+              "title": "任务1013",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "没有换过槽位：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "1",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "没有换过槽位：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "没有换过槽位：换槽位",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 1
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "没有换过槽位：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1013,
+              "title": "任务1013",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "没有换过槽位：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "没有换过槽位：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "没有换过槽位：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "续料：准备四",
+    "client": "",
+    "sql": [
+      "UPDATE spools SET used_weight = 950 WHERE id = 1"
+    ]
+  },
+  {
+    "name": "刚好用完：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1014,
+              "title": "任务1014",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "刚好用完：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "0",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "刚好用完：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "刚好用完：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1014,
+              "title": "任务1014",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "刚好用完：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "刚好用完：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "刚好用完：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "没有用完：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1015,
+              "title": "任务1015",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "没有用完：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "1",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "没有用完：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "没有用完：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1015,
+              "title": "任务1015",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 50,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 50,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "没有用完：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "没有用完：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "没有用完：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "取走料盘",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "state": 9
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "取走料盘：自动解绑",
+    "client": "",
+    "query": "SELECT id, spool_id FROM ams_slots WHERE ams_id = 11 ORDER BY id"
+  },
+  {
+    "name": "放回料盘",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "放回料盘：不会自动绑定",
+    "client": "",
+    "query": "SELECT id, spool_id FROM ams_slots WHERE ams_id = 11 ORDER BY id"
+  },
+  {
+    "name": "关闭自动解绑",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/device",
+    "body": {
+      "AMS_SLOT_AUTO_UNBIND": false,
+      "AUTO_REPLENISH_SPLIT_DEDUCTION": false
+    }
+  },
+  {
+    "name": "关闭后取走料盘",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "state": 9
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "print": {
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "关闭后取走料盘：绑定不变",
+    "client": "",
+    "query": "SELECT id, spool_id FROM ams_slots WHERE ams_id = 11 ORDER BY id"
+  },
+  {
+    "name": "旧任务：准备",
+    "client": "",
+    "sql": [
+      "INSERT INTO spool_used_records (id, user_id, spool_id, task_id, device_id, ams_ref, title, status, start_time) VALUES (901, 1, 1, 2001, 'MOCKP1S', 0, '旧任务', 4, '2026-01-02 03:04:05.678'), (902, 1, 3, 2002, 'MOCKP1S', 2, '旧任务二', 4, '2026-01-02 03:04:05.678'), (903, 1, 3, 2003, 'MOCKP1S', 2, '仍在打印', 4, '2026-01-02 03:04:05.678'), (904, 1, 3, 2004, 'MOCKP1S', 2, '查不到', 4, '2026-01-02 03:04:05.678')",
+      "UPDATE spools SET used_weight = 0"
+    ]
+  },
+  {
+    "name": "旧任务：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 4,
+          "hits": [
+            {
+              "id": 1020,
+              "title": "任务1020",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 10,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 10,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 2001,
+              "title": "任务2001",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 30,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 30,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 2002,
+              "title": "任务2002",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 40,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 40,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 2003,
+              "title": "任务2003",
+              "deviceId": "MOCKP1S",
+              "status": 4,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "",
+              "weight": 40,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 2,
+                  "weight": 40,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "旧任务：新任务开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0,
+            "layer_num": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "ams": {
+              "tray_now": "1",
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity_raw": "20",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "ff0000ff",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "00FF00FF",
+                      "remain": 50,
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PETG",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "remain": 50,
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "旧任务：已补做：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "旧任务：已补做：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "暂停",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PAUSE",
+            "mc_percent": 40
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING"
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "PAUSE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "旧任务：新任务取消",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 1020,
+              "title": "任务1020",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 10,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 10,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "暂停中取消",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "FAILED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "暂停中取消：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "暂停中取消：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "手动：任务列表",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 4,
+          "hits": [
+            {
+              "id": 3001,
+              "title": "任务3001",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 17,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 12,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                },
+                {
+                  "ams": 2,
+                  "weight": 5,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 3002,
+              "title": "任务3002",
+              "deviceId": "MOCKH3C",
+              "status": 2,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 12,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 0,
+                  "weight": 12,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 1020,
+              "title": "任务1020",
+              "deviceId": "MOCKP1S",
+              "status": 3,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 10,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 1,
+                  "weight": 10,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            },
+            {
+              "id": 3003,
+              "title": "任务3003",
+              "deviceId": "MOCKP1S",
+              "status": 2,
+              "startTime": "2026-01-02T03:04:05Z",
+              "endTime": "2026-01-02T05:04:05Z",
+              "weight": 0,
+              "cover": "",
+              "amsDetailMapping": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "手动：没有编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {}
+  },
+  {
+    "name": "手动：任务不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 9999
+    }
+  },
+  {
+    "name": "手动：不属于该设备",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 3002
+    }
+  },
+  {
+    "name": "手动：已经处理过",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 1020
+    }
+  },
+  {
+    "name": "手动：别人的打印机",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKOTHER",
+    "body": {
+      "id": 3001
+    }
+  },
+  {
+    "name": "手动：打印机不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/NONE",
+    "body": {
+      "id": 3001
+    }
+  },
+  {
+    "name": "手动：处理",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 3001
+    }
+  },
+  {
+    "name": "手动：处理：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "手动：处理：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "手动：重复处理",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 3001
+    }
+  },
+  {
+    "name": "手动：没有耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/tasks/handle/MOCKP1S",
+    "body": {
+      "id": 3003
+    }
+  },
+  {
+    "name": "手动：没有耗材：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "手动：没有耗材：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "料架：连接",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKH3C"
+  },
+  {
+    "name": "料架：任务",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 4001,
+              "title": "任务4001",
+              "deviceId": "MOCKH3C",
+              "status": 4,
+              "startTime": "{{hourAgo}}",
+              "endTime": "",
+              "weight": 60,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 29,
+                  "weight": 60,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "料架：开始",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKH3C",
+      "messages": [
+        {
+          "print": {
+            "ams": {
+              "tray_now": "255",
+              "ams": [
+                {
+                  "id": "32",
+                  "info": "6",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "1",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "2",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "3",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "4",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "5",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "6",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "7",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    },
+                    {
+                      "id": "8",
+                      "tray_type": "PLA",
+                      "tray_info_idx": "GFA00",
+                      "tray_color": "FF0000FF",
+                      "state": 11
+                    }
+                  ]
+                }
+              ]
+            },
+            "gcode_state": "FINISH"
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "PREPARE",
+            "mc_percent": 0
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "料架：已建立记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "料架：任务结束",
+    "client": "",
+    "cloud": {
+      "/v1/user-service/my/tasks": {
+        "body": {
+          "total": 1,
+          "hits": [
+            {
+              "id": 4001,
+              "title": "任务4001",
+              "deviceId": "MOCKH3C",
+              "status": 2,
+              "startTime": "{{hourAgo}}",
+              "endTime": "{{now}}",
+              "weight": 60,
+              "cover": "",
+              "amsDetailMapping": [
+                {
+                  "ams": 29,
+                  "weight": 60,
+                  "filamentType": "PLA",
+                  "filamentId": "GFA00",
+                  "sourceColor": "FFFFFFFF",
+                  "targetColor": "FFFFFFFF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "料架：结束",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKH3C",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 100
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "FINISH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "料架：结束：记录",
+    "client": "",
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+  },
+  {
+    "name": "料架：结束：耗材",
+    "client": "",
+    "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "发给打印机的指令",
+    "client": "",
+    "commands": "MOCKP1S"
+  },
+  {
+    "name": "发给料架机的指令",
+    "client": "",
+    "commands": "MOCKH3C"
+  }
+]
