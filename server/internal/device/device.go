@@ -127,3 +127,6 @@ func (s *Service) status(deviceID string) *bambu.Status {
 	}
 	return nil
 }
+
+// Status 返回当前只读状态，设备离线时为 nil。
+func (s *Service) Status(deviceID string) *bambu.Status { return s.status(deviceID) }

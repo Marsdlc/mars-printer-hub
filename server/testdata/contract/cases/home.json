@@ -1,0 +1,52 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, role) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(3, 'empty', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user')",
+      "INSERT INTO spools (id,user_id,name,material_type,color,brand,appearance,net_weight,used_weight,price,create_time,is_delete) VALUES (1,1,'A1','PLA','#FF0000','Red',1,1000,925,59.9,'2020-01-02 00:00:00.000',0),(2,1,'B','PLA',NULL,'Red',1,300,300,10,'2020-01-03 00:00:00.000',0),(3,1,'C','PETG',NULL,'Blue',2,3,0,0.1,'2020-01-04 00:00:00.000',0),(4,2,'其他用户','ABS',NULL,NULL,NULL,500,300,50,'2020-01-05 00:00:00.000',0),(5,1,'已删除','PLA',NULL,NULL,NULL,10,1,3,'2020-01-06 00:00:00.000',1),(6,1,'D','PLA',NULL,NULL,1,100,90,NULL,'2020-01-07 00:00:00.000',0)",
+      "INSERT INTO printers(id,user_id,name,device_id,model,sort) VALUES(1,1,'测试机','TEST01','C12',2),(2,2,'其他用户','TEST02','C11',1),(3,1,'自定义','TEST03','CUSTOM',1)",
+      "INSERT INTO order_info (id,user_id,order_name,customer_name,customer_source,total_income,status,create_time,is_delete) VALUES(1,1,'模型A','甲','测试',120.5,1,'2020-01-02 00:00:00.000',0),(2,1,'模型B','乙','测试',30,2,'2020-01-03 00:00:00.000',0),(3,2,'模型C','丙',NULL,20,2,'2020-01-05 00:00:00.000',0),(4,1,'已删除','甲',NULL,1,1,'2020-01-06 00:00:00.000',1)",
+      "INSERT INTO spool_used_records (id,user_id,task_id,ams_ref,spool_id,device_id,title,status,print_progress,task_weight,actual_weight,cost,electricity_cost,depreciation_cost,start_time,end_time,order_id,create_time,is_delete) VALUES (1,1,101,0,1,'TEST01','测试A',2,100,50,50,NULL,NULL,NULL,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-02 00:00:00.000',0),(2,1,101,1,2,'TEST01','测试B',2,100,30,30,1.5,0.1,0.2,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-03 00:00:00.000',0),(3,2,102,0,4,'TEST02','其他用户',2,100,100,100,90,8,2,NULL,NULL,3,'2020-01-04 00:00:00.000',0),(4,1,NULL,NULL,NULL,NULL,'手动',3,50,10,5,NULL,NULL,NULL,'2020-01-01 10:00:00.000','2020-01-01 10:15:00.000',NULL,'2020-01-05 00:00:00.000',0),(5,1,103,0,3,'TEST01','打印',4,15,50,3,NULL,NULL,NULL,'2020-01-01 10:00:00.000',NULL,1,'2020-01-06 00:00:00.000',0)",
+      "INSERT INTO user_config(user_id,config_json) VALUES(1,'{\"powerWatt\":350,\"electricityPricePerKwh\":0.65,\"depreciationPerHour\":0.25}')"
+    ]
+  },
+  {
+    "name": "未登录",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/home/summary"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "client": "empty",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "empty",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "无数据",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/home/summary"
+  },
+  {
+    "name": "首页仅含自己的数据",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/home/summary?userId=2"
+  }
+]

@@ -1,0 +1,855 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, role) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(3, 'empty', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user')",
+      "INSERT INTO spools (id,user_id,name,material_type,color,brand,appearance,net_weight,used_weight,price,create_time,is_delete) VALUES (1,1,'A1','PLA','#FF0000','Red',1,1000,925,59.9,'2020-01-02 00:00:00.000',0),(2,1,'B','PLA',NULL,'Red',1,300,300,10,'2020-01-03 00:00:00.000',0),(3,1,'C','PETG',NULL,'Blue',2,3,0,0.1,'2020-01-04 00:00:00.000',0),(4,2,'其他用户','ABS',NULL,NULL,NULL,500,300,50,'2020-01-05 00:00:00.000',0),(5,1,'已删除','PLA',NULL,NULL,NULL,10,1,3,'2020-01-06 00:00:00.000',1),(6,1,'D','PLA',NULL,NULL,1,100,90,NULL,'2020-01-07 00:00:00.000',0)",
+      "INSERT INTO printers(id,user_id,name,device_id,model,sort) VALUES(1,1,'测试机','TEST01','C12',2),(2,2,'其他用户','TEST02','C11',1),(3,1,'自定义','TEST03','CUSTOM',1)",
+      "INSERT INTO order_info (id,user_id,order_name,customer_name,customer_source,total_income,status,create_time,is_delete) VALUES(1,1,'模型A','甲','测试',120.5,1,'2020-01-02 00:00:00.000',0),(2,1,'模型B','乙','测试',30,2,'2020-01-03 00:00:00.000',0),(3,2,'模型C','丙',NULL,20,2,'2020-01-05 00:00:00.000',0),(4,1,'已删除','甲',NULL,1,1,'2020-01-06 00:00:00.000',1)",
+      "INSERT INTO spool_used_records (id,user_id,task_id,ams_ref,spool_id,device_id,title,status,print_progress,task_weight,actual_weight,cost,electricity_cost,depreciation_cost,start_time,end_time,order_id,create_time,is_delete) VALUES (1,1,101,0,1,'TEST01','测试A',2,100,50,50,NULL,NULL,NULL,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-02 00:00:00.000',0),(2,1,101,1,2,'TEST01','测试B',2,100,30,30,1.5,0.1,0.2,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-03 00:00:00.000',0),(3,2,102,0,4,'TEST02','其他用户',2,100,100,100,90,8,2,NULL,NULL,3,'2020-01-04 00:00:00.000',0),(4,1,NULL,NULL,NULL,NULL,'手动',3,50,10,5,NULL,NULL,NULL,'2020-01-01 10:00:00.000','2020-01-01 10:15:00.000',NULL,'2020-01-05 00:00:00.000',0),(5,1,103,0,3,'TEST01','打印',4,15,50,3,NULL,NULL,NULL,'2020-01-01 10:00:00.000',NULL,1,'2020-01-06 00:00:00.000',0)",
+      "INSERT INTO user_config(user_id,config_json) VALUES(1,'{\"powerWatt\":350,\"electricityPricePerKwh\":0.65,\"depreciationPerHour\":0.25}')"
+    ]
+  },
+  {
+    "name": "未登录",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/spool/list/all"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "client": "empty",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "empty",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "绑定耗材",
+    "client": "",
+    "sql": [
+      "INSERT INTO ams(id,user_id,printer_id,ams_no) VALUES(1,1,1,0),(2,2,2,0)",
+      "INSERT INTO ams_slots(ams_id,user_id,slot_no,spool_id) VALUES(1,1,0,1),(2,2,0,4)"
+    ]
+  },
+  {
+    "name": "空数据 list/all",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/list/all"
+  },
+  {
+    "name": "已过滤其他用户 list/all",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/all"
+  },
+  {
+    "name": "空数据 list/bound",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/list/bound"
+  },
+  {
+    "name": "已过滤其他用户 list/bound",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/bound"
+  },
+  {
+    "name": "空数据 list/available",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/list/available"
+  },
+  {
+    "name": "已过滤其他用户 list/available",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available"
+  },
+  {
+    "name": "空数据 list/latest5",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/list/latest5"
+  },
+  {
+    "name": "已过滤其他用户 list/latest5",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/latest5"
+  },
+  {
+    "name": "空数据 options",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/options"
+  },
+  {
+    "name": "已过滤其他用户 options",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/options"
+  },
+  {
+    "name": "空数据 summary",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/summary"
+  },
+  {
+    "name": "已过滤其他用户 summary",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/summary"
+  },
+  {
+    "name": "空数据 list/page",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/spool/list/page"
+  },
+  {
+    "name": "已过滤其他用户 list/page",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page"
+  },
+  {
+    "name": "详情 1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/1"
+  },
+  {
+    "name": "详情 4",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/4"
+  },
+  {
+    "name": "详情 5",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/5"
+  },
+  {
+    "name": "详情 999",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/999"
+  },
+  {
+    "name": "详情 x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/x"
+  },
+  {
+    "name": "可用及指定",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available/with-id"
+  },
+  {
+    "name": "可用及指定 ?spoolId=2",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available/with-id?spoolId=2"
+  },
+  {
+    "name": "可用及指定 ?spoolId=4",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available/with-id?spoolId=4"
+  },
+  {
+    "name": "可用及指定 ?spoolId=99",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available/with-id?spoolId=99"
+  },
+  {
+    "name": "可用及指定 ?spoolId=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/available/with-id?spoolId=x"
+  },
+  {
+    "name": "汇总 excludeFinished=true",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/summary?excludeFinished=true"
+  },
+  {
+    "name": "汇总 materialType=PLA&brand=%20Red%20",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/summary?materialType=PLA&brand=%20Red%20"
+  },
+  {
+    "name": "汇总 brand=none",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/summary?brand=none"
+  },
+  {
+    "name": "汇总 excludeFinished=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/summary?excludeFinished=x"
+  },
+  {
+    "name": "分页 size=101",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?size=101"
+  },
+  {
+    "name": "分页 current=0",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?current=0"
+  },
+  {
+    "name": "分页 size=0",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?size=0"
+  },
+  {
+    "name": "分页 status=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=x"
+  },
+  {
+    "name": "分页 minPrice=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?minPrice=x"
+  },
+  {
+    "name": "分页 id=4",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?id=4"
+  },
+  {
+    "name": "分页 keyword=1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?keyword=1"
+  },
+  {
+    "name": "分页 name=A&brand=Re&minPrice=20&maxPrice=60",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?name=A&brand=Re&minPrice=20&maxPrice=60"
+  },
+  {
+    "name": "分页 appearance=1,2&materialType=PLA&materialType=PETG&sortField=remainingWeight&sortOrder=asc",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?appearance=1,2&materialType=PLA&materialType=PETG&sortField=remainingWeight&sortOrder=asc"
+  },
+  {
+    "name": "分页 status=0",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=0"
+  },
+  {
+    "name": "分页 status=1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=1"
+  },
+  {
+    "name": "分页 status=2",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=2"
+  },
+  {
+    "name": "分页 status=3&current=2&size=1&sortField=id&sortOrder=asc",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=3&current=2&size=1&sortField=id&sortOrder=asc"
+  },
+  {
+    "name": "分页 status=99&sortField=unknown",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?status=99&sortField=unknown"
+  },
+  {
+    "name": "分页 id=999",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/page?id=999"
+  },
+  {
+    "name": "未设电子秤",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "只有实体",
+    "client": "",
+    "sql": [
+      "INSERT INTO sys_app_config VALUES ('home_assistant_scale_entity_id','sensor.test')"
+    ]
+  },
+  {
+    "name": "未设地址",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "没有令牌",
+    "client": "",
+    "sql": [
+      "INSERT INTO sys_app_config VALUES ('home_assistant_base_url','http://127.0.0.1')"
+    ]
+  },
+  {
+    "name": "未设令牌",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "模拟电子秤",
+    "client": "",
+    "sql": [
+      "UPDATE sys_app_config SET config_value='{{scaleURL}}' WHERE config_key='home_assistant_base_url'",
+      "INSERT INTO sys_app_config VALUES('home_assistant_api_key','v1:ggYvElR5zbs8d8c66lzdBx6C+3RYXJiSkK8JvvXkWeUcltp2hznDZm6fbWOR+w==')"
+    ]
+  },
+  {
+    "name": "电子秤读数四舍五入",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "模拟未知实体",
+    "client": "",
+    "sql": [
+      "UPDATE sys_app_config SET config_value='sensor.unknown' WHERE config_key='home_assistant_scale_entity_id'"
+    ]
+  },
+  {
+    "name": "未知实体",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "空白名称",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": " ",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "空材料类型",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "数量下限",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef",
+      "num": 0
+    }
+  },
+  {
+    "name": "数量上限",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef",
+      "num": 11
+    }
+  },
+  {
+    "name": "数量为null",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef",
+      "num": null
+    }
+  },
+  {
+    "name": "零净重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 0,
+      "spoolWeight": 50,
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "负料盘重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": -1,
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "默认数量和外观",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef"
+    }
+  },
+  {
+    "name": "批量添加",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef",
+      "appearance": 2,
+      "price": 8.8,
+      "usedWeight": 1,
+      "num": 2,
+      "remark": "批量",
+      "brand": "Red"
+    }
+  },
+  {
+    "name": "批量最后一卷",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/9"
+  },
+  {
+    "name": "更新缺少编号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {}
+  },
+  {
+    "name": "修改他人耗材",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {
+      "id": 4
+    }
+  },
+  {
+    "name": "修改已删除耗材",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {
+      "id": 5
+    }
+  },
+  {
+    "name": "修改负净重",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {
+      "id": 7,
+      "netWeight": -1
+    }
+  },
+  {
+    "name": "修改零料盘重",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {
+      "id": 7,
+      "spoolWeight": 0
+    }
+  },
+  {
+    "name": "修改部分字段",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/spool/update",
+    "body": {
+      "id": 7,
+      "name": "更新",
+      "color": "#aa0011",
+      "firstUsedTime": "2020-02-01T00:00:00Z",
+      "remark": "备注",
+      "price": 30
+    }
+  },
+  {
+    "name": "手动使用缺少编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "usedWeight": 1
+    }
+  },
+  {
+    "name": "手动使用缺少重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 7
+    }
+  },
+  {
+    "name": "手动使用他人耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 4,
+      "usedWeight": 2
+    }
+  },
+  {
+    "name": "手动使用已删除耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 5,
+      "usedWeight": 1
+    }
+  },
+  {
+    "name": "手动使用零重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 0
+    }
+  },
+  {
+    "name": "手动使用超过净重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 101
+    }
+  },
+  {
+    "name": "手动使用小数重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 1.25
+    }
+  },
+  {
+    "name": "手动使用恰好净重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/use",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 98.75
+    }
+  },
+  {
+    "name": "校准缺少编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "usedWeight": 1
+    }
+  },
+  {
+    "name": "校准缺少重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 7
+    }
+  },
+  {
+    "name": "校准他人耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 4,
+      "usedWeight": 2
+    }
+  },
+  {
+    "name": "校准已删除耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 5,
+      "usedWeight": 1
+    }
+  },
+  {
+    "name": "校准零重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 0
+    }
+  },
+  {
+    "name": "校准超过净重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 101
+    }
+  },
+  {
+    "name": "校准小数重量",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 1.25
+    }
+  },
+  {
+    "name": "校准恰好净重",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/calibrate",
+    "body": {
+      "spoolId": 7,
+      "usedWeight": 100
+    }
+  },
+  {
+    "name": "固定记录时间避免同秒排序不稳定",
+    "client": "",
+    "sql": [
+      "UPDATE spool_used_records SET create_time='2020-02-01 00:00:00.000' WHERE spool_id=7 AND actual_weight=1.25"
+    ]
+  },
+  {
+    "name": "手动使用记录",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/record/list/by-spool/7"
+  },
+  {
+    "name": "删除 x",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/spool/delete/x"
+  },
+  {
+    "name": "删除 4",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/spool/delete/4"
+  },
+  {
+    "name": "删除 5",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/spool/delete/5"
+  },
+  {
+    "name": "删除耗材",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/spool/delete/1"
+  },
+  {
+    "name": "重复删除耗材",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/spool/delete/1"
+  },
+  {
+    "name": "删除后解除绑定",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/list/bound"
+  },
+  {
+    "name": "删除后记录不可见",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/record/1"
+  },
+  {
+    "name": "一次添加十卷并忽略传入用户",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/spool/add",
+    "body": {
+      "name": "丝绸",
+      "materialType": "PLA",
+      "netWeight": 100,
+      "spoolWeight": 50,
+      "color": "#abcdef",
+      "num": 10,
+      "userId": 2
+    }
+  },
+  {
+    "name": "十卷全部入库",
+    "path": "/api/spool/19",
+    "client": "admin",
+    "method": "GET"
+  },
+  {
+    "name": "非法外观筛选",
+    "path": "/api/spool/list/page?appearance=x",
+    "client": "admin",
+    "method": "GET"
+  },
+  {
+    "name": "空页码",
+    "path": "/api/spool/list/page?current=",
+    "client": "admin",
+    "method": "GET"
+  },
+  {
+    "name": "非法价格",
+    "path": "/api/spool/list/page?maxPrice=abc",
+    "client": "admin",
+    "method": "GET"
+  },
+  {
+    "name": "旧库缺失净重",
+    "client": "",
+    "sql": [
+      "INSERT INTO spools(id,user_id,name,net_weight,used_weight) VALUES(20,3,'旧耗材',NULL,0)"
+    ]
+  },
+  {
+    "name": "空净重不计可用",
+    "path": "/api/spool/list/available",
+    "client": "empty",
+    "method": "GET",
+    "deviation": "Java 比较空净重会抛出异常，Go 按零可用量处理",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 0,
+        "data": [],
+        "message": "ok"
+      }
+    }
+  },
+  {
+    "name": "模拟损坏的令牌",
+    "client": "",
+    "sql": [
+      "UPDATE sys_app_config SET config_value='v1:invalid' WHERE config_key='home_assistant_api_key'"
+    ]
+  },
+  {
+    "name": "令牌解密失败",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  },
+  {
+    "name": "模拟旧版令牌",
+    "client": "",
+    "sql": [
+      "UPDATE sys_app_config SET config_value='00000000000000000000000000000000' WHERE config_key='home_assistant_api_key'"
+    ]
+  },
+  {
+    "name": "旧令牌需重新填写",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/spool/calibrate/weight"
+  }
+]

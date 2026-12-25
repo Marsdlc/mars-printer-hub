@@ -13,9 +13,13 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/device"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/home"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/order"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/record"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/secret"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/spool"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/sse"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/web"
@@ -33,7 +37,8 @@ type App struct {
 // New 打开数据库、执行升级并注册所有接口。ctx 结束后后台任务停止。
 func New(ctx context.Context, c config.Config) (*App, error) {
 	// 密钥有问题时要在改动数据库之前就停止
-	if _, err := secret.Open(c.ConfigKey, c.ConfigKeyFile); err != nil {
+	box, err := secret.Open(c.ConfigKey, c.ConfigKeyFile)
+	if err != nil {
 		return nil, err
 	}
 	db, err := database.Open(ctx, c)
@@ -52,7 +57,8 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	settingsStore := settings.NewStore(db)
 	users := user.NewService(db, sessions, settingsStore, c.Intranet)
 	hub := sse.NewHub(ctx)
-	devices, err := device.Start(ctx, device.Dependencies{Config: c, DB: db, Printers: printer.NewStore(db), Users: users, Settings: settingsStore, Hub: hub})
+	printers := printer.NewStore(db)
+	devices, err := device.Start(ctx, device.Dependencies{Config: c, DB: db, Printers: printers, Users: users, Settings: settingsStore, Hub: hub})
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -68,6 +74,13 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	settingsStore.Register(router, users)
 	hub.Register(router)
 	devices.Register(router)
+	records := record.NewStore(db)
+	orders := order.NewStore(db, records)
+	orders.Register(router)
+	records.Register(router, orders.RecalculateTx)
+	spools := spool.NewStore(db)
+	spools.Register(router, records.ManualUse, spool.Scale(settingsStore, box.Decrypt))
+	home.NewService(printers, spools, records, devices.Status).Register(router)
 
 	go sessions.RunCleanup(ctx)
 	return &App{router, db, devices, db.Description}, nil

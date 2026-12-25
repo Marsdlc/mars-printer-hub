@@ -1,0 +1,2010 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空数据 list/processing",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "仅限当前用户 list/processing",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "createTime": "<时间 毫秒 +00:00>",
+          "customerName": "甲",
+          "customerSource": "测试",
+          "designCost": 0,
+          "electricityCost": 0,
+          "endTime": null,
+          "id": 1,
+          "images": null,
+          "laborCost": 0,
+          "logisticsCost": 0,
+          "materialCost": 0,
+          "models": null,
+          "orderName": "模型A",
+          "otherCost": 0,
+          "profit": 120.5,
+          "quantity": 0,
+          "remark": null,
+          "startTime": null,
+          "status": 1,
+          "totalIncome": 120.5,
+          "userId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空数据 list/page",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "仅限当前用户 list/page",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "乙",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 2,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型B",
+            "otherCost": 0,
+            "profit": 30,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 2,
+            "totalIncome": 30,
+            "userId": 1
+          },
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "甲",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 1,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型A",
+            "otherCost": 0,
+            "profit": 120.5,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 1,
+            "totalIncome": 120.5,
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空数据 summary",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "totalCost": 0,
+        "totalIncome": 0,
+        "totalProfit": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "仅限当前用户 summary",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "totalCost": 0,
+        "totalIncome": 30,
+        "totalProfit": 30
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空数据 draft/list",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "仅限当前用户 draft/list",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "详情 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0,
+        "endTime": null,
+        "id": 1,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "模型A",
+        "otherCost": 0,
+        "profit": 120.5,
+        "quantity": 0,
+        "remark": null,
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 120.5,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印时长 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": 1.5,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "详情 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此订单"
+    }
+  },
+  {
+    "name": "打印时长 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": 0,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "详情 4",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "打印时长 4",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": 0,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "详情 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "打印时长 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": 0,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "详情 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "打印时长 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "分页 status=2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "乙",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 2,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型B",
+            "otherCost": 0,
+            "profit": 30,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 2,
+            "totalIncome": 30,
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 current=0",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "最小不能小于1"
+    }
+  },
+  {
+    "name": "分页 size=101",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "最大不能超过100"
+    }
+  },
+  {
+    "name": "分页 status=x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Integer' for property 'status'; For input string: \"x\""
+    }
+  },
+  {
+    "name": "分页 current=x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Long' for property 'current'; For input string: \"x\""
+    }
+  },
+  {
+    "name": "分页 customerName=xx",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 customerSource=xx",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 orderName=A&sortField=id&sortOrder=asc",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "甲",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 1,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型A",
+            "otherCost": 0,
+            "profit": 120.5,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 1,
+            "totalIncome": 120.5,
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 size=1&current=2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 2,
+        "pages": 2,
+        "records": [
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "甲",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 1,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型A",
+            "otherCost": 0,
+            "profit": 120.5,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 1,
+            "totalIncome": 120.5,
+            "userId": 1
+          }
+        ],
+        "size": 1,
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 status=99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 sortField=invalid",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "甲",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 1,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型A",
+            "otherCost": 0,
+            "profit": 120.5,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 1,
+            "totalIncome": 120.5,
+            "userId": 1
+          },
+          {
+            "createTime": "<时间 毫秒 +00:00>",
+            "customerName": "乙",
+            "customerSource": "测试",
+            "designCost": 0,
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 2,
+            "images": null,
+            "laborCost": 0,
+            "logisticsCost": 0,
+            "materialCost": 0,
+            "models": null,
+            "orderName": "模型B",
+            "otherCost": 0,
+            "profit": 30,
+            "quantity": 0,
+            "remark": null,
+            "startTime": null,
+            "status": 2,
+            "totalIncome": 30,
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺少 orderName",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单名称不能为空"
+    }
+  },
+  {
+    "name": "缺少 customerName",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "客户名称不能为空"
+    }
+  },
+  {
+    "name": "缺少 totalIncome",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "收入不能为空"
+    }
+  },
+  {
+    "name": "负数 totalIncome",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "收入不能小于0"
+    }
+  },
+  {
+    "name": "负数 electricityCost",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "电力成本不能小于0"
+    }
+  },
+  {
+    "name": "负数 logisticsCost",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "物流成本不能小于0"
+    }
+  },
+  {
+    "name": "负数 designCost",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "设计成本不能小于0"
+    }
+  },
+  {
+    "name": "负数 laborCost",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "人工成本不能小于0"
+    }
+  },
+  {
+    "name": "负数 otherCost",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "其他成本不能小于0"
+    }
+  },
+  {
+    "name": "新订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "客户",
+        "customerSource": null,
+        "designCost": 3,
+        "electricityCost": 1.3,
+        "endTime": null,
+        "id": 5,
+        "images": null,
+        "laborCost": 4,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "新增订单",
+        "otherCost": 5,
+        "profit": 84.7,
+        "quantity": 0,
+        "remark": "测试",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 100,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "零收入",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "客户",
+        "customerSource": null,
+        "designCost": 0,
+        "electricityCost": 0,
+        "endTime": null,
+        "id": 6,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "新增订单",
+        "otherCost": 0,
+        "profit": 0,
+        "quantity": 0,
+        "remark": null,
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 0,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "编辑缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "编辑他人订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "编辑不存在的订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "资源缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "修改他人资源",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "不存在的订单资源",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "费用缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "调整他人费用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "不存在的订单费用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "订单编辑",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 3,
+        "electricityCost": 1.3,
+        "endTime": null,
+        "id": 5,
+        "images": null,
+        "laborCost": 4,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "修改",
+        "otherCost": 6,
+        "profit": 60.7,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 77,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "调整费用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": null,
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 59.5,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 77,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "添加资源",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [
+          "1.png",
+          "2.png"
+        ],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 59.5,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 77,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清空图片保留模型",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 59.5,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 77,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "入库缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "他人订单入库",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "不存在的订单入库",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "非法操作类型",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "操作类型不能为空"
+    }
+  },
+  {
+    "name": "缺少数量",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "数量不能为空"
+    }
+  },
+  {
+    "name": "零入库",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "数量必须大于 0"
+    }
+  },
+  {
+    "name": "超额出库",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "出库后数量不能小于 0"
+    }
+  },
+  {
+    "name": "小写操作入库",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 59.5,
+        "quantity": 3,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 77,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺少出库单价",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "出库时单价不能为空"
+    }
+  },
+  {
+    "name": "负数单价",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "单价不能小于 0"
+    }
+  },
+  {
+    "name": "出库并累计收入",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 60.6,
+        "quantity": 1,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 78.1,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "免费出库至零库存",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 60.6,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 78.1,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改他人状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "不存在的订单状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "缺少状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单状态不能为空"
+    }
+  },
+  {
+    "name": "无效状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单状态错误"
+    }
+  },
+  {
+    "name": "重复设置进行中",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0,
+        "endTime": null,
+        "id": 1,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "模型A",
+        "otherCost": 0,
+        "profit": 120.5,
+        "quantity": 0,
+        "remark": null,
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 120.5,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改为库存中",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": null,
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 60.6,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 4,
+        "totalIncome": 78.1,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "取消订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 60.6,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": null,
+        "status": 3,
+        "totalIncome": 78.1,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重新开始",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "线上",
+        "designCost": 10.2,
+        "electricityCost": 3.3,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 5,
+        "images": [],
+        "laborCost": 2,
+        "logisticsCost": 2,
+        "materialCost": 0,
+        "models": [
+          "3.3mf"
+        ],
+        "orderName": "修改",
+        "otherCost": 0,
+        "profit": 60.6,
+        "quantity": 0,
+        "remark": "已编辑",
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 1,
+        "totalIncome": 78.1,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "完成订单并重算",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0.34,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 4.1,
+        "models": null,
+        "orderName": "模型A",
+        "otherCost": 0,
+        "profit": 116.06,
+        "quantity": 0,
+        "remark": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "totalIncome": 120.5,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "已完成汇总",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "totalCost": 4.44,
+        "totalIncome": 150.5,
+        "totalProfit": 146.06
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "绑定缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "绑定空列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "记录 ID 不能为空"
+    }
+  },
+  {
+    "name": "绑定他人订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "绑定不存在的订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "绑定他人记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作此记录"
+    }
+  },
+  {
+    "name": "绑定不存在的记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "绑定单条记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "跨订单批量绑定",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "旧订单重算",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "甲",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0.34,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 1.1,
+        "models": null,
+        "orderName": "模型A",
+        "otherCost": 0,
+        "profit": 119.06,
+        "quantity": 0,
+        "remark": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "totalIncome": 120.5,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "新订单重算",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "乙",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0.4,
+        "endTime": null,
+        "id": 2,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 3,
+        "models": null,
+        "orderName": "模型B",
+        "otherCost": 0,
+        "profit": 26.6,
+        "quantity": 0,
+        "remark": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "totalIncome": 30,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑缺少订单号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "订单 ID 不能为空"
+    }
+  },
+  {
+    "name": "解绑缺少记录号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "记录 ID 不能为空"
+    }
+  },
+  {
+    "name": "解绑他人订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作此订单"
+    }
+  },
+  {
+    "name": "解绑不存在的订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "解绑他人记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作此记录"
+    }
+  },
+  {
+    "name": "解绑不存在的记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "解绑其他订单的记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "记录未绑定到该订单"
+    }
+  },
+  {
+    "name": "成功解绑",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑后重算",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "乙",
+        "customerSource": "测试",
+        "designCost": 0,
+        "electricityCost": 0.06,
+        "endTime": null,
+        "id": 2,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "模型B",
+        "otherCost": 0,
+        "profit": 29.94,
+        "quantity": 0,
+        "remark": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "totalIncome": 30,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作此订单"
+    }
+  },
+  {
+    "name": "删除 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "删除 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "删除订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重复删除订单",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "订单不存在"
+    }
+  },
+  {
+    "name": "删除后解除关联",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 5,
+        "cost": 0.12,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": null,
+        "deviceName": null,
+        "electricityCost": null,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 4,
+        "orderId": null,
+        "printProgress": 50,
+        "spoolId": null,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 3,
+        "statusText": "已取消",
+        "taskId": null,
+        "taskWeight": 10,
+        "title": "手动",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "批量中有他人记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作此记录"
+    }
+  },
+  {
+    "name": "绑定失败应整体回滚",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 5,
+        "cost": 0.12,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": null,
+        "deviceName": null,
+        "electricityCost": null,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 4,
+        "orderId": 1,
+        "printProgress": 50,
+        "spoolId": null,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 3,
+        "statusText": "已取消",
+        "taskId": null,
+        "taskWeight": 10,
+        "title": "手动",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "新增草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "无效草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "草稿倒序",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "consumables": null,
+          "customerName": null,
+          "electricityPrice": null,
+          "finalQuote": null,
+          "id": "<草稿ID>",
+          "laborHourlyRate": null,
+          "orderName": null,
+          "power": null,
+          "printDuration": null,
+          "timestamp": null,
+          "totalIncome": null
+        },
+        {
+          "consumables": [
+            {
+              "material": 1,
+              "price": 45.5,
+              "weight": 25
+            }
+          ],
+          "customerName": "甲",
+          "electricityPrice": 0.5,
+          "finalQuote": {
+            "design": 5,
+            "logistics": 10,
+            "other": 1
+          },
+          "id": "<草稿ID>",
+          "laborHourlyRate": 10.5,
+          "orderName": "测试",
+          "power": 350,
+          "printDuration": 90,
+          "timestamp": 123456,
+          "totalIncome": 42.5
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "其他用户草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除不存在的草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除非法草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "删除其他用户草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "草稿未丢失",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "consumables": null,
+          "customerName": null,
+          "electricityPrice": null,
+          "finalQuote": null,
+          "id": "<草稿ID>",
+          "laborHourlyRate": null,
+          "orderName": null,
+          "power": null,
+          "printDuration": null,
+          "timestamp": null,
+          "totalIncome": null
+        },
+        {
+          "consumables": [
+            {
+              "material": 1,
+              "price": 45.5,
+              "weight": 25
+            }
+          ],
+          "customerName": "甲",
+          "electricityPrice": 0.5,
+          "finalQuote": {
+            "design": 5,
+            "logistics": 10,
+            "other": 1
+          },
+          "id": "<草稿ID>",
+          "laborHourlyRate": 10.5,
+          "orderName": "测试",
+          "power": 350,
+          "printDuration": 90,
+          "timestamp": 123456,
+          "totalIncome": 42.5
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按生成的编号删除本人的草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "只剩最早的草稿",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "consumables": [
+            {
+              "material": 1,
+              "price": 45.5,
+              "weight": 25
+            }
+          ],
+          "customerName": "甲",
+          "electricityPrice": 0.5,
+          "finalQuote": {
+            "design": 5,
+            "logistics": 10,
+            "other": 1
+          },
+          "id": "<草稿ID>",
+          "laborHourlyRate": 10.5,
+          "orderName": "测试",
+          "power": 350,
+          "printDuration": 90,
+          "timestamp": 123456,
+          "totalIncome": 42.5
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "指定订单编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "customerName": "客户",
+        "customerSource": null,
+        "designCost": 0,
+        "electricityCost": 0,
+        "endTime": null,
+        "id": 101,
+        "images": null,
+        "laborCost": 0,
+        "logisticsCost": 0,
+        "materialCost": 0,
+        "models": null,
+        "orderName": "新增订单",
+        "otherCost": 0,
+        "profit": 0,
+        "quantity": 0,
+        "remark": null,
+        "startTime": null,
+        "status": 1,
+        "totalIncome": 0,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  }
+]

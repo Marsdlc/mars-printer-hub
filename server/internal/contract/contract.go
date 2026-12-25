@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"os"
 	"regexp"
 	"strings"
@@ -56,11 +57,13 @@ type Target struct {
 
 // Result 是去掉易变内容后的响应。
 type Result struct {
-	Name        string `json:"name"`
-	Status      int    `json:"status,omitempty"`
-	ContentType string `json:"contentType,omitempty"`
-	SetCookie   string `json:"setCookie,omitempty"`
-	Body        any    `json:"body,omitempty"`
+	// 供后续删除步骤引用，不写入录制结果。
+	firstDraftID string
+	Name         string `json:"name"`
+	Status       int    `json:"status,omitempty"`
+	ContentType  string `json:"contentType,omitempty"`
+	SetCookie    string `json:"setCookie,omitempty"`
+	Body         any    `json:"body,omitempty"`
 }
 
 // Load 读取 JSON 文件。
@@ -84,11 +87,41 @@ const (
 	timeout = 3 * time.Second
 )
 
+// mockScale 只在 SQL 引用 {{scaleURL}} 时启动，Java 录制与 Go 重放使用同一个模拟响应。
+func mockScale() *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/states/sensor.test" || r.Header.Get("Authorization") != "Bearer synthetic-ha-token" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"entity_id":"sensor.test","state":"125.125","attributes":{"unit_of_measurement":"g"}}`)
+	}))
+}
+
 // Run 按顺序执行所有步骤。golden 为 nil 表示录制。
 func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 	clients := map[string]*http.Client{}
+	var scale *httptest.Server
+	var draftID string
 	results := make([]Result, 0, len(steps))
 	for i, step := range steps {
+		if strings.Contains(step.Path, "{{draftID}}") {
+			if draftID == "" {
+				return nil, fmt.Errorf("%s: 未取得草稿 ID", step.Name)
+			}
+			step.Path = strings.ReplaceAll(step.Path, "{{draftID}}", draftID)
+		}
+		for j, statement := range step.SQL {
+			if strings.Contains(statement, "{{scaleURL}}") {
+				if scale == nil {
+					scale = mockScale()
+					defer scale.Close()
+				}
+				step.SQL = append([]string(nil), step.SQL...)
+				step.SQL[j] = strings.ReplaceAll(statement, "{{scaleURL}}", scale.URL)
+			}
+		}
 		client := clients[step.Client]
 		if client == nil {
 			jar, _ := cookiejar.New(nil)
@@ -108,6 +141,9 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 		}
 		if golden == nil && step.Publish != nil {
 			time.Sleep(settle)
+		}
+		if result.firstDraftID != "" {
+			draftID = result.firstDraftID
 		}
 		results = append(results, result)
 	}
@@ -183,11 +219,19 @@ func request(client *http.Client, baseURL string, step Step) (Result, error) {
 		ContentType: strings.ReplaceAll(response.Header.Get("Content-Type"), " ", ""),
 		SetCookie:   cookies(response),
 	}
+	if step.Path == "/api/order/draft/list" {
+		var response struct{ Data []struct{ ID string } }
+		if json.Unmarshal(data, &response) == nil && len(response.Data) > 0 && draftIDPattern.MatchString(response.Data[0].ID) {
+			result.firstDraftID = response.Data[0].ID
+		}
+	}
 	if len(data) > 0 {
 		result.Body = parse(data)
 	}
 	return result, nil
 }
+
+var draftIDPattern = regexp.MustCompile(`^[0-9]{19}$`)
 
 var volatile = []struct {
 	pattern     *regexp.Regexp
@@ -231,6 +275,23 @@ func Normalize(value any) any {
 		}
 		return v
 	case map[string]any:
+		// 草稿的雪花 ID 每次不同，仍要检查大整数是否以字符串输出。
+		if _, draft := v["consumables"]; draft {
+			if id, ok := v["id"].(string); ok && draftIDPattern.MatchString(id) {
+				v["id"] = "<草稿ID>"
+			}
+		}
+		// 以当天为基准比较日期，保留天数、顺序和每日金额的检查。
+		if days, ok := v["recent30DaysInboundStats"].([]any); ok {
+			today, _ := time.Parse(time.DateOnly, time.Now().Format(time.DateOnly))
+			for _, value := range days {
+				day, _ := value.(map[string]any)
+				date, _ := day["date"].(string)
+				if d, err := time.Parse(time.DateOnly, date); err == nil {
+					day["date"] = fmt.Sprintf("<%d天前>", int(today.Sub(d)/(24*time.Hour)))
+				}
+			}
+		}
 		for key := range v {
 			if number, ok := v[key].(json.Number); ok && key == "lastUpdateTime" && len(number) == 13 {
 				v[key] = "<毫秒时间戳>"
