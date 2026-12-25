@@ -117,8 +117,25 @@ func waitForMySQL(ctx context.Context, db *sqlx.DB) error {
 
 // InTx 在一个事务中执行 fn，返回错误或 panic 时回滚。
 // 事务内不要访问网络：SQLite 的写事务会锁住整个库。
+//
+// MySQL 发生死锁时会回滚并重新执行 fn，因此 fn 不能累加外部的变量。
 func (db *DB) InTx(ctx context.Context, fn func(tx *sqlx.Tx) error) error {
-	tx, err := db.BeginTxx(ctx, nil)
+	for attempt := 1; ; attempt++ {
+		err := db.inTx(ctx, fn)
+		var deadlock *mysql.MySQLError
+		if attempt == 3 || !errors.As(err, &deadlock) || deadlock.Number != 1213 {
+			return err
+		}
+	}
+}
+
+func (db *DB) inTx(ctx context.Context, fn func(tx *sqlx.Tx) error) error {
+	var options *sql.TxOptions
+	if db.Type == config.MySQL {
+		// MySQL 默认整个事务都读取第一次查询时的数据，等到锁之后仍会用旧数据计算
+		options = &sql.TxOptions{Isolation: sql.LevelReadCommitted}
+	}
+	tx, err := db.BeginTxx(ctx, options)
 	if err != nil {
 		return err
 	}

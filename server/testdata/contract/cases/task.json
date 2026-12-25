@@ -802,12 +802,95 @@
   {
     "name": "多色取消 75%：结束：记录",
     "client": "",
-    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id",
+    "deviation": "Java 版按 100% 扣减，记录中却是 75% 的重量，删除记录时退不全",
+    "expect": {
+      "name": "多色取消 75%：结束：记录",
+      "body": [
+        {
+          "actual_weight": "33.34",
+          "ams_ref": "0",
+          "cost": "2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1001",
+          "task_weight": "33.34",
+          "title": "小船"
+        },
+        {
+          "actual_weight": "30",
+          "ams_ref": "1",
+          "cost": "1.8",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "30",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1002",
+          "task_weight": "100",
+          "title": "任务1002"
+        },
+        {
+          "actual_weight": "20",
+          "ams_ref": "0",
+          "cost": "1.2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "75",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1003",
+          "task_weight": "20",
+          "title": "任务1003"
+        },
+        {
+          "actual_weight": "40.5",
+          "ams_ref": "1",
+          "cost": "2.43",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "75",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1003",
+          "task_weight": "40.5",
+          "title": "任务1003"
+        },
+        {
+          "actual_weight": "10",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "75",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1003",
+          "task_weight": "10",
+          "title": "任务1003"
+        }
+      ]
+    }
   },
   {
     "name": "多色取消 75%：结束：耗材",
     "client": "",
     "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "多色取消 75%：清理",
+    "client": "",
+    "sql": [
+      "DELETE FROM spool_used_records WHERE task_id = 1003"
+    ]
   },
   {
     "name": "多色取消 70%：任务",
@@ -2230,12 +2313,207 @@
   {
     "name": "续料到同种耗材：结束：记录",
     "client": "",
-    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id",
+    "deviation": "Java 版的主记录包含续料的重量，总量比实际用量多；没有找到续料时仍记在原来的耗材上",
+    "expect": {
+      "name": "续料到同种耗材：结束：记录",
+      "body": [
+        {
+          "actual_weight": "33.34",
+          "ams_ref": "0",
+          "cost": "2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1001",
+          "task_weight": "33.34",
+          "title": "小船"
+        },
+        {
+          "actual_weight": "30",
+          "ams_ref": "1",
+          "cost": "1.8",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "30",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1002",
+          "task_weight": "100",
+          "title": "任务1002"
+        },
+        {
+          "actual_weight": "14",
+          "ams_ref": "0",
+          "cost": "0.84",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "20",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "28",
+          "ams_ref": "1",
+          "cost": "1.68",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "40",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "50",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1005",
+          "task_weight": "50",
+          "title": "任务1005"
+        },
+        {
+          "actual_weight": "49.5",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "99",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1006",
+          "task_weight": "50",
+          "title": "任务1006"
+        },
+        {
+          "actual_weight": "12.5",
+          "ams_ref": "255",
+          "cost": "1.25",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "4",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1007",
+          "task_weight": "12.5",
+          "title": "任务1007"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "3",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1008",
+          "task_weight": "8",
+          "title": "任务1008"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "60",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1009",
+          "task_weight": "8",
+          "title": "任务1009"
+        },
+        {
+          "actual_weight": "100",
+          "ams_ref": "0",
+          "cost": "6",
+          "end_time": "<时间>",
+          "order_id": "1",
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1010",
+          "task_weight": "100",
+          "title": "任务1010"
+        },
+        {
+          "actual_weight": "10",
+          "ams_ref": "0",
+          "cost": "0.6",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1011",
+          "task_weight": "50",
+          "title": "任务1011"
+        },
+        {
+          "actual_weight": "20",
+          "ams_ref": null,
+          "cost": "1.2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": null,
+          "task_weight": "20",
+          "title": "自动续料"
+        },
+        {
+          "actual_weight": "20",
+          "ams_ref": null,
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": null,
+          "task_weight": "20",
+          "title": "手动续料"
+        }
+      ]
+    }
   },
   {
     "name": "续料到同种耗材：结束：耗材",
     "client": "",
     "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "续料到同种耗材：清理",
+    "client": "",
+    "sql": [
+      "DELETE FROM spool_used_records WHERE task_id = 1011 OR title IN ('自动续料', '手动续料')"
+    ]
   },
   {
     "name": "续料：准备二",
@@ -2463,12 +2741,193 @@
   {
     "name": "续料到不同颜色：结束：记录",
     "client": "",
-    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id",
+    "deviation": "Java 版的主记录包含续料的重量，总量比实际用量多；没有找到续料时仍记在原来的耗材上",
+    "expect": {
+      "name": "续料到不同颜色：结束：记录",
+      "body": [
+        {
+          "actual_weight": "33.34",
+          "ams_ref": "0",
+          "cost": "2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1001",
+          "task_weight": "33.34",
+          "title": "小船"
+        },
+        {
+          "actual_weight": "30",
+          "ams_ref": "1",
+          "cost": "1.8",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "30",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1002",
+          "task_weight": "100",
+          "title": "任务1002"
+        },
+        {
+          "actual_weight": "14",
+          "ams_ref": "0",
+          "cost": "0.84",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "20",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "28",
+          "ams_ref": "1",
+          "cost": "1.68",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "40",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "50",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1005",
+          "task_weight": "50",
+          "title": "任务1005"
+        },
+        {
+          "actual_weight": "49.5",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "99",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1006",
+          "task_weight": "50",
+          "title": "任务1006"
+        },
+        {
+          "actual_weight": "12.5",
+          "ams_ref": "255",
+          "cost": "1.25",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "4",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1007",
+          "task_weight": "12.5",
+          "title": "任务1007"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "3",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1008",
+          "task_weight": "8",
+          "title": "任务1008"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "60",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1009",
+          "task_weight": "8",
+          "title": "任务1009"
+        },
+        {
+          "actual_weight": "100",
+          "ams_ref": "0",
+          "cost": "6",
+          "end_time": "<时间>",
+          "order_id": "1",
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1010",
+          "task_weight": "100",
+          "title": "任务1010"
+        },
+        {
+          "actual_weight": "10",
+          "ams_ref": "0",
+          "cost": "0.6",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1012",
+          "task_weight": "50",
+          "title": "任务1012"
+        },
+        {
+          "actual_weight": "40",
+          "ams_ref": null,
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": null,
+          "task_weight": "40",
+          "title": "手动续料"
+        }
+      ]
+    }
   },
   {
     "name": "续料到不同颜色：结束：耗材",
     "client": "",
     "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "续料到不同颜色：清理",
+    "client": "",
+    "sql": [
+      "DELETE FROM spool_used_records WHERE task_id = 1012 OR title IN ('自动续料', '手动续料')"
+    ]
   },
   {
     "name": "续料：准备三",
@@ -2695,12 +3154,193 @@
   {
     "name": "没有换过槽位：结束：记录",
     "client": "",
-    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id"
+    "query": "SELECT task_id, ams_ref, spool_id, title, status, print_progress, task_weight, actual_weight, cost, order_id, start_time, end_time FROM spool_used_records WHERE is_delete = 0 ORDER BY id",
+    "deviation": "Java 版的主记录包含续料的重量，总量比实际用量多；没有找到续料时仍记在原来的耗材上",
+    "expect": {
+      "name": "没有换过槽位：结束：记录",
+      "body": [
+        {
+          "actual_weight": "33.34",
+          "ams_ref": "0",
+          "cost": "2",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1001",
+          "task_weight": "33.34",
+          "title": "小船"
+        },
+        {
+          "actual_weight": "30",
+          "ams_ref": "1",
+          "cost": "1.8",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "30",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1002",
+          "task_weight": "100",
+          "title": "任务1002"
+        },
+        {
+          "actual_weight": "14",
+          "ams_ref": "0",
+          "cost": "0.84",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "20",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "28",
+          "ams_ref": "1",
+          "cost": "1.68",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "70",
+          "spool_id": "2",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1004",
+          "task_weight": "40",
+          "title": "任务1004"
+        },
+        {
+          "actual_weight": "50",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1005",
+          "task_weight": "50",
+          "title": "任务1005"
+        },
+        {
+          "actual_weight": "49.5",
+          "ams_ref": "2",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "99",
+          "spool_id": "3",
+          "start_time": "<时间>",
+          "status": "3",
+          "task_id": "1006",
+          "task_weight": "50",
+          "title": "任务1006"
+        },
+        {
+          "actual_weight": "12.5",
+          "ams_ref": "255",
+          "cost": "1.25",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "4",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1007",
+          "task_weight": "12.5",
+          "title": "任务1007"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "3",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1008",
+          "task_weight": "8",
+          "title": "任务1008"
+        },
+        {
+          "actual_weight": "8",
+          "ams_ref": "60",
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1009",
+          "task_weight": "8",
+          "title": "任务1009"
+        },
+        {
+          "actual_weight": "100",
+          "ams_ref": "0",
+          "cost": "6",
+          "end_time": "<时间>",
+          "order_id": "1",
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1010",
+          "task_weight": "100",
+          "title": "任务1010"
+        },
+        {
+          "actual_weight": "10",
+          "ams_ref": "0",
+          "cost": "0.6",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": "1",
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": "1013",
+          "task_weight": "50",
+          "title": "任务1013"
+        },
+        {
+          "actual_weight": "40",
+          "ams_ref": null,
+          "cost": "0",
+          "end_time": "<时间>",
+          "order_id": null,
+          "print_progress": "100",
+          "spool_id": null,
+          "start_time": "<时间>",
+          "status": "2",
+          "task_id": null,
+          "task_weight": "40",
+          "title": "手动续料"
+        }
+      ]
+    }
   },
   {
     "name": "没有换过槽位：结束：耗材",
     "client": "",
     "query": "SELECT id, used_weight, first_used_time, last_used_time FROM spools ORDER BY id"
+  },
+  {
+    "name": "没有换过槽位：清理",
+    "client": "",
+    "sql": [
+      "DELETE FROM spool_used_records WHERE task_id = 1013 OR title IN ('自动续料', '手动续料')"
+    ]
   },
   {
     "name": "续料：准备四",

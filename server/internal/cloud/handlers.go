@@ -85,7 +85,7 @@ func (s *Service) Register(router *api.Router) {
 
 	router.Handle("GET /api/bambu/tasks", s.withUser(s.listTasks))
 	router.Handle("GET /api/bambu/tasks/latest/{deviceId}", s.withUser(func(r *http.Request, u *user.User) (any, error) {
-		task, err := s.LatestTask(r.Context(), u, r.PathValue("deviceId"), time.Time{})
+		task, err := s.LatestTask(r.Context(), u, r.PathValue("deviceId"))
 		if err != nil {
 			logFailure("查询最新任务", err)
 			return nil, errCloud

@@ -125,12 +125,12 @@ func (s *Store) Recalculate(ctx context.Context, orderID types.ID) error {
 	})
 }
 
-// RecalculateTx 由记录迁移在原事务中调用，只重算该用户的订单。
+// RecalculateTx 在用量变化的事务中调用，只重算该用户的订单。订单已删除时不处理，不能因此影响扣减。
 func (s *Store) RecalculateTx(ctx context.Context, q database.Querier, userID, orderID types.ID) error {
 	var id types.ID
 	err := q.GetContext(ctx, &id, "SELECT id FROM order_info"+owned+s.db.ForUpdate(), orderID, userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return api.Fail(api.CodeNotFound, "订单不存在")
+		return nil
 	}
 	if err != nil {
 		return err

@@ -18,6 +18,7 @@ const (
 	Paused
 	Finished
 	// Ended 表示任务结束，State 是 FINISH 或 FAILED，Percent 是结束时的进度。
+	// 没有看到结束就发现打印机已在打印别的任务时，State 为空，Percent 是最后看到的进度，Status 是最后看到的状态。
 	Ended
 	// FirstLayer 表示开始打印第一层。
 	FirstLayer
@@ -38,6 +39,10 @@ type Event struct {
 	Percent Opt[int]
 	State   string
 	Tray    *Tray
+	// 以下字段只用于 Started 和 Ended。Preparing 表示还没开始打印就结束，此时 Percent 可能是上一个任务的。
+	Job       Job
+	Status    *Status
+	Preparing bool
 }
 
 const humidityThreshold = 20
@@ -95,10 +100,21 @@ func (s *Status) rackLayout() map[string]*Rack {
 	return layout
 }
 
+// Resume 比较断开前后的状态，找出期间开始和结束的打印。
+func Resume(last, next *Status) []Event { return printEvents(last, next) }
+
 func printEvents(current, next *Status) (events []Event) {
 	running := current.GcodeState.Is(StateRunning)
+	if (running || current.GcodeState.Is(StatePause)) && current.Job().differs(next.Job()) {
+		// 断线期间上一个任务已经结束，又开始了新任务
+		events = append(events, Event{Kind: Ended, Percent: current.McPercent, Job: current.Job(), Status: current})
+		if next.GcodeState.Is(StatePrepare) {
+			return events
+		}
+		events = append(events, Event{Kind: Started, Job: next.Job()})
+	}
 	if current.GcodeState.Is(StatePrepare) && next.GcodeState.Is(StateRunning) {
-		events = append(events, Event{Kind: Started})
+		events = append(events, Event{Kind: Started, Job: next.Job()})
 	}
 	if running && next.GcodeState.Is(StatePause) {
 		events = append(events, Event{Kind: Paused})
@@ -110,7 +126,11 @@ func printEvents(current, next *Status) (events []Event) {
 		events = append(events, Event{Kind: FirstLayer})
 	}
 	if (current.Printing() || current.GcodeState.Is(StatePause)) && (next.GcodeState.Is(StateFinish) || next.GcodeState.Is(StateFailed)) {
-		events = append(events, Event{Kind: Ended, Percent: next.McPercent, State: next.GcodeState.V})
+		job := next.Job()
+		if len(job.IDs) == 0 {
+			job = current.Job() // 有的固件结束时会清空编号
+		}
+		events = append(events, Event{Kind: Ended, Percent: next.McPercent, State: next.GcodeState.V, Job: job, Preparing: current.GcodeState.Is(StatePrepare)})
 	}
 	return events
 }

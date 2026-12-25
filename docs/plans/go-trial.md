@@ -50,6 +50,8 @@ docker exec MySQL容器名 sh -c '
 - 内存：`docker stats --no-stream printer-hub-go-trial`，打印时应低于 80 MB。
 - 设备页面与 Java 版对比：进度、层数、温度、槽位、当前使用的料盘是否一致。
 - 耗材：打印结束或取消后，两个版本的使用记录、扣减重量和耗材剩余重量是否一致。
+  多色取消和续料的记录会与 Java 版不同，见 [go-rewrite.md](go-rewrite.md) 的“与 Java 版不同的地方”。
+- 任务识别：开始打印后，日志中应有“已找到正在打印的任务”。`byPrinterJobId=true` 表示是按打印机上报的编号找到的，最可靠；没有这行日志，或值为 `false` 时请反馈。
 - 稳定性：关闭打印机再打开，或重启路由器，状态应在一两分钟内恢复。
 - 日志：`docker logs printer-hub-go-trial`，不包含访问码、令牌和打印机地址。
 

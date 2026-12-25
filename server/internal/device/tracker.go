@@ -2,7 +2,6 @@ package device
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"sync"
 	"time"
@@ -53,9 +52,11 @@ type tracker struct {
 type tracked struct {
 	// handling 保证同一台打印机的消息逐条处理
 	handling sync.Mutex
-	// pending 是还没有保存到数据库的事件，inUse 是最后记录的正在使用的槽位。由 handling 保护。
-	pending []bambu.Event
+	// 以下字段由 handling 保护。pending 是还没有保存到数据库的事件，inUse 是最后记录的正在使用的槽位。
+	// last 是状态被清除或过期之前的内容，收到新的打印状态后，用来判断期间有没有任务开始或结束。
+	pending []task.Observed
 	inUse   *bambu.Event
+	last    *Snapshot
 	// 以下字段由 tracker.mu 保护
 	current, previous *Snapshot
 	unsaved           bool
@@ -66,15 +67,15 @@ func newTracker(db *database.DB, tasks *task.Service, onUpdate func(context.Cont
 	return &tracker{db: db, tasks: tasks, onUpdate: onUpdate, devices: map[string]*tracked{}}
 }
 
-// restore 读取上次运行保存的状态。停机期间开始或结束的打印，会在收到第一条消息时被发现。
+// restore 读取上次运行保存的状态。停机期间开始或结束的打印，会在收到第一条消息时被发现，
+// 因此过期的状态也要读取，只是不再显示。
 func (t *tracker) restore(ctx context.Context) error {
 	var rows []struct {
 		DeviceID   string     `db:"device_id"`
 		Status     []byte     `db:"status"`
 		UpdateTime types.Time `db:"update_time"`
 	}
-	if err := t.db.SelectContext(ctx, &rows, "SELECT device_id, status, update_time FROM printer_status WHERE update_time > ?",
-		types.Time{Time: time.Now().Add(-statusLifetime)}); err != nil {
+	if err := t.db.SelectContext(ctx, &rows, "SELECT device_id, status, update_time FROM printer_status"); err != nil {
 		return err
 	}
 	t.mu.Lock()
@@ -124,22 +125,37 @@ func (t *tracker) handle(ctx context.Context, deviceID string, payload []byte) {
 	}
 	status, events := bambu.Apply(before, message)
 	snapshot := &Snapshot{status, time.Now()}
-	d.queue(events)
-	important := len(d.pending) > 0 || needsSaving(before, status, events)
+
+	t.mu.Lock()
+	if previous == nil && d.last == nil {
+		d.last = d.current // 已过期
+	}
+	t.mu.Unlock()
+	since := previous
+	if d.last != nil {
+		since = d.last
+		if status.GcodeState.OK {
+			events = append(bambu.Resume(d.last.Status, status), events...)
+			d.last = nil
+		}
+	}
+	d.queue(status, snapshot.Time, since, events)
+	// 还不知道打印状态时不保存，否则重启后就无法与之前的状态比较
+	important := len(d.pending) > 0 || d.last == nil && needsSaving(before, status, events)
 
 	t.mu.Lock()
 	if t.devices[deviceID] != d { // 处理期间打印机被解绑
 		t.mu.Unlock()
 		return
 	}
-	d.previous, d.current, d.unsaved = previous, snapshot, !important
+	d.previous, d.current, d.unsaved = previous, snapshot, !important && d.last == nil
 	t.mu.Unlock()
 	if important {
 		if err := t.save(ctx, deviceID, snapshot, d.pending); err != nil {
 			// 事件留在 pending 中，收到下一条消息时再保存
 			slog.Error("保存打印机状态失败", "deviceId", deviceID, "error", err)
 			t.mu.Lock()
-			d.unsaved = true
+			d.unsaved = d.last == nil
 			t.mu.Unlock()
 		} else if len(d.pending) > 0 {
 			d.pending = nil
@@ -150,7 +166,11 @@ func (t *tracker) handle(ctx context.Context, deviceID string, payload []byte) {
 }
 
 // queue 挑出需要保存的事件。正在使用的槽位每条消息都有，只在换了槽位或料盘、或开始新任务时保存。
-func (d *tracked) queue(events []bambu.Event) {
+func (d *tracked) queue(status *bambu.Status, now time.Time, previous *Snapshot, events []bambu.Event) {
+	observed := task.Observed{Status: status, Time: now}
+	if previous != nil {
+		observed.Since = previous.Time
+	}
 	for _, event := range events {
 		if !task.Handles(event.Kind) {
 			continue
@@ -164,7 +184,10 @@ func (d *tracked) queue(events []bambu.Event) {
 			}
 			d.inUse = &event
 		}
-		d.pending = append(d.pending, event)
+		observed.Events = append(observed.Events, event)
+	}
+	if len(observed.Events) > 0 {
+		d.pending = append(d.pending, observed)
 	}
 }
 
@@ -183,8 +206,8 @@ func needsSaving(before, after *bambu.Status, events []bambu.Event) bool {
 	return slotBefore != slotAfter || bambu.SlotsChanged(before, after)
 }
 
-func (t *tracker) save(ctx context.Context, deviceID string, snapshot *Snapshot, events []bambu.Event) error {
-	data, err := json.Marshal(snapshot.Status)
+func (t *tracker) save(ctx context.Context, deviceID string, snapshot *Snapshot, events []task.Observed) error {
+	data, err := snapshot.Status.Save()
 	if err != nil {
 		return err
 	}
@@ -198,7 +221,7 @@ func (t *tracker) save(ctx context.Context, deviceID string, snapshot *Snapshot,
 		if _, err := tx.ExecContext(ctx, query, deviceID, string(data), types.Time{Time: snapshot.Time}); err != nil {
 			return err
 		}
-		return t.tasks.Record(ctx, tx, deviceID, snapshot.Status, events)
+		return t.tasks.Record(ctx, tx, deviceID, events)
 	})
 }
 
@@ -243,7 +266,20 @@ func (t *tracker) previous(deviceID string) *Snapshot {
 	return nil
 }
 
-// forget 清除打印机的状态。
+// reset 清除页面上显示的状态，等待打印机重新上报。正在打印的任务仍然记得，不会漏掉它的结束。
+func (t *tracker) reset(deviceID string) {
+	d := t.device(deviceID)
+	d.handling.Lock()
+	defer d.handling.Unlock()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if d.last == nil {
+		d.last = d.current
+	}
+	d.current, d.previous, d.unsaved = nil, nil, false
+}
+
+// forget 清除打印机的状态，在解绑时使用。
 func (t *tracker) forget(ctx context.Context, deviceID string) error {
 	d := t.device(deviceID)
 	d.handling.Lock() // 等正在处理的消息保存完，否则删除后又会写入

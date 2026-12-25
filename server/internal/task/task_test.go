@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -47,21 +48,23 @@ type world struct {
 	uploads  []string
 }
 
-func (w *world) LatestTask(_ context.Context, _ *user.User, deviceID string, before time.Time) (*cloud.Task, error) {
+func (w *world) Tasks(_ context.Context, _ *user.User, deviceID string, _ int) ([]*cloud.Task, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.calls++
 	if w.offline {
 		return nil, errors.New("拓竹云无法访问")
 	}
-	var latest *cloud.Task
+	var tasks []*cloud.Task
 	for _, t := range w.tasks {
-		start, _ := time.Parse(time.RFC3339, t.StartTime.V)
-		if t.DeviceID.V == deviceID && (before.IsZero() || !start.After(before)) && (latest == nil || t.StartTime.V > latest.StartTime.V) {
-			latest = t
+		if t.DeviceID.V == deviceID && t.ID.V > 0 {
+			copied := *t
+			copied.AMSDetailMapping = slices.Clone(t.AMSDetailMapping)
+			tasks = append(tasks, &copied)
 		}
 	}
-	return latest, nil
+	slices.SortStableFunc(tasks, func(a, b *cloud.Task) int { return b.Started().Compare(a.Started()) })
+	return tasks, nil
 }
 
 func (w *world) TaskByID(_ context.Context, _ *user.User, taskID int64) (*cloud.Task, error) {
@@ -143,7 +146,8 @@ func (w *world) start() *Service {
 
 func (w *world) record(s *Service, events ...bambu.Event) {
 	w.t.Helper()
-	if err := w.db.InTx(w.t.Context(), func(tx *sqlx.Tx) error { return s.Record(w.t.Context(), tx, id, w.status, events) }); err != nil {
+	observed := []Observed{{Status: w.status, Time: time.Now(), Events: events}}
+	if err := w.db.InTx(w.t.Context(), func(tx *sqlx.Tx) error { return s.Record(w.t.Context(), tx, id, observed) }); err != nil {
 		w.t.Fatal(err)
 	}
 	s.Wake(id)
@@ -202,8 +206,13 @@ func printing(taskID int64, weights ...float64) *cloud.Task {
 	return t
 }
 
+// ended 是任务结束，进度不到 100 时为取消。
 func ended(percent int) bambu.Event {
-	return bambu.Event{Kind: bambu.Ended, State: bambu.StateFinish, Percent: bambu.Some(percent)}
+	state := bambu.StateFinish
+	if percent < 100 {
+		state = bambu.StateFailed
+	}
+	return bambu.Event{Kind: bambu.Ended, State: state, Percent: bambu.Some(percent)}
 }
 
 var started = bambu.Event{Kind: bambu.Started}
@@ -302,7 +311,8 @@ func TestLocalPrintDoesNotDeductPreviousTask(t *testing.T) {
 		old.Status, old.StartTime, old.EndTime = bambu.Some(cloud.TaskSuccess), at(5*time.Hour), at(4*time.Hour)
 		w.tasks = []*cloud.Task{old}
 		s := w.start()
-		w.record(s, started, ended(100))
+		local := bambu.Job{Local: true}
+		w.record(s, bambu.Event{Kind: bambu.Started, Job: local}, bambu.Event{Kind: bambu.Ended, State: bambu.StateFinish, Percent: bambu.Some(100), Job: local})
 		w.done()
 		w.used("0", "0", "0")
 		if w.count("SELECT COUNT(*) FROM spool_used_records") != 0 {
@@ -363,7 +373,9 @@ func TestCoverSnapshotsAndLight(t *testing.T) {
 		job.Cover = bambu.Some(covers.URL)
 		w.tasks = []*cloud.Task{job}
 		s := w.start()
-		w.record(s, started, bambu.Event{Kind: bambu.Milestone, Percent: bambu.Some(10)}, bambu.Event{Kind: bambu.Milestone, Percent: bambu.Some(10)},
+		w.record(s, started)
+		w.done()
+		w.record(s, bambu.Event{Kind: bambu.Milestone, Percent: bambu.Some(10)}, bambu.Event{Kind: bambu.Milestone, Percent: bambu.Some(10)},
 			bambu.Event{Kind: bambu.Milestone, Percent: bambu.Some(20)}, bambu.Event{Kind: bambu.Paused})
 		w.done()
 		if url, err := s.Cover(t.Context(), id, true); err != nil || url == nil || *url != "https://cdn/taskCover.png" {

@@ -274,7 +274,9 @@ export default function AddSpoolModal({
         setLoading(true)
         try {
             if (isEdit) {
-                await updateSpool(formData as unknown as API.SpoolUpdateDTO)
+                // 没有修改已用重量时不提交，否则会覆盖编辑期间的自动扣减
+                const usedWeight = formData.usedWeight === (initialData?.usedWeight ?? 0) ? undefined : formData.usedWeight
+                await updateSpool({ ...formData, usedWeight } as unknown as API.SpoolUpdateDTO)
                 toast.success('更新耗材成功')
             } else {
                 await addSpool(formData as unknown as API.SpoolCreateDTO)
@@ -287,7 +289,7 @@ export default function AddSpoolModal({
         } finally {
             setLoading(false)
         }
-    }, [formData, isEdit, isClone, onOpenChange, onSuccess])
+    }, [formData, initialData, isEdit, isClone, onOpenChange, onSuccess])
 
     const update = useCallback(
         (patch: Partial<SpoolFormData>) => {

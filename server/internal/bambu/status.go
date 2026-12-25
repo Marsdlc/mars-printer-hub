@@ -39,6 +39,9 @@ type Status struct {
 	NozzleTemper       Opt[float64] `json:"nozzle_temper"`
 	NozzleTargetTemper Opt[float64] `json:"nozzle_target_temper"`
 	HMS                []*HMSError  `json:"hms"`
+	// TaskID 和 SubtaskID 用来找到拓竹云中对应的任务，见 Job。只供程序内部使用，不出现在接口中。
+	TaskID    Opt[string] `json:"task_id"`
+	SubtaskID Opt[string] `json:"subtask_id"`
 }
 
 // Light 是一个灯的状态。
@@ -139,13 +142,19 @@ func Parse(payload []byte) (*Status, error) {
 			}
 		}
 	}
-	if status == nil || status.empty() {
+	if status == nil || status.empty() && !status.TaskID.OK && !status.SubtaskID.OK {
 		return nil, nil
 	}
 	return status, nil
 }
 
-// Load 读取由 json.Marshal 保存的状态。
+// Save 返回用于保存的内容，由 Load 读取。
+func (s *Status) Save() ([]byte, error) {
+	type fields Status
+	return json.Marshal((*fields)(s))
+}
+
+// Load 读取由 Save 保存的状态。
 func Load(data []byte) (*Status, error) {
 	var status *Status
 	err := decode(data, &status)
@@ -166,7 +175,10 @@ func (s *Status) MarshalJSON() ([]byte, error) {
 		*fields
 		Fans
 		Empty bool `json:"empty"`
-	}{(*fields)(s), s.Fans(), s.empty()})
+		// 覆盖 fields 中的同名字段，不输出
+		TaskID    *string `json:"task_id,omitempty"`
+		SubtaskID *string `json:"subtask_id,omitempty"`
+	}{fields: (*fields)(s), Fans: s.Fans(), Empty: s.empty()})
 }
 
 func (s *Status) merge(update *Status) *Status {
@@ -190,6 +202,8 @@ func (s *Status) merge(update *Status) *Status {
 		NozzleTemper:       s.NozzleTemper.or(update.NozzleTemper),
 		NozzleTargetTemper: s.NozzleTargetTemper.or(update.NozzleTargetTemper),
 		HMS:                replaceList(s.HMS, update.HMS),
+		TaskID:             s.TaskID.or(update.TaskID),
+		SubtaskID:          s.SubtaskID.or(update.SubtaskID),
 	}
 	if update.VirSlot != nil && len(update.VirSlot) == 0 && !s.UsesToolRack("", "") && !update.UsesToolRack("", "") {
 		// 普通机型用空列表表示没有外挂料盘；料架机型的空列表只表示没有变化

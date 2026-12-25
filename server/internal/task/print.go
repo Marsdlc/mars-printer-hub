@@ -3,6 +3,7 @@ package task
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -14,26 +15,28 @@ import (
 	"strings"
 	"time"
 
-	jsonv1 "encoding/json"
-
 	"github.com/jmoiron/sqlx"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/bambu"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/cloud"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/notify"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/record"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/spool"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
-	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
 
 const (
 	// 拓竹云无法访问时，任务结束后最多重试这么久
 	settleLifetime = 72 * time.Hour
-	maxRetryDelay  = time.Hour
-	maxCoverSize   = 20 << 20
+	// 打印开始后，查询任务最多重试这么久
+	registerLifetime = 30 * time.Minute
+	maxRetryDelay    = time.Hour
+	maxCoverSize     = 20 << 20
+	// maxURL 是使用记录中封面地址的长度上限
+	maxURL = 255
 )
 
 // retryDelay 是第一次重试前的等待时间，之后每次加倍。
@@ -45,15 +48,14 @@ var lightDelay = 5 * time.Second
 // endedData 是任务结束时保存下来的信息。结算可能因为拓竹云无法访问而推迟，不能使用届时的状态。
 type endedData struct {
 	Status *bambu.Status `json:"status"`
-	// Usage 和 Slots 在第一次处理时填写。
-	Usage *usage      `json:"usage,omitzero"`
-	Slots []endedSlot `json:"slots,omitzero"`
-}
-
-type endedSlot struct {
-	AMS     int      `json:"ams"`
-	Slot    int      `json:"slot"`
-	SpoolID types.ID `json:"spoolId"`
+	// State 和 Percent 见 bambu.Ended，Since 是在此之前最后一次收到消息的时间。
+	State   string         `json:"state"`
+	Percent bambu.Opt[int] `json:"percent"`
+	Since   *types.Time    `json:"since,omitzero"`
+	Job     bambu.Job      `json:"job,omitzero"`
+	Slots   []slotSpool    `json:"slots"`
+	// Usage 在第一次处理时填写。
+	Usage *usage `json:"usage,omitzero"`
 }
 
 var (
@@ -61,52 +63,98 @@ var (
 	errNoCover = errors.New("任务没有封面")
 )
 
-// started 处理新任务开始。
-func (s *Service) started(p *printer.Printer, e *event) error {
+// started 处理新任务开始。查询拓竹云由 register 完成，失败时可以重试。
+func (s *Service) started(p *printer.Printer, e *event, data eventData) error {
+	previous, err := loadPrint(s.ctx, s.DB, p.DeviceID)
+	if err != nil {
+		return err
+	}
+	if !previous.Closed && previous.Started != nil && (previous.Started.UnixMilli() == e.CreateTime.UnixMilli() || previous.Job.Same(data.Job)) {
+		return s.registerLater(s.DB, e) // 重复的开始事件，不能清除已收集的信息
+	}
 	settled, err := s.settleWaiting(p)
 	if err != nil {
+		return err
+	}
+	if settled {
+		if err := s.settleStale(p, previous, data.Job); err != nil {
+			slog.Error("补做以前的任务失败", "deviceId", p.DeviceID, "error", err)
+		}
+	}
+	if err := s.DB.InTx(s.ctx, func(tx *sqlx.Tx) error {
+		if err := s.savePrint(s.ctx, tx, p.DeviceID, &usage{Started: &e.CreateTime, printInfo: printInfo{Job: data.Job, Slots: data.Slots}}); err != nil {
+			return err
+		}
+		return s.registerLater(tx, e)
+	}); err != nil {
+		return err
+	}
+	if time.Since(e.CreateTime.Time) < noticeLifetime && s.Intranet && bambu.FindModel(p.ModelCode()) == bambu.P1S && s.enabled(settings.P1SAutoOffLight) {
+		s.light(p, false)
+	}
+	return nil
+}
+
+func (s *Service) registerLater(q database.Querier, e *event) error {
+	if _, err := q.ExecContext(s.ctx, "DELETE FROM printer_event WHERE device_id = ? AND kind = ?", e.DeviceID, kindRegister); err != nil {
+		return err
+	}
+	return insertEvent(s.ctx, q, e.DeviceID, kindRegister, eventData{}, e.CreateTime.Time)
+}
+
+// register 从拓竹云查询正在打印的任务，建立使用记录并保存封面。
+func (s *Service) register(p *printer.Printer, e *event) error {
+	current, err := loadPrint(s.ctx, s.DB, p.DeviceID)
+	if err != nil {
+		return err
+	}
+	// 已经结束的由 ended 处理
+	if ending, err := s.ending(p.DeviceID); err != nil || ending || current.Closed || current.Started == nil {
 		return err
 	}
 	u, err := s.Users.Find(s.ctx, p.UserID)
 	if err != nil {
 		return err
 	}
-	previous, err := loadPrint(s.ctx, s.DB, p.DeviceID)
-	if err != nil {
-		return err
-	}
-	if settled {
-		if err := s.settleStale(p, u, previous); err != nil {
-			slog.Error("补做以前的任务失败", "deviceId", p.DeviceID, "error", err)
-		}
-	}
-	if err := s.savePrint(s.ctx, s.DB, p.DeviceID, &usage{Started: &e.CreateTime}); err != nil {
-		return err
-	}
-	fresh := time.Since(e.CreateTime.Time) < noticeLifetime
-	if fresh && s.Intranet && bambu.FindModel(p.ModelCode()) == bambu.P1S && s.enabled(settings.P1SAutoOffLight) {
-		s.light(p, false)
-	}
-
 	if !cloud.Authenticated(u) {
 		return errToken
 	}
-	t, err := s.Cloud.LatestTask(s.ctx, u, p.DeviceID, time.Time{})
-	if err != nil || t == nil {
-		return err
-	}
-	if ended, _ := t.Ended(); ended {
-		return nil // 不是从拓竹云发起的打印，这里查到的是以前的任务
-	}
-	slots, err := s.bindings(s.ctx, p)
+	tasks, err := s.Cloud.Tasks(s.ctx, u, p.DeviceID, 20)
 	if err != nil {
 		return err
 	}
-	status := s.devices.Status(p.DeviceID)
+	t := current.current(tasks)
+	if t != nil {
+		settled, err := s.settled(s.ctx, t.ID.V)
+		if err != nil {
+			return err
+		}
+		if settled {
+			t = nil
+		}
+	}
+	if t == nil {
+		if len(current.Job.IDs) > 0 && !slices.ContainsFunc(tasks, func(t *cloud.Task) bool { return slices.Contains(current.Job.IDs, t.ID.V) }) {
+			return errNoTask
+		}
+		return s.changePrint(p.DeviceID, func(u *usage) {
+			u.Previous = nil
+			for _, t := range tasks {
+				if ended, _ := t.Ended(); ended {
+					u.Previous = append(u.Previous, t.ID.V)
+				}
+			}
+		})
+	}
+	if err := s.changePrint(p.DeviceID, func(u *usage) { u.TaskID = t.ID.V }); err != nil {
+		return err
+	}
+	slog.Info("已找到正在打印的任务", "deviceId", p.DeviceID, "taskId", t.ID.V, "byPrinterJobId", len(current.Job.IDs) > 0)
+	slots, status := toBindings(current.printInfo.Slots), s.devices.Status(p.DeviceID)
 	if err := s.saveStart(s.ctx, p, t, status, slots); err != nil {
 		return err
 	}
-	if fresh && s.Intranet {
+	if time.Since(e.CreateTime.Time) < noticeLifetime && s.Intranet {
 		if err := s.checkFilaments(p, t, status, slots); err != nil {
 			slog.Error("检查任务所需耗材失败", "deviceId", p.DeviceID, "error", err)
 		}
@@ -114,10 +162,18 @@ func (s *Service) started(p *printer.Printer, e *event) error {
 	return s.saveCover(p, t)
 }
 
-// settleWaiting 在新任务开始前，再试一次等待重试的任务。全部完成时返回 true。
+// ending 判断是否有等待处理的结束事件。
+func (s *Service) ending(deviceID string) (bool, error) {
+	var count int
+	err := s.DB.GetContext(s.ctx, &count, "SELECT COUNT(*) FROM printer_event WHERE device_id = ? AND kind = ?", deviceID, kindEnded)
+	return count > 0, err
+}
+
+// settleWaiting 在新任务开始前，再试一次等待重试的任务。没有未处理的结束事件时返回 true。
 func (s *Service) settleWaiting(p *printer.Printer) (bool, error) {
 	var waiting []event
-	if err := s.DB.SelectContext(s.ctx, &waiting, "SELECT "+eventColumns+" FROM printer_event WHERE device_id = ? AND next_time IS NOT NULL ORDER BY id", p.DeviceID); err != nil {
+	if err := s.DB.SelectContext(s.ctx, &waiting, "SELECT "+eventColumns+" FROM printer_event WHERE device_id = ? AND kind = ? AND next_time IS NOT NULL ORDER BY id",
+		p.DeviceID, kindEnded); err != nil {
 		return false, err
 	}
 	for _, e := range waiting {
@@ -125,23 +181,30 @@ func (s *Service) settleWaiting(p *printer.Printer) (bool, error) {
 			return false, err
 		}
 	}
-	var left int
-	err := s.DB.GetContext(s.ctx, &left, "SELECT COUNT(*) FROM printer_event WHERE device_id = ? AND next_time IS NOT NULL", p.DeviceID)
-	return left == 0, err
+	ending, err := s.ending(p.DeviceID)
+	return !ending, err
 }
 
-// settleStale 处理仍显示为正在打印的旧任务，例如结束时本程序没有运行。
-func (s *Service) settleStale(p *printer.Printer, u *user.User, previous *usage) error {
-	var taskIDs []int64
+// settleStale 处理仍显示为正在打印的旧任务，例如结束时本程序没有运行。job 是刚开始的任务。
+func (s *Service) settleStale(p *printer.Printer, previous *usage, job bambu.Job) error {
+	var taskIDs []types.ID
 	if err := s.DB.SelectContext(s.ctx, &taskIDs, `SELECT DISTINCT task_id FROM spool_used_records
-		WHERE device_id = ? AND user_id = ? AND status = ? AND task_id IS NOT NULL AND is_delete = 0 ORDER BY task_id`, p.DeviceID, p.UserID, record.StatusPrinting); err != nil || len(taskIDs) == 0 {
+		WHERE device_id = ? AND user_id = ? AND status = ? AND task_id IS NOT NULL AND is_delete = 0 ORDER BY task_id`, p.DeviceID, p.UserID, record.StatusPrinting); err != nil {
+		return err
+	}
+	taskIDs = slices.DeleteFunc(taskIDs, func(id types.ID) bool { return slices.Contains(job.IDs, id) })
+	if len(taskIDs) == 0 {
+		return nil
+	}
+	u, err := s.Users.Find(s.ctx, p.UserID)
+	if err != nil {
 		return err
 	}
 	if !cloud.Authenticated(u) {
 		return errToken
 	}
 	for _, id := range taskIDs {
-		t, err := s.Cloud.TaskByID(s.ctx, u, id)
+		t, err := s.Cloud.TaskByID(s.ctx, u, int64(id))
 		if err != nil {
 			return err
 		}
@@ -157,7 +220,7 @@ func (s *Service) settleStale(p *printer.Printer, u *user.User, previous *usage)
 		if t.Status.V == cloud.TaskSuccess {
 			percent = 100
 		}
-		if err := s.settleTask(s.ctx, p, t, percent, previous); err != nil {
+		if _, err := s.settleTask(s.ctx, p, t, percent, previous); err != nil {
 			return err
 		}
 		slog.Info("已补做旧任务", "deviceId", p.DeviceID, "taskId", id, "percent", percent)
@@ -165,40 +228,36 @@ func (s *Service) settleStale(p *printer.Printer, u *user.User, previous *usage)
 	return nil
 }
 
-// settleTask 用当前的状态和绑定关系结算一个以前的任务。
-func (s *Service) settleTask(ctx context.Context, p *printer.Printer, t *cloud.Task, percent int, collected *usage) error {
-	if !collected.covers(t) {
-		collected = &usage{}
+// settleTask 结算一个没有保存结束信息的任务。collected 是最近一次打印的信息，属于这个任务时才使用。
+// 返回写入的记录数。
+func (s *Service) settleTask(ctx context.Context, p *printer.Printer, t *cloud.Task, percent int, collected *usage) (int, error) {
+	bound, err := boundSpools(ctx, s.DB, p.DeviceID)
+	if err != nil {
+		return 0, err
 	}
-	collected = new(*collected)
-	if collected.Cover == nil {
-		if url, err := s.uploadCover(ctx, t); err == nil {
-			collected.Cover = &url
-		} else if !errors.Is(err, errNoCover) {
-			logCover(p, err)
+	d := settlement{printer: p, task: t, percent: percent, status: s.devices.Status(p.DeviceID), usage: &usage{}, slots: toBindings(bound), stale: true}
+	if collected.covers(t) {
+		d.usage = new(*collected)
+		for _, slot := range collected.printInfo.Slots {
+			if slot.SpoolID != 0 {
+				d.slots[boundSlot{slot.AMS, slot.Slot}] = slot.SpoolID
+			}
 		}
 	}
-	slots, err := s.bindings(ctx, p)
-	if err != nil {
-		return err
-	}
-	return s.settle(ctx, settlement{printer: p, task: t, percent: percent, status: s.devices.Status(p.DeviceID), usage: collected, slots: slots})
+	return s.settle(ctx, d)
 }
 
 // ended 结算刚结束的任务。返回错误时稍后重试。
-func (s *Service) ended(e *event, data *eventData) error {
-	if data.Ended == nil {
-		return deleteEvent(s.ctx, s.DB, e.ID)
-	}
+func (s *Service) ended(e *event, d *endedData) error {
 	p, err := s.Printers.ByDeviceID(s.ctx, e.DeviceID)
 	if err != nil {
 		return err
 	}
 	if p == nil {
-		return deleteEvent(s.ctx, s.DB, e.ID)
+		return nil
 	}
-	if data.Ended.Usage == nil {
-		if err := s.collect(p, e, data); err != nil {
+	if d.Usage == nil {
+		if err := s.collect(e, d); err != nil {
 			return err
 		}
 	}
@@ -209,28 +268,30 @@ func (s *Service) ended(e *event, data *eventData) error {
 	if !cloud.Authenticated(u) {
 		return errToken
 	}
-	var before time.Time
-	if time.Since(e.CreateTime.Time) > time.Minute {
-		before = e.CreateTime.Add(time.Minute) // 隔了一段时间才结算，最新的可能已经是下一个任务
+	t, err := s.find(u, e, d)
+	switch {
+	case err != nil:
+		return err
+	case t == nil && d.local():
+		slog.Info("不是从拓竹云发起的打印，不扣减耗材", "deviceId", p.DeviceID)
+		return nil
+	case t == nil && d.identified():
+		return errNoTask
+	case t == nil:
+		return errNotFound
 	}
-	t, err := s.Cloud.LatestTask(s.ctx, u, p.DeviceID, before)
+	if settled, err := s.settled(s.ctx, t.ID.V); err != nil || settled {
+		return err
+	}
+	late := time.Since(e.CreateTime.Time) > patience
+	if !complete(t) && !late {
+		return errIncomplete
+	}
+	percent, err := d.percent(t, late)
 	if err != nil {
 		return err
 	}
-	collected := data.Ended.Usage
-	if t == nil || len(t.AMSDetailMapping) == 0 || collected.startedAfter(t) {
-		slog.Info("拓竹云中没有这次打印的任务，不扣减耗材", "deviceId", p.DeviceID)
-		return deleteEvent(s.ctx, s.DB, e.ID)
-	}
-	percent := data.Percent
-	if percent == 99 && !t.Status.Is(cloud.TaskCanceled) {
-		percent = 100
-	}
-	slots := bindings{}
-	for _, slot := range data.Ended.Slots {
-		slots[boundSlot{slot.AMS, slot.Slot}] = slot.SpoolID
-	}
-	if err := s.settle(s.ctx, settlement{printer: p, task: t, percent: percent, status: data.Ended.Status, usage: collected, slots: slots, eventID: e.ID}); err != nil {
+	if _, err := s.settle(s.ctx, d.settlement(p, t, percent, e)); err != nil {
 		return err
 	}
 	slog.Info("任务已结算", "deviceId", p.DeviceID, "taskId", t.ID.V, "percent", percent)
@@ -238,40 +299,56 @@ func (s *Service) ended(e *event, data *eventData) error {
 	return nil
 }
 
-// collect 把本次打印收集到的信息和槽位绑定移到事件中，后面的打印不会影响它。封面留在原处，设备页面还要显示。
-func (s *Service) collect(p *printer.Printer, e *event, data *eventData) error {
-	collected, err := loadPrint(s.ctx, s.DB, p.DeviceID)
+func (d *endedData) settlement(p *printer.Printer, t *cloud.Task, percent int, e *event) settlement {
+	return settlement{printer: p, task: t, percent: percent, status: d.Status, usage: d.Usage, slots: toBindings(d.Slots), end: e.CreateTime.Time, eventID: e.ID}
+}
+
+// collect 把本次打印收集到的信息移到事件中，后面的打印不会影响它。封面留在原处，设备页面还要显示。
+func (s *Service) collect(e *event, d *endedData) error {
+	collected, err := loadPrint(s.ctx, s.DB, e.DeviceID)
 	if err != nil {
 		return err
 	}
-	slots, err := s.bindings(s.ctx, p)
-	if err != nil {
-		return err
+	left := &usage{Cover: collected.Cover, Started: collected.Started, printInfo: printInfo{Closed: true}}
+	if collected.Closed {
+		// 没有收到这次打印的开始，只有用过的槽位和截图是这次的
+		collected = &usage{Slots: collected.Slots, Snapshots: collected.Snapshots}
 	}
-	data.Ended.Usage = collected
-	for slot, spoolID := range slots {
-		data.Ended.Slots = append(data.Ended.Slots, endedSlot{slot.AMS, slot.Slot, spoolID})
-	}
-	content, err := jsonv1.Marshal(data)
+	d.Usage = collected
+	content, err := json.Marshal(eventData{Ended: d})
 	if err != nil {
 		return err
 	}
 	return s.DB.InTx(s.ctx, func(tx *sqlx.Tx) error {
-		if _, err := tx.ExecContext(s.ctx, "UPDATE printer_event SET data = ? WHERE id = ?", string(content), e.ID); err != nil {
+		result, err := tx.ExecContext(s.ctx, "UPDATE printer_event SET data = ? WHERE id = ?", string(content), e.ID)
+		if err != nil {
 			return err
 		}
-		return s.savePrint(s.ctx, tx, p.DeviceID, &usage{Cover: collected.Cover, Started: collected.Started})
+		if count, err := result.RowsAffected(); err != nil || count == 0 {
+			return errors.Join(err, errGone)
+		}
+		return s.savePrint(s.ctx, tx, e.DeviceID, left)
 	})
 }
 
 // retry 安排下一次重试。
 func (s *Service) retry(e *event, cause error) error {
-	if time.Since(e.CreateTime.Time) > settleLifetime {
+	age := time.Since(e.CreateTime.Time)
+	switch {
+	case e.Kind == kindRegister:
+		if age > registerLifetime {
+			slog.Warn("多次重试后仍没有查到正在打印的任务，结束时再处理", "deviceId", e.DeviceID, "error", cloud.Reason(cause))
+			return deleteEvent(s.ctx, s.DB, e.ID)
+		}
+	case errors.Is(cause, errNotFound) && age > searchLifetime:
+		slog.Info("拓竹云中没有这次打印的任务，不扣减耗材", "deviceId", e.DeviceID)
+		return deleteEvent(s.ctx, s.DB, e.ID)
+	case age > settleLifetime:
 		slog.Error("多次重试后仍无法结算任务，已放弃。可在设备的任务列表中手动处理", "deviceId", e.DeviceID, "error", cause)
 		return deleteEvent(s.ctx, s.DB, e.ID)
 	}
 	delay := min(retryDelay<<min(e.Attempts, 10), maxRetryDelay)
-	slog.Warn("暂时无法结算任务，稍后重试", "deviceId", e.DeviceID, "after", delay.String(), "error", cause)
+	slog.Warn("暂时无法处理任务，稍后重试", "deviceId", e.DeviceID, "event", e.Kind, "after", delay.String(), "error", cause)
 	_, err := s.DB.ExecContext(s.ctx, "UPDATE printer_event SET attempts = attempts + 1, next_time = ? WHERE id = ?", types.Time{Time: time.Now().Add(delay)}, e.ID)
 	return err
 }
@@ -283,9 +360,9 @@ func (s *Service) checkFilaments(p *printer.Printer, t *cloud.Task, status *bamb
 		return err
 	}
 	d := settlement{printer: p, status: status}
-	for _, filament := range t.AMSDetailMapping {
+	for _, filament := range filaments(t) {
 		ref := filament.AMS.V
-		if !filament.AMS.OK || !filament.FilamentType.OK || !filament.Weight.OK {
+		if !filament.FilamentType.OK || !filament.Weight.OK {
 			continue
 		}
 		slot, _ := d.slot(ref)
@@ -319,7 +396,7 @@ func (s *Service) Cover(ctx context.Context, deviceID string, printing bool) (*s
 		return u.cover(), err
 	}
 	if printing && s.covers.Allow(deviceID) {
-		if err := insertEvent(ctx, s.DB, deviceID, kindCover, eventData{}); err != nil {
+		if err := insertEvent(ctx, s.DB, deviceID, kindCover, eventData{}, time.Now()); err != nil {
 			return nil, err
 		}
 		s.Wake(deviceID)
@@ -347,11 +424,14 @@ func (s *Service) refreshCover(p *printer.Printer, replace bool) error {
 	if !cloud.Authenticated(u) {
 		return errToken
 	}
-	t, err := s.Cloud.LatestTask(s.ctx, u, p.DeviceID, time.Time{})
-	if err != nil || t == nil {
+	tasks, err := s.Cloud.Tasks(s.ctx, u, p.DeviceID, 20)
+	if err != nil {
 		return err
 	}
-	return s.saveCover(p, t)
+	if t := current.current(tasks); t != nil {
+		return s.saveCover(p, t)
+	}
+	return nil
 }
 
 func (s *Service) saveCover(p *printer.Printer, t *cloud.Task) error {
@@ -398,7 +478,11 @@ func (s *Service) uploadCover(ctx context.Context, t *cloud.Task) (string, error
 	if len(data) > maxCoverSize {
 		return "", fmt.Errorf("封面超过 %d MB", maxCoverSize>>20)
 	}
-	return s.Storage.Upload(ctx, timestamp()+"_taskCover.png", bytes.NewReader(data), int64(len(data)), "image/png")
+	url, err := s.Storage.Upload(ctx, timestamp()+"_taskCover.png", bytes.NewReader(data), int64(len(data)), "image/png")
+	if err == nil && len(url) > maxURL {
+		return "", fmt.Errorf("封面地址超过 %d 个字符，请缩短对象存储的访问地址", maxURL)
+	}
+	return url, err
 }
 
 func timestamp() string { return strings.ReplaceAll(time.Now().Format("20060102150405.000"), ".", "") }

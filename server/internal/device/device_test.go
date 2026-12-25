@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23,6 +24,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/sse"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/task"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/testdb"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
 
@@ -330,4 +332,110 @@ func TestObserveOnlyNeverControls(t *testing.T) {
 			f.t.Fatalf("只读模式发送了指令：%s", commands)
 		}
 	})
+}
+
+// 看不到打印结束或开始时，下次收到状态后要能发现。
+func TestMissedPrintsAreDetected(t *testing.T) {
+	const (
+		first    = `{"print":{"gcode_state":"RUNNING","mc_percent":42,"task_id":"101","subtask_id":"201"}}`
+		finished = `{"print":{"gcode_state":"FINISH","mc_percent":100}}`
+	)
+	for _, test := range []struct {
+		name  string
+		pause func(ctx context.Context, tr *tracker) *tracker
+		after []string
+		want  string
+	}{
+		{"正常结束", nil, []string{finished, finished}, "[ended:FINISH:100:101]"},
+		{"刷新连接", func(_ context.Context, tr *tracker) *tracker { tr.reset(id); return tr },
+			[]string{`{"print":{"bed_temper":60}}`, finished, finished}, "[ended:FINISH:100:101]"},
+		{"刷新后重启", func(ctx context.Context, tr *tracker) *tracker {
+			tr.reset(id)
+			tr.handle(ctx, id, []byte(`{"print":{"bed_temper":60}}`))
+			tr.flush(ctx)
+			return nil
+		}, []string{finished}, "[ended:FINISH:100:101]"},
+		{"停机超过一天", func(_ context.Context, tr *tracker) *tracker {
+			tr.db.MustExec("UPDATE printer_status SET update_time = ?", types.Time{Time: time.Now().Add(-25 * time.Hour)})
+			return nil
+		}, []string{finished}, "[ended:FINISH:100:101]"},
+		{"期间已开始下一个任务", nil, []string{`{"print":{"gcode_state":"RUNNING","mc_percent":1,"task_id":"102","subtask_id":"202"}}`},
+			"[ended::42:101 started:102]"},
+		{"期间下一个任务也已结束", nil, []string{`{"print":{"gcode_state":"FAILED","mc_percent":7,"task_id":"102","subtask_id":"202"}}`},
+			"[ended::42:101 started:102 ended:FAILED:7:102]"},
+		{"结束时清空了编号", nil, []string{`{"print":{"gcode_state":"FINISH","mc_percent":100,"task_id":"0","subtask_id":"0"}}`}, "[ended:FINISH:100:101]"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			testdb.EachMigrated(t, func(t *testing.T, db *database.DB) {
+				fresh := func() *tracker {
+					return newTracker(db, task.New(task.Dependencies{DB: db}), func(context.Context, Update) {})
+				}
+				tr := fresh()
+				tr.handle(t.Context(), id, []byte(first))
+				if test.pause != nil {
+					if tr = test.pause(t.Context(), tr); tr == nil {
+						tr = fresh()
+						if err := tr.restore(t.Context()); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				for _, message := range test.after {
+					tr.handle(t.Context(), id, []byte(message))
+				}
+				if got := printEvents(t, db); got != test.want {
+					t.Fatalf("得到 %s，应为 %s", got, test.want)
+				}
+			})
+		})
+	}
+}
+
+// 数据库暂时无法写入时，补写的事件仍要带着当时的状态。
+func TestUnsavedEventKeepsItsStatus(t *testing.T) {
+	testdb.EachMigrated(t, func(t *testing.T, db *database.DB) {
+		tr := newTracker(db, task.New(task.Dependencies{DB: db}), func(context.Context, Update) {})
+		tr.handle(t.Context(), id, []byte(running))
+		canceled, cancel := context.WithCancel(t.Context())
+		cancel()
+		tr.handle(canceled, id, []byte(`{"print":{"gcode_state":"FINISH","mc_percent":100}}`))
+		tr.handle(t.Context(), id, []byte(`{"print":{"gcode_state":"PREPARE","mc_percent":0}}`))
+		var data string
+		if err := db.Get(&data, "SELECT data FROM printer_event WHERE kind = 'ended'"); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(data, `"gcode_state":"FINISH"`) {
+			t.Fatal(data)
+		}
+	})
+}
+
+// printEvents 返回保存的开始和结束事件。
+func printEvents(t *testing.T, db *database.DB) string {
+	t.Helper()
+	var rows []struct{ Kind, Data string }
+	if err := db.Select(&rows, "SELECT kind, data FROM printer_event WHERE kind IN ('started', 'ended') ORDER BY id"); err != nil {
+		t.Fatal(err)
+	}
+	type job struct{ IDs []int }
+	result := []string{}
+	for _, row := range rows {
+		var data struct {
+			Job   job
+			Ended struct {
+				State   string
+				Percent int
+				Job     job
+			}
+		}
+		if err := json.Unmarshal([]byte(row.Data), &data); err != nil {
+			t.Fatal(err)
+		}
+		if row.Kind == "started" {
+			result = append(result, fmt.Sprint("started:", data.Job.IDs[0]))
+		} else {
+			result = append(result, fmt.Sprintf("ended:%s:%d:%d", data.Ended.State, data.Ended.Percent, data.Ended.Job.IDs[0]))
+		}
+	}
+	return fmt.Sprint(result)
 }

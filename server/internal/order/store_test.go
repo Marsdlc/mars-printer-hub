@@ -37,8 +37,12 @@ func TestRecalculateWithoutLogin(t *testing.T) {
 		if row.Material.String() != "0.02" || row.Electricity.String() != "0.23" || row.StartTime.Hour() != 9 {
 			t.Fatal(row.Material, row.Electricity, row.StartTime)
 		}
-		if err := store.RecalculateTx(t.Context(), db, 2, 1); err == nil {
-			t.Fatal("不能重算其他用户的订单")
+		db.MustExec("UPDATE order_info SET material_cost=9 WHERE id=1")
+		if err := store.RecalculateTx(t.Context(), db, 2, 1); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Get(&row, "SELECT material_cost FROM order_info WHERE id=1"); err != nil || row.Material.String() != "9" {
+			t.Fatal("不能重算其他用户的订单", row.Material, err)
 		}
 		if err := store.Recalculate(t.Context(), 99); err == nil {
 			t.Fatal("未找到订单")

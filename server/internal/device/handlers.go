@@ -63,8 +63,9 @@ func (s *Service) Register(router *api.Router) {
 		}
 		return current.Status.AMS, nil
 	})
-	s.handleDevice(router, "DELETE /api/bambu/devices/{deviceId}/cache", func(ctx context.Context, p *printer.Printer) (any, error) {
-		return "设备缓存清除成功", s.tracker.forget(ctx, p.DeviceID)
+	s.handleDevice(router, "DELETE /api/bambu/devices/{deviceId}/cache", func(_ context.Context, p *printer.Printer) (any, error) {
+		s.tracker.reset(p.DeviceID)
+		return "设备缓存清除成功", nil
 	})
 }
 
@@ -315,9 +316,7 @@ func (s *Service) reconnect(ctx context.Context, p *printer.Printer) (any, error
 
 // refresh 清除状态后重新连接，最多等待 3 秒让新状态到达。
 func (s *Service) refresh(ctx context.Context, p *printer.Printer) (any, error) {
-	if err := s.disconnect(ctx, p.DeviceID); err != nil {
-		return nil, err
-	}
+	s.reset(p.DeviceID)
 	if _, err := s.reconnect(ctx, p); err != nil {
 		return nil, err
 	}

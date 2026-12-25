@@ -113,6 +113,13 @@ func (s *Service) disconnect(ctx context.Context, deviceID string) error {
 	return s.tracker.forget(ctx, deviceID)
 }
 
+// reset 断开打印机并清除页面上的状态，用于重新连接。
+func (s *Service) reset(deviceID string) {
+	s.mqtt.Disconnect(deviceID)
+	s.owners.Delete(deviceID)
+	s.tracker.reset(deviceID)
+}
+
 // remove 在解绑打印机前断开连接，并清除与它有关的所有状态。
 func (s *Service) remove(ctx context.Context, deviceID string) error {
 	if err := s.disconnect(ctx, deviceID); err != nil {

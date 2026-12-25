@@ -27,7 +27,8 @@ import (
 
 // Cloud 查询拓竹云的打印任务。
 type Cloud interface {
-	LatestTask(ctx context.Context, u *user.User, deviceID string, before time.Time) (*cloud.Task, error)
+	// Tasks 返回打印机的任务，最近开始的在前。limit 是查询账号下最近多少个任务。
+	Tasks(ctx context.Context, u *user.User, deviceID string, limit int) ([]*cloud.Task, error)
 	TaskByID(ctx context.Context, u *user.User, id int64) (*cloud.Task, error)
 }
 

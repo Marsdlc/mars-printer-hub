@@ -15,7 +15,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 )
 
-// Recalculate 在记录迁移的事务内刷新关联订单。
+// Recalculate 在迁移或删除记录的事务内刷新关联订单。
 type Recalculate func(ctx context.Context, q database.Querier, userID, orderID types.ID) error
 
 func (s *Store) Register(router *api.Router, recalculate Recalculate) {
@@ -24,7 +24,13 @@ func (s *Store) Register(router *api.Router, recalculate Recalculate) {
 	router.Handle("GET /api/record/list/by-order/{orderId}", s.byOrder)
 	router.Handle("GET /api/record/list/snapshot/{recordId}", s.snapshots)
 	router.Handle("GET /api/record/{id}", s.detail)
-	router.Handle("DELETE /api/record/delete/{id}", s.remove)
+	router.Handle("DELETE /api/record/delete/{id}", func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		id, err := api.PathID(r, "id")
+		if err != nil {
+			return nil, err
+		}
+		return true, s.remove(r.Context(), id, recalculate)
+	})
 	router.Handle("PUT /api/record/transfer/{id}/{newSpoolId}", func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		id, err := api.PathID(r, "id")
 		if err != nil {
@@ -64,8 +70,28 @@ func (s *Store) ManualUse(ctx context.Context, q database.Querier, userID, spool
 	return s.Save(ctx, q, &v)
 }
 
+// LockOrders 先锁定记录所属的订单，再由调用方锁定记录。订单接口也按这个顺序加锁，避免互相等待。
+func (s *Store) LockOrders(ctx context.Context, q database.Querier, where string, args ...any) error {
+	if s.db.ForUpdate() == "" {
+		return nil
+	}
+	var ids []types.ID
+	if err := q.SelectContext(ctx, &ids, "SELECT DISTINCT order_id FROM spool_used_records WHERE order_id IS NOT NULL AND "+where+" ORDER BY order_id", args...); err != nil {
+		return err
+	}
+	for _, id := range ids {
+		if _, err := q.ExecContext(ctx, "SELECT id FROM order_info WHERE id = ?"+s.db.ForUpdate(), id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *Store) transfer(ctx context.Context, id, target types.ID, recalculate Recalculate) error {
 	return s.db.InTx(ctx, func(tx *sqlx.Tx) error {
+		if err := s.LockOrders(ctx, tx, "id = ?", id); err != nil {
+			return err
+		}
 		v, err := s.owned(ctx, tx, id, "无权限修改此记录", true)
 		if err != nil {
 			return err
@@ -111,13 +137,11 @@ func (s *Store) transfer(ctx context.Context, id, target types.ID, recalculate R
 	})
 }
 
-func (s *Store) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.PathID(r, "id")
-	if err != nil {
-		return nil, err
-	}
-	ctx := r.Context()
-	return true, s.db.InTx(ctx, func(tx *sqlx.Tx) error {
+func (s *Store) remove(ctx context.Context, id types.ID, recalculate Recalculate) error {
+	return s.db.InTx(ctx, func(tx *sqlx.Tx) error {
+		if err := s.LockOrders(ctx, tx, "id = ?", id); err != nil {
+			return err
+		}
 		v, err := s.owned(ctx, tx, id, "无权限操作此记录", true)
 		if err != nil {
 			return err
@@ -128,16 +152,14 @@ func (s *Store) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
 			if err != nil {
 				return err
 			}
-			used := old.Used()
-			weight := decimal.Min(used, v.ActualWeight.Decimal)
-			if old.NetWeight != nil && used.Sub(weight).GreaterThan(old.NetWeight.Decimal) {
-				return api.Fail(api.CodeParams, "使用重量超过耗材净重")
-			}
+			weight := decimal.Min(old.Used(), v.ActualWeight.Decimal)
 			if err := old.AdjustWeight(ctx, tx, weight.Neg(), now, true); err != nil {
 				return err
 			}
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE spool_used_records SET is_delete=1,update_time=? WHERE id=? AND user_id=? AND is_delete=0", now, id, v.UserID)
-		return err
+		if _, err := tx.ExecContext(ctx, "UPDATE spool_used_records SET is_delete=1,update_time=? WHERE id=? AND user_id=? AND is_delete=0", now, id, v.UserID); err != nil || v.OrderID == nil {
+			return err
+		}
+		return recalculate(ctx, tx, v.UserID, *v.OrderID)
 	})
 }

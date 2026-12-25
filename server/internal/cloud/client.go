@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -107,6 +108,12 @@ func (t *Task) DisplayTitle() string {
 		return t.DesignTitle.V
 	}
 	return t.Title.V
+}
+
+// Started 返回开始时间，无法识别时为零值。
+func (t *Task) Started() time.Time {
+	start, _ := time.Parse(time.RFC3339, t.StartTime.V)
+	return start
 }
 
 // Ended 返回任务是否已结束，以及结束时间。时间无法识别时为零值。
@@ -244,9 +251,19 @@ func (c *Client) recent(ctx context.Context, u *user.User, limit int) ([]*Task, 
 	return list.Hits, nil
 }
 
+// Tasks 返回打印机的任务，最近开始的在前。limit 是查询账号下最近多少个任务，其中可能有其他打印机的。
+func (c *Client) Tasks(ctx context.Context, u *user.User, deviceID string, limit int) ([]*Task, error) {
+	tasks, err := c.recent(ctx, u, limit)
+	if err != nil {
+		return nil, err
+	}
+	tasks = slices.DeleteFunc(tasks, func(t *Task) bool { return t == nil || !t.DeviceID.Is(deviceID) || t.ID.V <= 0 })
+	slices.SortStableFunc(tasks, func(a, b *Task) int { return b.Started().Compare(a.Started()) })
+	return tasks, nil
+}
+
 // LatestTask 返回打印机最近开始的任务，没有时返回 nil。
-// before 不为零时忽略在它之后开始的任务，用于补做之前没有完成的处理。
-func (c *Client) LatestTask(ctx context.Context, u *user.User, deviceID string, before time.Time) (*Task, error) {
+func (c *Client) LatestTask(ctx context.Context, u *user.User, deviceID string) (*Task, error) {
 	tasks, err := c.recent(ctx, u, 20)
 	if err != nil {
 		return nil, err
@@ -254,9 +271,6 @@ func (c *Client) LatestTask(ctx context.Context, u *user.User, deviceID string, 
 	var latest *Task
 	for _, task := range tasks {
 		if task == nil || !task.DeviceID.Is(deviceID) {
-			continue
-		}
-		if start, err := time.Parse(time.RFC3339, task.StartTime.V); err == nil && !before.IsZero() && start.After(before) {
 			continue
 		}
 		if latest == nil || task.StartTime.V > latest.StartTime.V {
