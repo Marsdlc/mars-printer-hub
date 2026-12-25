@@ -49,7 +49,8 @@ func QueryID(r *http.Request, name string) (types.ID, error) { return parseID(r.
 // PathID 读取路径中的 ID。
 func PathID(r *http.Request, name string) (types.ID, error) { return parseID(r.PathValue(name)) }
 
-var errFormat = Fail(CodeParams, "参数格式不正确")
+// ErrFormat 表示路径或查询参数无法解析。
+var ErrFormat = Fail(CodeParams, "参数格式不正确")
 
 func parseID(text string) (types.ID, error) {
 	if text == "" {
@@ -57,7 +58,7 @@ func parseID(text string) (types.ID, error) {
 	}
 	value, err := strconv.ParseInt(text, 10, 64)
 	if err != nil {
-		return 0, errFormat
+		return 0, ErrFormat
 	}
 	return types.ID(value), nil
 }

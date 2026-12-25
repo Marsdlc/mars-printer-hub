@@ -3,7 +3,7 @@
     "name": "准备数据，Java 录制前在测试 Redis 写入 device:user:MOCKP1S 和 device:user:MOCKA1，值均为 1"
   },
   {
-    "name": "Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\""
+    "name": "准备任务封面，Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\""
   },
   {
     "name": "匿名探活",

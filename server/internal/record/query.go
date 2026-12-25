@@ -144,7 +144,7 @@ func (s *Store) page(_ http.ResponseWriter, r *http.Request) (any, error) {
 }
 
 func (s *Store) bySpool(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "spoolId")
+	id, err := api.PathID(r, "spoolId")
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +156,7 @@ func (s *Store) bySpool(_ http.ResponseWriter, r *http.Request) (any, error) {
 }
 
 func (s *Store) byOrder(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "orderId")
+	id, err := api.PathID(r, "orderId")
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +165,7 @@ func (s *Store) byOrder(_ http.ResponseWriter, r *http.Request) (any, error) {
 }
 
 func (s *Store) detail(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}
@@ -182,7 +182,7 @@ func (s *Store) detail(_ http.ResponseWriter, r *http.Request) (any, error) {
 }
 
 func (s *Store) snapshots(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "recordId")
+	id, err := api.PathID(r, "recordId")
 	if err != nil {
 		return nil, err
 	}

@@ -35,6 +35,8 @@ type Step struct {
 	RawBody string `json:"rawBody,omitempty"`
 	// SQL 直接写入测试数据，SQLite 和 MySQL 都要能执行。
 	SQL []string `json:"sql,omitempty"`
+	// GoSQL 只在比较 Go 版时执行，用来准备 Java 版放在 Redis 中的数据。
+	GoSQL []string `json:"goSql,omitempty"`
 	// Publish 让假打印机发送消息。
 	Publish *Publish `json:"publish,omitempty"`
 	// Commands 比较这台打印机到目前为止收到的控制指令。
@@ -126,6 +128,9 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 				CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 			clients[step.Client] = client
 		}
+		if golden != nil {
+			step.SQL = append(step.SQL, step.GoSQL...)
+		}
 		result, err := do(client, target, step)
 		if repeatable := step.Method == http.MethodGet || step.Commands != "" || step.Query != ""; target.Printers != nil && repeatable && i < len(golden) {
 			for deadline := time.Now().Add(timeout); err == nil && time.Now().Before(deadline) && !same(step, golden[i], result); {
@@ -205,7 +210,7 @@ func lookup(data []byte, path string) (string, error) {
 
 func do(client *http.Client, target Target, step Step) (Result, error) {
 	switch {
-	case step.SQL != nil:
+	case step.SQL != nil, step.GoSQL != nil:
 		for _, statement := range step.SQL {
 			if _, err := target.DB.Exec(statement); err != nil {
 				return Result{}, fmt.Errorf("%s: %w", statement, err)

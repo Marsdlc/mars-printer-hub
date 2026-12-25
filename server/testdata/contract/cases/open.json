@@ -9,10 +9,10 @@
     ]
   },
   {
-    "name": "Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\"",
+    "name": "准备任务封面，Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\"",
     "client": "",
-    "sql": [
-      "INSERT INTO spool_used_records (user_id,device_id,cover_url,status,start_time,is_delete) VALUES (1,'MOCKP1S','old.png',2,'2026-01-01 00:00:00',0),(1,'MOCKP1S','cover.png',2,'2026-01-02 00:00:00',0),(2,'MOCKP1S','other.png',2,'2026-01-03 00:00:00',0),(1,'MOCKP1S','deleted.png',2,'2026-01-04 00:00:00',1)"
+    "goSql": [
+      "INSERT INTO print_task (device_id, cover_url, used_slots, snapshots, update_time) VALUES ('MOCKP1S', 'cover.png', '[]', '{}', '2026-01-01 00:00:00.000')"
     ]
   },
   {

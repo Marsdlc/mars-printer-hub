@@ -116,7 +116,7 @@ func (s *Store) listDrafts(ctx context.Context, userID types.ID, now types.Time)
 }
 
 func (s *Store) deleteDraft(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}

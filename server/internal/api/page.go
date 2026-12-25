@@ -21,7 +21,7 @@ func QueryPage(r *http.Request) (Paging, error) {
 		}
 		value, err := strconv.ParseInt(query.Get(name), 10, 64)
 		if err != nil {
-			return paging, errFormat
+			return paging, ErrFormat
 		}
 		*target = value
 	}

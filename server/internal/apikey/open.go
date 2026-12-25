@@ -149,11 +149,7 @@ func (s *Service) device(_ http.ResponseWriter, r *http.Request) (any, error) {
 	if reported := status.ReportedModel(); bambu.FindModel(p.ModelCode()) == nil && reported != nil {
 		v.Model = &reported.Name
 	}
-	// Java 在任务结束后仍保留封面。用最新任务记录恢复，不能带出原机主的封面。
-	err = s.db.QueryRowContext(r.Context(), `SELECT cover_url FROM spool_used_records
-  WHERE user_id = ? AND device_id = ? AND is_delete = 0 ORDER BY start_time DESC, id DESC LIMIT 1`,
-		owner.UserID, id).Scan(&v.TaskImage)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	if v.TaskImage, err = s.cover(r.Context(), id, status.Printing()); err != nil {
 		return nil, err
 	}
 	v.PrintStatus, v.PrintProgress, v.RemainingTime = status.GcodeState, status.McPercent, status.McRemainingTime

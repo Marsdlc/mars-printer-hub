@@ -26,11 +26,11 @@ func (s *Store) Register(router *api.Router, recalculate Recalculate) {
 	router.Handle("GET /api/record/{id}", s.detail)
 	router.Handle("DELETE /api/record/delete/{id}", s.remove)
 	router.Handle("PUT /api/record/transfer/{id}/{newSpoolId}", func(_ http.ResponseWriter, r *http.Request) (any, error) {
-		id, err := api.SpringPathID(r, "id")
+		id, err := api.PathID(r, "id")
 		if err != nil {
 			return nil, err
 		}
-		target, err := api.SpringPathID(r, "newSpoolId")
+		target, err := api.PathID(r, "newSpoolId")
 		if err != nil {
 			return nil, err
 		}
@@ -112,7 +112,7 @@ func (s *Store) transfer(ctx context.Context, id, target types.ID, recalculate R
 }
 
 func (s *Store) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}

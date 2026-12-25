@@ -34,17 +34,6 @@ type UserConfig struct {
 	CornerStyle              *string        `json:"cornerStyle"`
 }
 
-// Decimal 输出普通十进制文本，限制科学计数法展开时的内存开销。
-func (c *UserConfig) checkAmounts() error {
-	const maxExponent = 2 << 20
-	for _, d := range []*types.Decimal{c.PowerWatt, c.ElectricityPricePerKwh, c.DepreciationPerHour, c.LaborCostPerHour} {
-		if d != nil && (d.Exponent() > maxExponent || d.Exponent() < -maxExponent) {
-			return api.Fail(api.CodeParams, "配置序列化失败")
-		}
-	}
-	return nil
-}
-
 func (c *UserConfig) Validate() error {
 	if c.PageSize != nil {
 		if *c.PageSize < 1 {
@@ -54,7 +43,7 @@ func (c *UserConfig) Validate() error {
 			return api.Fail(api.CodeParams, "分页大小最大为100")
 		}
 	}
-	return c.checkAmounts()
+	return nil
 }
 
 // 补齐旧版本缺失的字段，保留显式填写的零值。
@@ -104,9 +93,6 @@ func (s *Store) UserConfig(ctx context.Context, userID types.ID) (UserConfig, er
 	}
 	if json.Unmarshal([]byte(raw), &c) != nil {
 		c = UserConfig{}
-	}
-	if err := c.checkAmounts(); err != nil {
-		return c, err
 	}
 	if !c.defaults() {
 		return c, nil

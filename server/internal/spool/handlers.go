@@ -26,7 +26,7 @@ func (s *Store) Register(router *api.Router, manual ManualUse, scale api.Handler
 	router.Handle("POST /api/spool/add", s.add)
 	router.Handle("PUT /api/spool/update", s.update)
 	router.Handle("GET /api/spool/{id}", func(_ http.ResponseWriter, r *http.Request) (any, error) {
-		id, err := api.SpringPathID(r, "id")
+		id, err := api.PathID(r, "id")
 		if err != nil {
 			return nil, err
 		}
@@ -178,7 +178,7 @@ func (s *Store) update(w http.ResponseWriter, r *http.Request) (any, error) {
 }
 
 func (s *Store) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}

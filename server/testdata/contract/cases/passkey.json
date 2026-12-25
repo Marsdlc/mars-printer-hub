@@ -237,7 +237,17 @@
     "name": "非法编号",
     "client": "admin",
     "method": "DELETE",
-    "path": "/api/user/passkey/abc"
+    "path": "/api/user/passkey/abc",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "不存在",

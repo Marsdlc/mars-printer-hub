@@ -42,7 +42,7 @@ func (s *Service) list(_ http.ResponseWriter, r *http.Request) (any, error) {
 func (s *Service) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
 	id, err := api.PathID(r, "credentialId")
 	if err != nil {
-		return nil, api.Fail(api.CodeSystem, "系统错误")
+		return nil, err
 	}
 	ctx := r.Context()
 	var owner types.ID
@@ -91,16 +91,14 @@ func (s *Service) finishRegistration(ctx context.Context, p pending, body finish
 	}
 	c, err := rp.CreateCredential(account{id: p.userID}, *p.session, parsed)
 	if err != nil || rp.Config.RPID != p.session.RelyingPartyID {
-		const prefix = "Passkey 注册校验失败: java.lang.IllegalArgumentException: "
 		client := parsed.Response.CollectedClientData
 		switch {
 		case client.Challenge != p.session.Challenge:
-			return nil, api.Fail(api.CodeParams, prefix+"Incorrect challenge.")
+			return nil, api.Fail(api.CodeParams, "Passkey 注册校验失败：注册已过期，请重试")
 		case !protocol.IsOriginInHaystack(client.Origin, rp.Config.RPOrigins):
-			return nil, api.Fail(api.CodeParams, prefix+"Incorrect origin, please see the RelyingParty.origins setting.")
-		default:
-			return nil, api.Fail(api.CodeParams, prefix+"Invalid registration")
+			return nil, api.Fail(api.CodeParams, "Passkey 注册校验失败：当前访问地址不在允许的来源中，请检查 Passkey 设置")
 		}
+		return nil, api.Fail(api.CodeParams, "Passkey 注册校验失败，请重试")
 	}
 	nickname := body.Nickname
 	if api.Blank(&nickname) {

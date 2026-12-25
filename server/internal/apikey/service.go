@@ -23,12 +23,16 @@ import (
 type Service struct {
 	db       *database.DB
 	printers *printer.Store
-	status   func(string) *bambu.Status
+	status   func(deviceID string) *bambu.Status
+	cover    CoverFunc
 	limit    limiter
 }
 
-func NewService(db *database.DB, status func(string) *bambu.Status) *Service {
-	return &Service{db: db, printers: printer.NewStore(db), status: status}
+// CoverFunc 返回任务封面，printing 表示正在打印。
+type CoverFunc func(ctx context.Context, deviceID string, printing bool) (*string, error)
+
+func NewService(db *database.DB, status func(deviceID string) *bambu.Status, cover CoverFunc) *Service {
+	return &Service{db: db, printers: printer.NewStore(db), status: status, cover: cover}
 }
 
 type view struct {

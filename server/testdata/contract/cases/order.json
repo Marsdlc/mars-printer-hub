@@ -137,13 +137,33 @@
     "name": "详情 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/order/x"
+    "path": "/api/order/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "打印时长 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/order/x/print-duration"
+    "path": "/api/order/x/print-duration",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 status=2",
@@ -167,13 +187,33 @@
     "name": "分页 status=x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/order/list/page?status=x"
+    "path": "/api/order/list/page?status=x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 current=x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/order/list/page?current=x"
+    "path": "/api/order/list/page?current=x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 customerName=xx",
@@ -918,7 +958,17 @@
     "name": "删除 x",
     "client": "admin",
     "method": "DELETE",
-    "path": "/api/order/delete/x"
+    "path": "/api/order/delete/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "删除订单",
@@ -1058,7 +1108,17 @@
     "name": "删除非法草稿",
     "client": "admin",
     "method": "DELETE",
-    "path": "/api/order/draft/x"
+    "path": "/api/order/draft/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "删除其他用户草稿",

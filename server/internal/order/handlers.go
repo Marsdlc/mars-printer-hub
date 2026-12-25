@@ -15,14 +15,14 @@ import (
 
 func (s *Store) Register(router *api.Router) {
 	router.Handle("GET /api/order/{id}", func(_ http.ResponseWriter, r *http.Request) (any, error) {
-		id, err := api.SpringPathID(r, "id")
+		id, err := api.PathID(r, "id")
 		if err != nil {
 			return nil, err
 		}
 		return s.get(r.Context(), s.db, id, "无权限查看此订单", false)
 	})
 	router.Handle("GET /api/order/{id}/print-duration", func(_ http.ResponseWriter, r *http.Request) (any, error) {
-		id, err := api.SpringPathID(r, "id")
+		id, err := api.PathID(r, "id")
 		if err != nil {
 			return nil, err
 		}
@@ -193,7 +193,7 @@ const (
 )
 
 func (s *Store) status(w http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}
@@ -286,7 +286,7 @@ func (s *Store) bind(unbind bool) api.Handler {
 }
 
 func (s *Store) remove(_ http.ResponseWriter, r *http.Request) (any, error) {
-	id, err := api.SpringPathID(r, "id")
+	id, err := api.PathID(r, "id")
 	if err != nil {
 		return nil, err
 	}

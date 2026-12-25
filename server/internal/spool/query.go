@@ -2,15 +2,14 @@ package spool
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/shopspring/decimal"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/api"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 )
 
 const owned = "user_id=? AND is_delete=0"
@@ -114,7 +113,7 @@ func (s *Store) page(_ http.ResponseWriter, r *http.Request) (any, error) {
 			if filter.key == "appearance" {
 				n, err := strconv.ParseInt(v, 10, 32)
 				if err != nil {
-					return nil, api.Fail(api.CodeParams, fmt.Sprintf(`Failed to convert property value of type 'java.lang.String' to required type 'java.util.List' for property 'appearance'; For input string: "%s"`, v))
+					return nil, api.ErrFormat
 				}
 				items = append(items, n)
 			} else {
@@ -131,14 +130,9 @@ func (s *Store) page(_ http.ResponseWriter, r *http.Request) (any, error) {
 	}
 	for _, filter := range []struct{ key, op string }{{"minPrice", ">="}, {"maxPrice", "<="}} {
 		if v := f.Get(filter.key); v != "" {
-			price, err := decimal.NewFromString(v)
-			if err != nil {
-				bad := strings.IndexFunc(v, func(r rune) bool { return !strings.ContainsRune("0123456789.eE+-", r) })
-				reason := "No digits found."
-				if bad >= 0 {
-					reason = fmt.Sprintf("Character %c is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.", []rune(v[bad:])[0])
-				}
-				return nil, api.Fail(api.CodeParams, fmt.Sprintf("Failed to convert property value of type 'java.lang.String' to required type 'java.math.BigDecimal' for property '%s'; %s", filter.key, reason))
+			var price types.Decimal
+			if err := price.UnmarshalJSON([]byte(v)); err != nil {
+				return nil, api.ErrFormat
 			}
 			add("price"+filter.op+"?", price)
 		}

@@ -1,6 +1,7 @@
 package types
 
 import (
+	"errors"
 	"strconv"
 
 	"github.com/shopspring/decimal"
@@ -11,6 +12,21 @@ import (
 type Decimal struct{ decimal.Decimal }
 
 func (d Decimal) MarshalJSON() ([]byte, error) { return []byte(d.String()), nil }
+
+// maxExponent 限制科学计数法，避免 1e999999999 这样的输入展开后占满内存。
+const maxExponent = 64
+
+func (d *Decimal) UnmarshalJSON(data []byte) error {
+	var value decimal.Decimal
+	if err := value.UnmarshalJSON(data); err != nil {
+		return err
+	}
+	if value.Exponent() > maxExponent || value.Exponent() < -maxExponent {
+		return errors.New("数字超出范围")
+	}
+	d.Decimal = value
+	return nil
+}
 
 // Scan 从数据库读取。MySQL 的 FLOAT 列会以 float32 返回，要按 float32 的最短写法转换，
 // 否则 123.45 会变成 123.44999694824219。

@@ -56,7 +56,7 @@ func TestRotation(t *testing.T) {
 			t.Fatal(err)
 		}
 		router := api.NewRouter(sessions, nil, http.NotFoundHandler())
-		service := NewService(db, nil)
+		service := NewService(db, nil, nil)
 		service.Register(router)
 		request := func(method, path, key string, status, code int) string {
 			t.Helper()

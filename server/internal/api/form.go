@@ -1,23 +1,10 @@
 package api
 
 import (
-	"fmt"
-	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 )
-
-// SpringPathID 对应由 Java 全局异常处理器返回系统错误的路径参数。
-func SpringPathID(r *http.Request, name string) (types.ID, error) {
-	id, err := PathID(r, name)
-	if err != nil {
-		return 0, errSystem
-	}
-	return id, nil
-}
 
 // Form 用于默认校验消息的分页查询 DTO。打印机接口的自定义提示由 QueryPage 处理。
 type Form struct {
@@ -33,11 +20,7 @@ func (f *Form) Number(key string, bits int) *int64 {
 	}
 	v, err := strconv.ParseInt(text, 10, bits)
 	if err != nil && f.Err == nil {
-		kind := "Integer"
-		if bits == 64 {
-			kind = "Long"
-		}
-		f.Err = Fail(CodeParams, fmt.Sprintf("Failed to convert property value of type 'java.lang.String' to required type 'java.lang.%s' for property '%s'; For input string: \"%s\"", kind, key, text))
+		f.Err = ErrFormat
 	}
 	return &v
 }

@@ -86,7 +86,7 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	})
 	users.Register(router)
 	passkey.NewService(db, users, settingsStore).Register(router)
-	apikey.NewService(db, devices.Status).Register(router)
+	apikey.NewService(db, devices.Status, tasks.Cover).Register(router)
 	settingsStore.Register(router, users)
 	hub.Register(router)
 	devices.Register(router)

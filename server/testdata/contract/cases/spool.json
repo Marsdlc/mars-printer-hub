@@ -157,7 +157,17 @@
     "name": "详情 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/spool/x"
+    "path": "/api/spool/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "可用及指定",
@@ -235,13 +245,33 @@
     "name": "分页 status=x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/spool/list/page?status=x"
+    "path": "/api/spool/list/page?status=x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 minPrice=x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/spool/list/page?minPrice=x"
+    "path": "/api/spool/list/page?minPrice=x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 id=4",
@@ -726,7 +756,17 @@
     "name": "删除 x",
     "client": "admin",
     "method": "DELETE",
-    "path": "/api/spool/delete/x"
+    "path": "/api/spool/delete/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "删除 4",
@@ -789,7 +829,17 @@
     "name": "非法外观筛选",
     "path": "/api/spool/list/page?appearance=x",
     "client": "admin",
-    "method": "GET"
+    "method": "GET",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "空页码",
@@ -801,7 +851,17 @@
     "name": "非法价格",
     "path": "/api/spool/list/page?maxPrice=abc",
     "client": "admin",
-    "method": "GET"
+    "method": "GET",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "旧库缺失净重",

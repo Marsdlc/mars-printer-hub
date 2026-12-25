@@ -144,25 +144,65 @@
     "name": "记录详情 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/record/x"
+    "path": "/api/record/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "快照 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/record/list/snapshot/x"
+    "path": "/api/record/list/snapshot/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "按订单 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/record/list/by-order/x"
+    "path": "/api/record/list/by-order/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "按耗材 x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/record/list/by-spool/x"
+    "path": "/api/record/list/by-spool/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "别人的耗材",
@@ -198,7 +238,17 @@
     "name": "分页 ?status=x",
     "client": "admin",
     "method": "GET",
-    "path": "/api/record/list/page?status=x"
+    "path": "/api/record/list/page?status=x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "分页 ?title=A&deviceId=TEST01&spoolId=1&orderId=1&status=2&isBindOrder=1",
@@ -234,13 +284,33 @@
     "name": "迁移 x/2",
     "client": "admin",
     "method": "PUT",
-    "path": "/api/record/transfer/x/2"
+    "path": "/api/record/transfer/x/2",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "迁移 1/x",
     "client": "admin",
     "method": "PUT",
-    "path": "/api/record/transfer/1/x"
+    "path": "/api/record/transfer/1/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "迁移 3/1",
@@ -312,7 +382,17 @@
     "name": "删除 x",
     "client": "admin",
     "method": "DELETE",
-    "path": "/api/record/delete/x"
+    "path": "/api/record/delete/x",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
   },
   {
     "name": "删除 3",
