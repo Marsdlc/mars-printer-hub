@@ -326,7 +326,10 @@ func rackFromInfo(info Raw) *Rack {
 }
 
 // Slot 是设备上的槽位。外挂料盘的 AMS 编号是 254 或 255。
-type Slot struct{ AMS, No int }
+type Slot struct {
+	AMS int `json:"ams"`
+	No  int `json:"no"`
+}
 
 // Units 返回编号有效的 AMS。
 func (s *Status) Units() []*Unit {

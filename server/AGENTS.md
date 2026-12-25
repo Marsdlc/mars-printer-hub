@@ -19,7 +19,8 @@ MPH_TEST_MYSQL=root:test@127.0.0.1:13306 MPH_REQUIRE_MYSQL=true go test ./...   
 - `internal/database` 连接、事务和迁移。`internal/types` 数据库与 JSON 共用的类型。
 - `internal/contract` 与 Java 版的接口对照。
 - `internal/mqtt` 只收发消息。`internal/bambu` 解析消息、合并状态、判断发生了什么，不访问数据库和网络。`internal/device` 把两者连起来：保存状态、重连、通知页面、提供设备接口。
-- `internal/task` 处理打印开始、结束等事件：扣耗材、封面、截图、自动开关灯和通知。事件先存入 `printer_event` 表，每台打印机按顺序处理，失败后重试。同一事件可能处理多次，写入数据前要先判断是否已经处理过。处理时可能已过去很久，需要的状态和槽位绑定应在 `Record` 中随事件保存，不要读取当前值。找对应的拓竹云任务见 `match.go`。
+- `internal/task` 处理打印开始、结束等事件：扣耗材、封面、截图、自动开关灯和通知。事件先存入 `printer_event` 表，每台打印机按顺序处理，失败后重试。同一事件可能处理多次，写入数据前要先判断是否已经处理过。处理时可能已过去很久，需要的状态和槽位绑定应在 `Record` 中随事件保存，不要读取当前值。找对应的拓竹云任务见 `match.go`，自动结算和手动记录使用同样的判断。
+- 打印的开始、结束和更换任务由 `bambu.Print` 判断，它与页面显示的状态分开保存在 `printer_status.print`，刷新连接时不清除。修改时在 `print_test.go` 中加一行消息序列。
 - `internal/cloud` 访问拓竹云，`internal/camera` 直播和截图，`internal/storage` 对象存储，`internal/notify` 通知。
 - `internal/printer`、`internal/spool` 是数据表的读写，可以被其他业务模块导入。
 - `internal/fakeprinter` 模拟打印机，`internal/fakecloud` 模拟拓竹云，只供测试使用。不要用真实打印机或拓竹云跑测试。

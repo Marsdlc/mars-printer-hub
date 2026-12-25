@@ -10,7 +10,7 @@ import (
 // Weekly 返回本周打印时长、成功任务数和消耗克数。多色任务的时间只算一次，重量逐条累加。
 func (s *Store) Weekly(ctx context.Context, start, end types.Time) (types.Decimal, int, types.Decimal, error) {
 	var rows []Record
-	err := s.db.SelectContext(ctx, &rows, "SELECT task_id,status,actual_weight,start_time,end_time"+base+
+	err := s.db.SelectContext(ctx, &rows, "SELECT task_id,title,status,actual_weight,start_time,end_time"+base+
 		" AND create_time>=? AND create_time<? AND status IN (?,?) ORDER BY id", api.UserID(ctx), start, end, StatusSuccess, StatusCancel)
 	if err != nil {
 		return types.Decimal{}, 0, types.Decimal{}, err
@@ -25,11 +25,16 @@ func (s *Store) Weekly(ctx context.Context, start, end types.Time) (types.Decima
 	success := 0
 	for _, r := range distinct(rows, false) {
 		millis += duration(&r)
-		if r.Status == StatusSuccess {
+		if r.Status == StatusSuccess && !r.refill() {
 			success++
 		}
 	}
 	return types.Decimal{Decimal: hours(millis, 1)}, success, weight, nil
+}
+
+// refill 判断是同一次打印中续上的耗材，不是另一次打印。
+func (r *Record) refill() bool {
+	return r.TaskID == nil && r.Title != nil && (*r.Title == AutoRefill || *r.Title == ManualRefill)
 }
 
 type brief struct {

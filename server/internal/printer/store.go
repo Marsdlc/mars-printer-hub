@@ -204,6 +204,13 @@ func (s *Store) Bind(ctx context.Context, userID, amsID types.ID, slotNo int, sp
 		var value *types.ID
 		if spoolID != 0 {
 			value = &spoolID
+			// 先锁定这一卷，否则同时绑定到两个槽位时都会成功
+			var id types.ID
+			if err := tx.GetContext(ctx, &id, "SELECT id FROM spools WHERE id = ? AND user_id = ? AND is_delete = 0"+s.db.ForUpdate(), spoolID, userID); errors.Is(err, sql.ErrNoRows) {
+				return api.Fail(api.CodeNotFound, "耗材不存在")
+			} else if err != nil {
+				return err
+			}
 			if _, err := tx.ExecContext(ctx, "UPDATE ams_slots SET spool_id = NULL, update_time = ? WHERE spool_id = ? AND user_id = ?", now, spoolID, userID); err != nil {
 				return err
 			}

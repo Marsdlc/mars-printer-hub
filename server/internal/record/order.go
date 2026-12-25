@@ -61,7 +61,7 @@ func (s *Store) OrderDuration(ctx context.Context, id types.ID) (types.Decimal, 
 // OrderCosts 按每卷耗材分别舍入材料成本，电费则按去重后的总时长计算。
 func (s *Store) OrderCosts(ctx context.Context, q database.Querier, userID, id types.ID) (material, electricity types.Decimal, earliest *types.Time, err error) {
 	var rows []Record
-	err = q.SelectContext(ctx, &rows, "SELECT task_id,spool_id,start_time,end_time,actual_weight"+base+" AND order_id=?"+newest, userID, id)
+	err = q.SelectContext(ctx, &rows, "SELECT task_id,spool_id,start_time,end_time,actual_weight"+billable+" AND order_id=?"+newest, userID, id)
 	if err != nil {
 		return
 	}
@@ -74,7 +74,7 @@ func (s *Store) OrderCosts(ctx context.Context, q database.Querier, userID, id t
 			earliest = r.StartTime
 		}
 	}
-	spools, err := spool.FindOwned(ctx, q, userID, ids)
+	spools, err := spool.Prices(ctx, q, userID, ids)
 	if err != nil {
 		return
 	}

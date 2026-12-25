@@ -13,12 +13,14 @@ const (
 	Changed Kind = iota + 1
 	// LayoutChanged 表示识别出的料架或外挂料盘变了，需要补建槽位记录。
 	LayoutChanged
-	// Started 是准备 → 打印，Paused 是打印 → 暂停，Finished 是打印 → 完成。
+	// Started 表示开始打印，Paused 是打印 → 暂停，Finished 是打印 → 完成。
 	Started
 	Paused
 	Finished
+	// Identified 表示开始打印之后才收到任务编号，Job 是全部编号。
+	Identified
 	// Ended 表示任务结束，State 是 FINISH 或 FAILED，Percent 是结束时的进度。
-	// 没有看到结束就发现打印机已在打印别的任务时，State 为空，Percent 是最后看到的进度，Status 是最后看到的状态。
+	// 没有看到结束，打印机就已经空闲或在打印别的任务时，State 为空，Percent 是最后看到的进度。
 	Ended
 	// FirstLayer 表示开始打印第一层。
 	FirstLayer
@@ -26,7 +28,7 @@ const (
 	Milestone
 	// SlotEmptied 表示槽位里的料盘被取走。
 	SlotEmptied
-	// SlotInUse 每条消息都会产生，Tray 是正在使用的料盘，用来记录本次打印用过哪些槽位。
+	// SlotInUse 表示打印时换了槽位或料盘，Tray 是正在使用的料盘。
 	SlotInUse
 	// HumidityHigh 表示 AMS 湿度由正常变为过高。
 	HumidityHigh
@@ -39,8 +41,11 @@ type Event struct {
 	Percent Opt[int]
 	State   string
 	Tray    *Tray
-	// 以下字段只用于 Started 和 Ended。Preparing 表示还没开始打印就结束，此时 Percent 可能是上一个任务的。
-	Job       Job
+	// Idle 只用于 SlotEmptied，表示当时没有在打印。
+	Idle bool
+	// Job 是任务编号，用于 Started、Identified 和 Ended。
+	Job Job
+	// 以下字段只用于 Ended。Status 是最后一次包含槽位资料的状态，Preparing 表示还没开始打印就结束。
 	Status    *Status
 	Preparing bool
 }
@@ -50,6 +55,7 @@ const humidityThreshold = 20
 var milestones = []int{10, 20, 30, 40, 50, 60, 70, 80, 90, 99}
 
 // Apply 把一条消息合并到当前状态，返回新状态和变化。第一次收到消息时 current 为 nil。
+// 打印的开始和结束由 Print.Observe 判断。
 func Apply(current, update *Status) (*Status, []Event) {
 	next := update
 	if current != nil {
@@ -70,16 +76,13 @@ func Apply(current, update *Status) (*Status, []Event) {
 	if current == nil {
 		return next, append(events, Event{Kind: Changed})
 	}
-	events = append(events, printEvents(current, next)...)
+	if current.LayerNum.Is(0) && next.LayerNum.Is(1) {
+		events = append(events, Event{Kind: FirstLayer})
+	}
 	events = append(events, humidityEvents(current, next)...)
 	if sameRacks && current.UsesToolRack("", "") == next.UsesToolRack("", "") {
 		// 识别结果变化会改变槽位视图，但不代表真的卸料，此时不检查空槽
 		events = append(events, emptiedEvents(current, next)...)
-	}
-	if slot, ok := next.ActiveSlot(); ok {
-		if tray := next.Tray(slot); tray != nil {
-			events = append(events, Event{Kind: SlotInUse, Slot: slot, Tray: tray})
-		}
 	}
 	if current.McPercent.OK && next.McPercent.OK && slices.Contains(milestones, next.McPercent.V) && !slices.Contains(milestones, current.McPercent.V) {
 		events = append(events, Event{Kind: Milestone, Percent: next.McPercent})
@@ -98,41 +101,6 @@ func (s *Status) rackLayout() map[string]*Rack {
 		}
 	}
 	return layout
-}
-
-// Resume 比较断开前后的状态，找出期间开始和结束的打印。
-func Resume(last, next *Status) []Event { return printEvents(last, next) }
-
-func printEvents(current, next *Status) (events []Event) {
-	running := current.GcodeState.Is(StateRunning)
-	if (running || current.GcodeState.Is(StatePause)) && current.Job().differs(next.Job()) {
-		// 断线期间上一个任务已经结束，又开始了新任务
-		events = append(events, Event{Kind: Ended, Percent: current.McPercent, Job: current.Job(), Status: current})
-		if next.GcodeState.Is(StatePrepare) {
-			return events
-		}
-		events = append(events, Event{Kind: Started, Job: next.Job()})
-	}
-	if current.GcodeState.Is(StatePrepare) && next.GcodeState.Is(StateRunning) {
-		events = append(events, Event{Kind: Started, Job: next.Job()})
-	}
-	if running && next.GcodeState.Is(StatePause) {
-		events = append(events, Event{Kind: Paused})
-	}
-	if running && next.GcodeState.Is(StateFinish) {
-		events = append(events, Event{Kind: Finished})
-	}
-	if current.LayerNum.Is(0) && next.LayerNum.Is(1) {
-		events = append(events, Event{Kind: FirstLayer})
-	}
-	if (current.Printing() || current.GcodeState.Is(StatePause)) && (next.GcodeState.Is(StateFinish) || next.GcodeState.Is(StateFailed)) {
-		job := next.Job()
-		if len(job.IDs) == 0 {
-			job = current.Job() // 有的固件结束时会清空编号
-		}
-		events = append(events, Event{Kind: Ended, Percent: next.McPercent, State: next.GcodeState.V, Job: job, Preparing: current.GcodeState.Is(StatePrepare)})
-	}
-	return events
 }
 
 func humidityEvents(current, next *Status) (events []Event) {

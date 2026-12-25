@@ -1,6 +1,7 @@
 package task
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -40,6 +41,8 @@ type printInfo struct {
 	Previous []types.ID `json:"previous,omitzero"`
 	// Slots 是打印开始时的槽位绑定。
 	Slots []slotSpool `json:"bindings,omitzero"`
+	// Emptied 是打印途中取走的料盘，只包括没有出现在 usage.Slots 中的槽位。
+	Emptied []slotSpool `json:"emptied,omitzero"`
 	// Closed 表示打印已经结束，其他内容已移到结束事件中。
 	Closed bool `json:"closed,omitzero"`
 }
@@ -82,14 +85,15 @@ type settlement struct {
 	usage   *usage
 	// slots 是任务结束时槽位绑定的耗材。
 	slots bindings
-	// split 为 true 时，一卷用完后的部分由打印过程中续上的耗材分摊。
-	split bool
+	// split 为 true 时，一卷用完后的部分由打印过程中续上的耗材分摊。为空时使用当前的设置。
+	split *bool
 	// stale 表示没有及时处理，slots 可能已经不是当时的，优先使用开始打印时的耗材。
 	stale bool
 	// end 是看到任务结束的时间，不知道时为零值。
 	end time.Time
-	// eventID 不为 0 时，在同一事务中删除这个事件。
-	eventID types.ID
+	// trigger 是正在处理的事件，已被删除时不能再扣减。finish 表示结算后在同一事务中删除它。
+	trigger types.ID
+	finish  bool
 }
 
 // bindings 是槽位绑定的耗材，0 表示没有绑定，不存在的槽位没有对应的键。
@@ -105,10 +109,15 @@ func toBindings(slots []slotSpool) bindings {
 	return b
 }
 
-// settle 在一个事务中写入任务记录、扣减耗材并保存截图，返回写入的记录数。已经处理过的记录会跳过，因此可以重复执行。
-func (s *Service) settle(ctx context.Context, d settlement) (settled int, err error) {
-	if d.split, err = s.Settings.Enabled(ctx, settings.AutoReplenishSplitDeduction); err != nil {
-		return 0, err
+// settle 在一个事务中写入任务记录、扣减耗材并保存截图。
+// 已经处理过的记录和还没有用量的耗材会跳过，因此可以重复执行。
+func (s *Service) settle(ctx context.Context, d settlement) error {
+	if d.split == nil {
+		split, err := s.Settings.Enabled(ctx, settings.AutoReplenishSplitDeduction)
+		if err != nil {
+			return err
+		}
+		d.split = &split
 	}
 	if d.usage.Cover == nil {
 		url, err := s.uploadCover(ctx, d.task)
@@ -120,16 +129,23 @@ func (s *Service) settle(ctx context.Context, d settlement) (settled int, err er
 	}
 	s.settling.Lock()
 	defer s.settling.Unlock()
-	err = s.DB.InTx(ctx, func(tx *sqlx.Tx) error {
-		settled = 0
-		if d.eventID != 0 {
-			result, err := tx.ExecContext(ctx, "DELETE FROM printer_event WHERE id = ?", d.eventID)
-			if err != nil {
+	return s.DB.InTx(ctx, func(tx *sqlx.Tx) error {
+		if d.trigger != 0 {
+			if err := s.present(ctx, tx, d.trigger); err != nil {
 				return err
 			}
-			if count, err := result.RowsAffected(); err != nil || count == 0 {
-				return errors.Join(err, errGone)
+		}
+		if d.finish {
+			if err := deleteEvent(ctx, tx, d.trigger); err != nil {
+				return err
 			}
+		}
+		// 处理期间打印机可能已经解绑，或由别人重新绑定
+		var printerID types.ID
+		if err := tx.GetContext(ctx, &printerID, "SELECT id FROM printers WHERE id = ? AND user_id = ?"+s.DB.ForUpdate(), d.printer.ID, d.printer.UserID); errors.Is(err, sql.ErrNoRows) {
+			return errGone
+		} else if err != nil {
+			return err
 		}
 		if err := s.Records.LockOrders(ctx, tx, "task_id = ?", d.task.ID.V); err != nil {
 			return err
@@ -139,6 +155,9 @@ func (s *Service) settle(ctx context.Context, d settlement) (settled int, err er
 		}
 		orders := map[types.ID]bool{}
 		for _, filament := range filaments(d.task) {
+			if filament.Weight == nil {
+				continue
+			}
 			r, err := s.settleFilament(ctx, tx, &d, filament)
 			if err != nil {
 				return err
@@ -146,7 +165,6 @@ func (s *Service) settle(ctx context.Context, d settlement) (settled int, err er
 			if r == nil {
 				continue
 			}
-			settled++
 			if r.OrderID != nil {
 				orders[*r.OrderID] = true
 			}
@@ -158,12 +176,11 @@ func (s *Service) settle(ctx context.Context, d settlement) (settled int, err er
 		}
 		return nil
 	})
-	return settled, err
 }
 
 // settleFilament 处理任务中的一种耗材，已经处理过时返回 nil。
-func (s *Service) settleFilament(ctx context.Context, tx *sqlx.Tx, d *settlement, filament cloud.Filament) (*record.Record, error) {
-	taskID, ref := d.task.ID.V, filament.AMS.V
+func (s *Service) settleFilament(ctx context.Context, tx *sqlx.Tx, d *settlement, filament filament) (*record.Record, error) {
+	taskID, ref := d.task.ID.V, filament.Ref
 	r, err := s.Records.FindTask(ctx, tx, taskID, ref)
 	switch {
 	case err != nil:
@@ -188,16 +205,13 @@ func (s *Service) settleFilament(ctx context.Context, tx *sqlx.Tx, d *settlement
 
 	slot, _ := d.slot(ref)
 	spools := d.chain(slot, r)
-	var weight decimal.Decimal
-	if filament.Weight.OK {
-		percent := d.percent
-		if len(d.task.AMSDetailMapping) > 1 && percent > 70 {
-			percent = 100 // 多色打印换料浪费多，后期失败也按全部用量计算
-		}
-		r.TaskWeight = &types.Decimal{Decimal: decimal.NewFromFloat(filament.Weight.V)}
-		weight = portion(r.TaskWeight.Decimal, percent)
-		r.ActualWeight = &types.Decimal{Decimal: weight}
+	percent := d.percent
+	if len(d.task.AMSDetailMapping) > 1 && percent > 70 {
+		percent = 100 // 多色打印换料浪费多，后期失败也按全部用量计算
 	}
+	r.TaskWeight = &types.Decimal{Decimal: *filament.Weight}
+	r.ActualWeight = &types.Decimal{Decimal: portion(*filament.Weight, percent)}
+	r.SpoolID = nil // 只有真正扣减了的才算在这一卷上，否则删除记录时会多退
 	if spools[0] == 0 {
 		slog.Warn("槽位没有绑定耗材，只保存任务记录", "taskId", taskID, "amsRef", ref)
 	} else {
@@ -205,12 +219,12 @@ func (s *Service) settleFilament(ctx context.Context, tx *sqlx.Tx, d *settlement
 		if err != nil {
 			return nil, err
 		}
-		if selected != nil {
+		if selected == nil {
+			slog.Warn("使用的耗材已删除，只保存任务记录", "taskId", taskID, "amsRef", ref, "spoolId", spools[0])
+		} else {
 			r.SpoolID = &selected.ID
-			if filament.Weight.OK {
-				if err := s.deduct(ctx, tx, d, r, selected, spools[1:]); err != nil {
-					return nil, err
-				}
+			if err := s.deduct(ctx, tx, d, r, selected, spools[1:]); err != nil {
+				return nil, err
 			}
 		}
 	}
@@ -249,7 +263,7 @@ func (d *settlement) slot(ref int) (boundSlot, bool) {
 func (d *settlement) chain(slot boundSlot, r *record.Record) []types.ID {
 	slots, first := d.usage.Slots, -1
 	for i, used := range slots {
-		if used.AMS == slot.AMS && used.Slot == slot.Slot && (first < 0 || !d.split) {
+		if used.AMS == slot.AMS && used.Slot == slot.Slot && (first < 0 || !*d.split) {
 			first = i // 不拆分时全部计入最后用的那一卷
 		}
 	}
@@ -259,17 +273,20 @@ func (d *settlement) chain(slot boundSlot, r *record.Record) []types.ID {
 		spool = *r.SpoolID
 	case first >= 0:
 		spool = d.spool(slots[first])
-	case d.slots[slot] != 0:
-		spool = d.slots[slot]
 	default:
-		spool = spoolIn(d.usage.printInfo.Slots, slot.AMS, slot.Slot)
+		// 没有收到使用槽位的消息
+		used := usedSlot{AMS: slot.AMS, Slot: slot.Slot}
+		if i := slices.IndexFunc(d.usage.Emptied, func(s slotSpool) bool { return s.AMS == slot.AMS && s.Slot == slot.Slot }); i >= 0 {
+			used.Emptied, used.SpoolID = true, d.usage.Emptied[i].SpoolID
+		}
+		spool = d.spool(used)
 	}
 	if spool == 0 && r.SpoolID != nil {
 		// 打印途中料盘用完或被取走，槽位已解除绑定，仍然扣减开始打印时的耗材
 		spool = *r.SpoolID
 	}
 	spools := []types.ID{spool}
-	if !d.split || first < 0 {
+	if !*d.split || first < 0 {
 		return spools
 	}
 	current := d.tray(slots[first])
@@ -286,20 +303,23 @@ func (d *settlement) chain(slot boundSlot, r *record.Record) []types.ID {
 
 // spool 返回打印中用过的槽位当时装的是哪一卷。料盘没有取走时以结束时的绑定为准，用户可能在打印途中才绑定或更正。
 func (d *settlement) spool(used usedSlot) types.ID {
-	if used.Emptied && used.SpoolID != 0 {
-		return used.SpoolID
+	started, last := spoolIn(d.usage.printInfo.Slots, used.AMS, used.Slot), d.slots[boundSlot{used.AMS, used.Slot}]
+	switch {
+	case used.Emptied:
+		return cmp.Or(used.SpoolID, started) // 之后绑定的是另一卷
+	case d.stale:
+		return cmp.Or(used.SpoolID, started, last)
 	}
-	for _, spool := range []types.ID{d.slots[boundSlot{used.AMS, used.Slot}], used.SpoolID} {
-		if spool != 0 {
-			return spool
-		}
-	}
-	return spoolIn(d.usage.printInfo.Slots, used.AMS, used.Slot)
+	return cmp.Or(last, used.SpoolID, started)
 }
 
+// maxTitle 是使用记录中标题的长度上限。
+const maxTitle = 200
+
 func newRecord(p *printer.Printer, t *cloud.Task, ref int) *record.Record {
+	title := []rune(t.DisplayTitle())
 	r := &record.Record{UserID: p.UserID, TaskID: new(t.ID.V), DeviceID: &p.DeviceID, AMSRef: &ref,
-		Title: new(t.DisplayTitle()), Status: record.StatusPrinting}
+		Title: new(string(title[:min(len(title), maxTitle)])), Status: record.StatusPrinting}
 	if start, err := time.Parse(time.RFC3339, t.StartTime.V); err == nil {
 		r.StartTime = &types.Time{Time: start}
 	}
@@ -349,7 +369,7 @@ func (s *Service) deduct(ctx context.Context, tx *sqlx.Tx, d *settlement, r *rec
 	left := r.ActualWeight.Decimal
 	take := func(item *stock) (decimal.Decimal, error) {
 		part := left
-		if d.split && item.Net != nil {
+		if *d.split && item.Net != nil {
 			part = decimal.Min(left, decimal.Max(item.Net.Sub(item.used()), decimal.Zero))
 		}
 		left = left.Sub(part)
@@ -375,13 +395,13 @@ func (s *Service) deduct(ctx context.Context, tx *sqlx.Tx, d *settlement, r *rec
 		if err != nil {
 			return err
 		}
-		if err := s.saveExtra(ctx, tx, r, &item.ID, part, "自动续料"); err != nil {
+		if err := s.saveExtra(ctx, tx, r, &item.ID, part, record.AutoRefill); err != nil {
 			return err
 		}
 	}
 	if left.IsPositive() {
 		// 不知道续的是哪一卷。记录不绑定耗材，由用户在使用记录中选择
-		return s.saveExtra(ctx, tx, r, nil, left, "手动续料")
+		return s.saveExtra(ctx, tx, r, nil, left, record.ManualRefill)
 	}
 	return nil
 }
@@ -407,7 +427,7 @@ func (t tray) same(other tray) bool {
 // saveExtra 为 task 的续料单独保存一条记录，归属同一个订单。
 func (s *Service) saveExtra(ctx context.Context, tx *sqlx.Tx, task *record.Record, spoolID *types.ID, weight decimal.Decimal, title string) error {
 	used := &types.Decimal{Decimal: weight}
-	r := &record.Record{UserID: task.UserID, SpoolID: spoolID, Title: &title, Status: record.StatusSuccess, PrintProgress: new(100),
+	r := &record.Record{UserID: task.UserID, SpoolID: spoolID, Title: &title, Status: task.Status, PrintProgress: task.PrintProgress,
 		TaskWeight: used, ActualWeight: used, StartTime: task.EndTime, EndTime: task.EndTime, OrderID: task.OrderID}
 	if err := s.Records.FillCost(ctx, tx, r); err != nil {
 		return err
@@ -431,22 +451,22 @@ func (s *Service) saveSnapshots(ctx context.Context, tx *sqlx.Tx, recordID types
 }
 
 // saveStart 在任务开始时建立记录，状态为正在打印。已有的记录不变。
-func (s *Service) saveStart(ctx context.Context, p *printer.Printer, t *cloud.Task, status *bambu.Status, slots bindings) error {
+func (s *Service) saveStart(p *printer.Printer, e *event, t *cloud.Task, status *bambu.Status, slots bindings) error {
 	d := settlement{printer: p, status: status}
-	return s.DB.InTx(ctx, func(tx *sqlx.Tx) error {
+	return s.update(e, func(tx *sqlx.Tx) error {
 		for _, filament := range filaments(t) {
-			existing, err := s.Records.FindTask(ctx, tx, t.ID.V, filament.AMS.V)
+			existing, err := s.Records.FindTask(s.ctx, tx, t.ID.V, filament.Ref)
 			if err != nil {
 				return err
 			}
 			if existing != nil {
 				continue
 			}
-			r := newRecord(p, t, filament.AMS.V)
-			if slot, ok := d.slot(filament.AMS.V); ok && slots[slot] != 0 {
+			r := newRecord(p, t, filament.Ref)
+			if slot, ok := d.slot(filament.Ref); ok && slots[slot] != 0 {
 				r.SpoolID = new(slots[slot])
 			}
-			if err := s.Records.Save(ctx, tx, r); err != nil {
+			if err := s.Records.Save(s.ctx, tx, r); err != nil {
 				return err
 			}
 		}

@@ -4345,6 +4345,16 @@
     "path": "/api/bambu/tasks/handle/MOCKP1S",
     "body": {
       "id": 3003
+    },
+    "deviation": "Java 版没有扣减任何耗材却返回成功",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 50000,
+        "data": null,
+        "message": "拓竹云中还没有这个任务完整的耗材用量，请稍后再试"
+      }
     }
   },
   {

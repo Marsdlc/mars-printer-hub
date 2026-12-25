@@ -16,6 +16,12 @@ const (
 	StatusPrinting = 4
 )
 
+// 打印途中续料的记录标题。ManualRefill 表示不知道续的是哪一卷，由用户选择。
+const (
+	AutoRefill   = "自动续料"
+	ManualRefill = "手动续料"
+)
+
 // Record 是一条耗材使用记录。多色任务用任务 ID 和 AMS 槽位区分。
 type Record struct {
 	ID               types.ID       `db:"id" json:"id"`

@@ -349,6 +349,16 @@ func TestMissedPrintsAreDetected(t *testing.T) {
 		{"正常结束", nil, []string{finished, finished}, "[ended:FINISH:100:101]"},
 		{"刷新连接", func(_ context.Context, tr *tracker) *tracker { tr.reset(id); return tr },
 			[]string{`{"print":{"bed_temper":60}}`, finished, finished}, "[ended:FINISH:100:101]"},
+		{"刷新后先收到槽位再断电", func(ctx context.Context, tr *tracker) *tracker {
+			tr.reset(id)
+			tr.handle(ctx, id, []byte(`{"print":{"ams":{"tray_now":"0","ams":[{"id":"0","tray":[{"id":"0","tray_type":"PLA"}]}]}}}`))
+			tr.handle(ctx, id, []byte(`{"print":{"bed_temper":60}}`))
+			return nil
+		}, []string{finished}, "[ended:FINISH:100:101]"},
+		{"从没有打印信息的版本升级", func(_ context.Context, tr *tracker) *tracker {
+			tr.db.MustExec("UPDATE printer_status SET print = NULL")
+			return nil
+		}, []string{finished}, "[ended:FINISH:100:101]"},
 		{"刷新后重启", func(ctx context.Context, tr *tracker) *tracker {
 			tr.reset(id)
 			tr.handle(ctx, id, []byte(`{"print":{"bed_temper":60}}`))

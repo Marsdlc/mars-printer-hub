@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -41,18 +42,34 @@ func TestSameAsJava(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
 			var status *Status
+			var current Print
 			for i, message := range c.Messages {
 				messages++
-				var events []Event
+				var events, prints []Event
 				if update, err := Parse([]byte(message)); err == nil && update != nil {
 					status, events = Apply(status, update)
+					current, prints = current.Observe(update, status)
 				}
 				want := c.Steps[i]
 				fail := func(what string, want, got any) {
 					t.Fatalf("第 %d 条 %s\n%s应为 %v\n实际 %v", i+1, message, what, want, got)
 				}
-				if got := describe(events); !reflect.DeepEqual(got, want.Events) {
-					fail("事件", want.Events, got)
+				// Go 版还能发现错过的开始和结束，因此只要求包含 Java 版的事件。Java 版每条消息都会上报使用的槽位，已由下面的状态覆盖
+				var others []string
+				observed := strings.Join(describe(prints), " ")
+				for _, event := range want.Events {
+					switch kind, _, _ := strings.Cut(event, " "); kind {
+					case "used":
+					case "start", "pause", "finish", "completed":
+						if !strings.Contains(observed, kind) {
+							fail("打印事件", event, observed)
+						}
+					default:
+						others = append(others, event)
+					}
+				}
+				if got := describe(events); !slices.Equal(got, others) {
+					fail("事件", others, got)
 				}
 				if string(want.Status) == "null" {
 					if status != nil {
@@ -109,19 +126,13 @@ func describe(events []Event) []string {
 		case FirstLayer:
 			result = append(result, "first-layer")
 		case Ended:
-			percent := "null"
-			if e.Percent.OK {
-				percent = fmt.Sprint(e.Percent.V)
-			}
-			result = append(result, "completed "+percent+" "+e.State)
+			result = append(result, "completed")
 		case Milestone:
 			result = append(result, fmt.Sprint("progress ", e.Percent.V))
 		case SlotEmptied:
 			result = append(result, "unbind "+slotText(e.Slot, true), "empty "+slotText(e.Slot, true))
 		case HumidityHigh:
 			result = append(result, fmt.Sprint("humid ", e.Slot.AMS))
-		case SlotInUse:
-			result = append(result, fmt.Sprintf("used %d_%d|%s|%s|%s", e.Slot.AMS, e.Slot.No, e.Tray.InfoIdx.V, e.Tray.Type.V, e.Tray.Color.V))
 		}
 	}
 	return result

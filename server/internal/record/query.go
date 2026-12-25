@@ -91,6 +91,10 @@ func (s *Store) views(ctx context.Context, records []Record, includeSpool bool) 
 }
 
 const base = " FROM spool_used_records WHERE user_id=? AND is_delete=0"
+
+// billable 比 base 多了随整卷耗材一起删除的记录：删除时两者的 update_time 相同。这些耗材确实用掉了，仍要计入订单成本。
+const billable = ` FROM spool_used_records WHERE user_id=? AND (is_delete=0 OR EXISTS (SELECT 1 FROM spools s
+	WHERE s.id=spool_used_records.spool_id AND s.is_delete=1 AND s.update_time=spool_used_records.update_time))`
 const newest = " ORDER BY create_time DESC,id DESC"
 
 func (s *Store) list(ctx context.Context, where string, args []any, limit string, include bool) ([]view, error) {

@@ -48,6 +48,8 @@ func FindModel(code string) *Model {
 
 // 打印状态。
 const (
+	StateIdle    = "IDLE"
+	StateSlicing = "SLICING"
 	StatePrepare = "PREPARE"
 	StateRunning = "RUNNING"
 	StatePause   = "PAUSE"

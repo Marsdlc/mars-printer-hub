@@ -1,7 +1,6 @@
 package task
 
 import (
-	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -12,6 +11,8 @@ import (
 	"runtime/debug"
 	"slices"
 	"time"
+
+	"github.com/jmoiron/sqlx"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/bambu"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
@@ -27,6 +28,8 @@ const (
 	noticeLifetime   = 10 * time.Minute
 	snapshotLifetime = 2 * time.Minute
 	databaseRetry    = 30 * time.Second
+	// 与扣减有关的信息保存失败时，最多重试这么多次
+	maxAttempts = 10
 )
 
 // errGone 表示处理期间事件已被删除，例如打印机已解绑，不再继续。
@@ -38,6 +41,7 @@ const (
 	kindPaused      = "paused"
 	kindFinished    = "finished"
 	kindEnded       = "ended"
+	kindIdentified  = "identified"
 	kindFirstLayer  = "first_layer"
 	kindMilestone   = "milestone"
 	kindSlotEmptied = "slot_emptied"
@@ -48,7 +52,7 @@ const (
 )
 
 var kinds = map[bambu.Kind]string{
-	bambu.Started: kindStarted, bambu.Paused: kindPaused, bambu.Finished: kindFinished, bambu.Ended: kindEnded, bambu.FirstLayer: kindFirstLayer,
+	bambu.Started: kindStarted, bambu.Paused: kindPaused, bambu.Finished: kindFinished, bambu.Ended: kindEnded, bambu.Identified: kindIdentified, bambu.FirstLayer: kindFirstLayer,
 	bambu.Milestone: kindMilestone, bambu.SlotEmptied: kindSlotEmptied, bambu.SlotInUse: kindSlotInUse, bambu.HumidityHigh: kindHumidity,
 }
 
@@ -70,6 +74,8 @@ type eventData struct {
 	Slot    int   `json:"slot,omitzero"`
 	Percent int   `json:"percent,omitzero"`
 	Tray    *tray `json:"tray,omitzero"`
+	// Idle 表示取走料盘时没有在打印。
+	Idle bool `json:"idle,omitzero"`
 	// SpoolID 是事件发生时槽位绑定的耗材，Slots 是打印开始时所有槽位的绑定。
 	SpoolID types.ID    `json:"spoolId,omitzero"`
 	Slots   []slotSpool `json:"slots,omitzero"`
@@ -82,6 +88,8 @@ type slotSpool struct {
 	AMS     int      `json:"ams" db:"ams_no"`
 	Slot    int      `json:"slot" db:"slot_no"`
 	SpoolID types.ID `json:"spoolId" db:"spool_id"`
+	// changed 是绑定最后一次改动的时间，只在保存事件时使用。
+	changed time.Time
 }
 
 // Observed 是一条消息带来的事件。Since 是上一次收到消息的时间。
@@ -109,32 +117,29 @@ func Handles(kind bambu.Kind) bool { return kinds[kind] != "" }
 func (s *Service) Record(ctx context.Context, q database.Querier, deviceID string, observed []Observed) error {
 	var slots []slotSpool
 	for _, o := range observed {
-		events := o.Events
-		if !slices.ContainsFunc(events, func(e bambu.Event) bool { return e.Kind == bambu.Started }) {
-			// 同一条消息里既用了新槽位又结束，这个槽位属于刚结束的任务，要先处理
-			events = slices.Clone(events)
-			slices.SortStableFunc(events, func(a, b bambu.Event) int { return cmp.Compare(priority(a), priority(b)) })
-		}
-		for _, e := range events {
+		for _, e := range o.Events {
 			if slots == nil {
 				var err error
 				if slots, err = boundSpools(ctx, q, deviceID); err != nil {
 					return err
 				}
 			}
+			since := o.Since
+			if since.IsZero() {
+				since = o.Time
+			}
 			data := eventData{AMS: e.Slot.AMS, Slot: e.Slot.No, Percent: e.Percent.V}
 			switch e.Kind {
 			case bambu.SlotInUse:
-				if e.Tray.Presence() == bambu.Empty {
-					continue // 料盘用完后，切换到下一个槽位之前
-				}
-				data.Tray, data.SpoolID = new(newTray(e.Tray)), spoolIn(slots, data.AMS, data.Slot)
+				data.Tray, data.SpoolID = new(newTray(e.Tray)), spoolIn(boundAt(slots, o.Time), data.AMS, data.Slot)
 			case bambu.SlotEmptied:
-				data.SpoolID = spoolIn(slots, data.AMS, data.Slot)
+				data.Idle, data.SpoolID = e.Idle, spoolIn(boundAt(slots, since), data.AMS, data.Slot)
 			case bambu.Started:
-				data.Job, data.Slots = e.Job, slots
+				data.Job, data.Slots = e.Job, boundAt(slots, o.Time)
+			case bambu.Identified:
+				data.Job = e.Job
 			case bambu.Ended:
-				data.Ended = &endedData{Status: o.Status, State: e.State, Percent: e.Percent, Job: e.Job, Slots: slots}
+				data.Ended = &endedData{Status: o.Status, State: e.State, Percent: e.Percent, Job: e.Job, Slots: boundAt(slots, since)}
 				if e.Status != nil {
 					data.Ended.Status = e.Status
 				}
@@ -153,19 +158,34 @@ func (s *Service) Record(ctx context.Context, q database.Querier, deviceID strin
 	return nil
 }
 
-func priority(e bambu.Event) int {
-	if e.Kind == bambu.SlotInUse {
-		return 0
-	}
-	return 1
-}
-
 // boundSpools 返回打印机所有槽位当前绑定的耗材，没有槽位时返回空列表。
 func boundSpools(ctx context.Context, q database.Querier, deviceID string) ([]slotSpool, error) {
-	slots := []slotSpool{}
-	err := q.SelectContext(ctx, &slots, `SELECT a.ams_no, s.slot_no, COALESCE(s.spool_id, 0) AS spool_id FROM ams_slots s
-		JOIN ams a ON a.id = s.ams_id JOIN printers p ON p.id = a.printer_id WHERE p.device_id = ? ORDER BY a.ams_no, s.slot_no`, deviceID)
-	return slots, err
+	var rows []struct {
+		slotSpool
+		Changed types.Time `db:"update_time"`
+	}
+	if err := q.SelectContext(ctx, &rows, `SELECT a.ams_no, s.slot_no, COALESCE(s.spool_id, 0) AS spool_id, s.update_time FROM ams_slots s
+		JOIN ams a ON a.id = s.ams_id JOIN printers p ON p.id = a.printer_id WHERE p.device_id = ? ORDER BY a.ams_no, s.slot_no`, deviceID); err != nil {
+		return nil, err
+	}
+	slots := make([]slotSpool, len(rows))
+	for i, row := range rows {
+		slots[i] = row.slotSpool
+		slots[i].changed = row.Changed.Time
+	}
+	return slots, nil
+}
+
+// boundAt 返回 at 时的绑定。之后改过的槽位不知道当时是哪一卷，记为 0，例如断线期间结束了任务又换了耗材。
+func boundAt(slots []slotSpool, at time.Time) []slotSpool {
+	slots, now := slices.Clone(slots), time.Now()
+	for i := range slots {
+		// MySQL 的这个字段只精确到秒。时间在将来说明数据库的时区不同，不能用来判断
+		if changed := slots[i].changed; changed.After(at.Add(time.Second)) && !changed.After(now.Add(time.Minute)) {
+			slots[i].SpoolID = 0
+		}
+	}
+	return slots
 }
 
 func spoolIn(slots []slotSpool, ams, slot int) types.ID {
@@ -225,7 +245,8 @@ func (s *Service) process(deviceID string) (time.Duration, error) {
 	return max(time.Until(next[0].Time), time.Millisecond), nil
 }
 
-// handle 处理一个事件并删除它。结束事件和 kindRegister 失败时稍后重试，其他事件失败时只记录日志。
+// handle 处理一个事件并删除它。结算和 kindRegister 失败时稍后重试，其间继续处理后面的事件。
+// 返回错误时事件都还在，必须先处理完这一个：它保存的信息会影响扣减，不能被后面的打印覆盖。
 func (s *Service) handle(e *event) error {
 	var data eventData
 	err := jsonv2.Unmarshal(e.Data, &data)
@@ -240,12 +261,51 @@ func (s *Service) handle(e *event) error {
 	switch {
 	case s.ctx.Err() != nil, errors.Is(err, errGone):
 		return nil
+	case err != nil && e.Attempts < maxAttempts && e.collects() && (data.Ended == nil || data.Ended.Usage == nil):
+		if _, failed := s.DB.ExecContext(s.ctx, "UPDATE printer_event SET attempts = attempts + 1 WHERE id = ?", e.ID); failed != nil {
+			return failed
+		}
+		return err
 	case err != nil && (data.Ended != nil || e.Kind == kindRegister):
 		return s.retry(e, err)
 	case err != nil:
 		slog.Error("处理打印机事件失败", "deviceId", e.DeviceID, "event", e.Kind, "error", err)
 	}
 	return deleteEvent(s.ctx, s.DB, e.ID)
+}
+
+// collects 判断事件中有扣减需要的信息。
+func (e *event) collects() bool {
+	switch e.Kind {
+	case kindStarted, kindIdentified, kindSlotInUse, kindSlotEmptied, kindEnded:
+		return true
+	}
+	return false
+}
+
+// collected 判断结束事件已经收集完打印信息，正在查询拓竹云。
+func (e *event) collected() bool {
+	var data eventData
+	return e.Kind == kindEnded && jsonv2.Unmarshal(e.Data, &data) == nil && data.Ended != nil && data.Ended.Usage != nil
+}
+
+// update 在事务中保存处理结果。解绑打印机会删除它的事件，此时返回 errGone，不能再写入。
+func (s *Service) update(e *event, save func(tx *sqlx.Tx) error) error {
+	return s.DB.InTx(s.ctx, func(tx *sqlx.Tx) error {
+		if err := s.present(s.ctx, tx, e.ID); err != nil {
+			return err
+		}
+		return save(tx)
+	})
+}
+
+// present 锁定事件，已删除时返回 errGone。
+func (s *Service) present(ctx context.Context, tx *sqlx.Tx, id types.ID) error {
+	err := tx.GetContext(ctx, &id, "SELECT id FROM printer_event WHERE id = ?"+s.DB.ForUpdate(), id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errGone
+	}
+	return err
 }
 
 // recovered 避免一个有问题的事件让程序反复崩溃。
@@ -268,18 +328,19 @@ func (s *Service) dispatch(e *event, data eventData) error {
 	switch e.Kind {
 	case kindStarted:
 		return s.started(p, e, data)
+	case kindIdentified:
+		return s.identified(e, data.Job)
 	case kindRegister:
 		return s.register(p, e)
 	case kindSlotInUse:
-		return s.useSlot(e.DeviceID, data)
+		return s.useSlot(e, data)
 	case kindMilestone:
 		if age < snapshotLifetime && s.Intranet {
-			return s.snapshot(p, data.Percent)
+			return s.snapshot(p, e, data.Percent)
 		}
 		return nil
-	}
-	if e.Kind == kindSlotEmptied {
-		if err := s.emptySlot(e.DeviceID, data); err != nil {
+	case kindSlotEmptied:
+		if err := s.emptySlot(e, data); err != nil {
 			return err
 		}
 	}
@@ -288,7 +349,7 @@ func (s *Service) dispatch(e *event, data eventData) error {
 	}
 	switch e.Kind {
 	case kindFirstLayer, kindCover:
-		return s.refreshCover(p, e.Kind == kindFirstLayer)
+		return s.refreshCover(p, e)
 	case kindPaused:
 		s.notice(p, notify.Paused(p.Name))
 	case kindFinished:
@@ -296,7 +357,9 @@ func (s *Service) dispatch(e *event, data eventData) error {
 	case kindHumidity:
 		s.notice(p, notify.HumidityHigh(p.Name, data.AMS))
 	case kindSlotEmptied:
-		return s.slotEmptied(p, data.AMS, data.Slot)
+		if err := s.slotEmptied(p, data.AMS, data.Slot); err != nil {
+			slog.Error("自动解绑槽位失败", "deviceId", p.DeviceID, "error", err)
+		}
 	}
 	return nil
 }
@@ -368,7 +431,7 @@ func loadPrint(ctx context.Context, q database.Querier, deviceID string) (*usage
 	if err != nil {
 		return nil, err
 	}
-	u := &usage{Cover: row.CoverURL, Started: row.StartTime}
+	u := &usage{Cover: row.CoverURL, Started: row.StartTime, printInfo: printInfo{Closed: row.Info == nil}} // 以前的版本没有保存 info，不知道有没有结束
 	if row.Info != nil {
 		err = json.Unmarshal(row.Info, &u.printInfo)
 	}
@@ -400,36 +463,65 @@ func (s *Service) savePrint(ctx context.Context, q database.Querier, deviceID st
 	return err
 }
 
-// changePrint 修改本次打印的信息。只能由该打印机的后台处理调用，因此不需要加锁。
-func (s *Service) changePrint(deviceID string, change func(u *usage)) error {
-	u, err := loadPrint(s.ctx, s.DB, deviceID)
-	if err != nil {
-		return err
-	}
-	change(u)
-	return s.savePrint(s.ctx, s.DB, deviceID, u)
+// changePrint 在处理事件 e 时修改本次打印的信息。只能由该打印机的后台处理调用。
+func (s *Service) changePrint(e *event, change func(u *usage)) error {
+	return s.update(e, func(tx *sqlx.Tx) error {
+		u, err := loadPrint(s.ctx, tx, e.DeviceID)
+		if err != nil {
+			return err
+		}
+		change(u)
+		return s.savePrint(s.ctx, tx, e.DeviceID, u)
+	})
+}
+
+// identified 补上打印开始之后才收到的任务编号，并重新查找任务。之前按时间猜的可能是另一个任务。
+func (s *Service) identified(e *event, job bambu.Job) error {
+	return s.update(e, func(tx *sqlx.Tx) error {
+		u, err := loadPrint(s.ctx, tx, e.DeviceID)
+		if err != nil || u.Closed {
+			return err
+		}
+		u.Job = job
+		if err := s.savePrint(s.ctx, tx, e.DeviceID, u); err != nil || u.Started == nil {
+			return err
+		}
+		return s.registerLater(tx, e.DeviceID, u.Started.Time)
+	})
 }
 
 // useSlot 记录正在使用的槽位。按最后使用时间排序，续料时据此判断后来换到了哪个槽位。
-func (s *Service) useSlot(deviceID string, data eventData) error {
+func (s *Service) useSlot(e *event, data eventData) error {
 	if data.Tray == nil {
 		return nil
 	}
-	return s.changePrint(deviceID, func(u *usage) {
+	return s.changePrint(e, func(u *usage) {
 		u.use(usedSlot{AMS: data.AMS, Slot: data.Slot, Tray: *data.Tray, SpoolID: data.SpoolID})
 	})
 }
 
-// emptySlot 记下用过的槽位已取走料盘，之后绑定到这个槽位的是另一卷耗材。
-func (s *Service) emptySlot(deviceID string, data eventData) error {
-	return s.changePrint(deviceID, func(u *usage) {
+// emptySlot 记下打印途中取走的料盘，之后绑定到这个槽位的是另一卷耗材。
+func (s *Service) emptySlot(e *event, data eventData) error {
+	if data.Idle {
+		return nil
+	}
+	return s.changePrint(e, func(u *usage) {
+		seen := false
 		for i := range u.Slots {
-			if used := &u.Slots[i]; used.AMS == data.AMS && used.Slot == data.Slot && !used.Emptied {
+			used := &u.Slots[i]
+			if used.AMS != data.AMS || used.Slot != data.Slot {
+				continue
+			}
+			seen = true
+			if !used.Emptied {
 				used.Emptied = true
 				if data.SpoolID != 0 {
 					used.SpoolID = data.SpoolID
 				}
 			}
+		}
+		if !seen && !slices.ContainsFunc(u.Emptied, func(s slotSpool) bool { return s.AMS == data.AMS && s.Slot == data.Slot }) {
+			u.Emptied = append(u.Emptied, slotSpool{AMS: data.AMS, Slot: data.Slot, SpoolID: data.SpoolID})
 		}
 	})
 }

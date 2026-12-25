@@ -71,12 +71,21 @@ func FindOwned(ctx context.Context, db database.Querier, userID types.ID, ids []
 	return find(ctx, db, &userID, unique)
 }
 
+// Prices 返回用户的耗材，包括已删除的，用来计算以前的成本。
+func Prices(ctx context.Context, db database.Querier, userID types.ID, ids []types.ID) (map[types.ID]*Spool, error) {
+	return query(ctx, db, "1 = 1", &userID, ids)
+}
+
 func find(ctx context.Context, db database.Querier, userID *types.ID, ids []types.ID) (map[types.ID]*Spool, error) {
+	return query(ctx, db, "is_delete = 0", userID, ids)
+}
+
+func query(ctx context.Context, db database.Querier, where string, userID *types.ID, ids []types.ID) (map[types.ID]*Spool, error) {
 	found := map[types.ID]*Spool{}
 	if len(ids) == 0 {
 		return found, nil
 	}
-	query, args, err := sqlx.In("SELECT "+columns+" FROM spools WHERE is_delete = 0 AND id IN (?)", ids)
+	query, args, err := sqlx.In("SELECT "+columns+" FROM spools WHERE "+where+" AND id IN (?)", ids)
 	if err != nil {
 		return nil, err
 	}

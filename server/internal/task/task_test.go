@@ -46,9 +46,13 @@ type world struct {
 	messages []notify.Message
 	lights   []bool
 	uploads  []string
+	// last 是上一次收到消息的时间，零值表示刚刚
+	last time.Time
+	// print 只在 printed 中使用
+	print bambu.Print
 }
 
-func (w *world) Tasks(_ context.Context, _ *user.User, deviceID string, _ int) ([]*cloud.Task, error) {
+func (w *world) Tasks(_ context.Context, _ *user.User, deviceID string, limit int) ([]*cloud.Task, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.calls++
@@ -64,7 +68,7 @@ func (w *world) Tasks(_ context.Context, _ *user.User, deviceID string, _ int) (
 		}
 	}
 	slices.SortStableFunc(tasks, func(a, b *cloud.Task) int { return b.Started().Compare(a.Started()) })
-	return tasks, nil
+	return tasks[:min(limit, len(tasks))], nil
 }
 
 func (w *world) TaskByID(_ context.Context, _ *user.User, taskID int64) (*cloud.Task, error) {
@@ -146,7 +150,7 @@ func (w *world) start() *Service {
 
 func (w *world) record(s *Service, events ...bambu.Event) {
 	w.t.Helper()
-	observed := []Observed{{Status: w.status, Time: time.Now(), Events: events}}
+	observed := []Observed{{Status: w.status, Time: time.Now(), Since: w.last, Events: events}}
 	if err := w.db.InTx(w.t.Context(), func(tx *sqlx.Tx) error { return s.Record(w.t.Context(), tx, id, observed) }); err != nil {
 		w.t.Fatal(err)
 	}
@@ -160,10 +164,12 @@ func (w *world) flags(json string) {
 	}
 }
 
-// done 等待所有事件处理完。
+// done 等待所有事件处理完。查找正在打印的任务可能要重试很久，只等第一次。
 func (w *world) done() {
 	w.t.Helper()
-	w.eventually("处理完所有事件", func() bool { return w.count("SELECT COUNT(*) FROM printer_event") == 0 })
+	w.eventually("处理完所有事件", func() bool {
+		return w.count("SELECT COUNT(*) FROM printer_event WHERE kind <> 'register' OR attempts = 0") == 0
+	})
 }
 
 func (w *world) eventually(what string, condition func() bool) {
@@ -225,7 +231,7 @@ func TestRepeatedEndDeductsOnce(t *testing.T) {
 	each(t, func(t *testing.T, w *world) {
 		w.tasks = []*cloud.Task{printing(1, 10)}
 		s := w.start()
-		w.record(s, started, ended(100), ended(100))
+		w.record(s, withJob(started, 1), withJob(ended(100), 1), withJob(ended(100), 1))
 		w.done()
 		w.used("10", "0", "0")
 		if w.count("SELECT COUNT(*) FROM spool_used_records WHERE status = 2") != 1 {
@@ -313,6 +319,8 @@ func TestLocalPrintDoesNotDeductPreviousTask(t *testing.T) {
 		s := w.start()
 		local := bambu.Job{Local: true}
 		w.record(s, bambu.Event{Kind: bambu.Started, Job: local}, bambu.Event{Kind: bambu.Ended, State: bambu.StateFinish, Percent: bambu.Some(100), Job: local})
+		w.retried()
+		w.age(patience + time.Minute)
 		w.done()
 		w.used("0", "0", "0")
 		if w.count("SELECT COUNT(*) FROM spool_used_records") != 0 {
