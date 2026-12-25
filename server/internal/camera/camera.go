@@ -28,11 +28,9 @@ const (
 
 	defaultSegmentDuration = 1
 	defaultPlaylistSize    = 3
-	defaultStartupProbe    = 3 * time.Second
-	defaultReadyTimeout    = 10 * time.Second
+	defaultReadyTimeout    = 15 * time.Second
 	defaultStallTimeout    = 8 * time.Second
 	defaultIdleTimeout     = 15 * time.Second
-	defaultCleanupDelay    = 2 * time.Second
 	defaultWatchdogTick    = 2 * time.Second
 	defaultFrameInterval   = 2 * time.Second
 	defaultSwitchTimeout   = 6 * time.Second
@@ -70,11 +68,9 @@ type Service struct {
 	rtspPort        int
 	segmentDuration int
 	playlistSize    int
-	startupProbe    time.Duration
 	readyTimeout    time.Duration
 	stallTimeout    time.Duration
 	idleTimeout     time.Duration
-	cleanupDelay    time.Duration
 	watchdogTick    time.Duration
 	frameInterval   time.Duration
 	switchTimeout   time.Duration
@@ -85,9 +81,11 @@ type Service struct {
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
 
-	hlsMu       sync.Mutex
-	hlsStreams  map[string]*hlsStream
-	generations map[string]uint64
+	hlsMu      sync.Mutex
+	hlsStreams map[string]*hlsStream
+	generation uint64
+	// transcode 记录需要转码的视频源，键是地址，只保存在内存中。
+	transcode map[string]bool
 
 	mjpegMu       sync.Mutex
 	mjpegHubs     map[string]*mjpegHub
@@ -106,11 +104,9 @@ func NewService(ctx context.Context, intranet bool, printers *printer.Store) *Se
 		rtspPort:        defaultRTSPPort,
 		segmentDuration: defaultSegmentDuration,
 		playlistSize:    defaultPlaylistSize,
-		startupProbe:    defaultStartupProbe,
 		readyTimeout:    defaultReadyTimeout,
 		stallTimeout:    defaultStallTimeout,
 		idleTimeout:     defaultIdleTimeout,
-		cleanupDelay:    defaultCleanupDelay,
 		watchdogTick:    defaultWatchdogTick,
 		frameInterval:   defaultFrameInterval,
 		switchTimeout:   defaultSwitchTimeout,
@@ -119,7 +115,7 @@ func NewService(ctx context.Context, intranet bool, printers *printer.Store) *Se
 		ctx:             svcCtx,
 		cancel:          cancel,
 		hlsStreams:      map[string]*hlsStream{},
-		generations:     map[string]uint64{},
+		transcode:       map[string]bool{},
 		mjpegHubs:       map[string]*mjpegHub{},
 	}
 	s.wg.Go(s.runWatchdog)
@@ -140,7 +136,6 @@ func (s *Service) Close() {
 	s.hlsMu.Unlock()
 	for _, st := range streams {
 		s.terminateStream(st)
-		_ = os.RemoveAll(st.dir)
 	}
 
 	// 停止所有 MJPEG 共享流

@@ -274,8 +274,6 @@ func TestHLSSharedViewerLifecycleAndNoLeaks(t *testing.T) {
 		svc := NewService(t.Context(), true, printer.NewStore(db))
 		svc.ffmpegPath = wrapper
 		svc.hlsRoot = filepath.Join(t.TempDir(), "hls")
-		svc.startupProbe = 500 * time.Millisecond
-		svc.cleanupDelay = 100 * time.Millisecond
 		svc.idleTimeout = 30 * time.Second
 		defer svc.Close()
 
@@ -335,8 +333,8 @@ func TestHLSSharedViewerLifecycleAndNoLeaks(t *testing.T) {
 			t.Fatal("所有观看者断开后应立即停止 ffmpeg")
 		}
 		eventually(t, "清理 HLS 目录", func() bool {
-			_, err := os.Stat(filepath.Join(svc.hlsRoot, "DEV_HLS"))
-			return os.IsNotExist(err)
+			entries, err := os.ReadDir(svc.hlsRoot)
+			return err == nil && len(entries) == 0
 		})
 	})
 }
@@ -349,13 +347,11 @@ func TestHLSIdleAndStallWatchdog(t *testing.T) {
 	svc := NewService(t.Context(), true, nil)
 	svc.ffmpegPath = fakeFFmpeg
 	svc.hlsRoot = filepath.Join(t.TempDir(), "hls")
-	svc.startupProbe = 100 * time.Millisecond
-	svc.cleanupDelay = 100 * time.Millisecond
 	svc.idleTimeout = 200 * time.Millisecond
 	svc.stallTimeout = 3 * time.Second
 	defer svc.Close()
 
-	if _, err := svc.acquireHLS(t.Context(), "WATCHDOG1", "rtsps://127.0.0.1:322/streaming/live/1"); err != nil {
+	if _, err := svc.acquireHLS("WATCHDOG1", "rtsps://127.0.0.1:322/streaming/live/1"); err != nil {
 		t.Fatal(err)
 	}
 	if !svc.isHLSRunning("WATCHDOG1") {
@@ -457,5 +453,63 @@ func TestPrinterStreamSkipsCertificateCheck(t *testing.T) {
 		if got := strings.Join(inputArgs(source), " "); got != want {
 			t.Errorf("%s：%s", source, got)
 		}
+	}
+}
+
+// 浏览器能直接播放的画面不转码；编码不合适或关键帧太少时自动转码，下次直接转码。
+func TestHLSTranscodesOnlyWhenNeeded(t *testing.T) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("本机未安装 ffmpeg")
+	}
+	wrapper := filepath.Join(t.TempDir(), "ffmpeg-live.sh")
+	if err := os.WriteFile(wrapper, []byte("#!/bin/sh\nexec \""+ffmpeg+"\" -re -stream_loop -1 \"$@\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for name, test := range map[string]struct {
+		encode    []string
+		transcode bool
+	}{
+		"每秒一个关键帧":  {[]string{"-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "30"}, false},
+		"关键帧太少":    {[]string{"-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "150", "-sc_threshold", "0"}, true},
+		"不是 H.264": {[]string{"-c:v", "mpeg4", "-g", "30"}, true},
+		"颜色格式不支持":  {[]string{"-c:v", "libx264", "-pix_fmt", "yuv444p", "-g", "30"}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			video := filepath.Join(t.TempDir(), "live.mp4")
+			args := append([]string{"-y", "-f", "lavfi", "-i", "testsrc=duration=10:size=64x64:rate=30"}, append(test.encode, video)...)
+			if output, err := exec.Command(ffmpeg, args...).CombinedOutput(); err != nil {
+				t.Fatal(err, string(output))
+			}
+			svc := NewService(t.Context(), true, nil)
+			svc.ffmpegPath, svc.hlsRoot = wrapper, filepath.Join(t.TempDir(), "hls")
+			defer svc.Close()
+			for range 2 {
+				if _, err := svc.startAndWaitHLS(t.Context(), "DEV", video); err != nil {
+					t.Fatal(err)
+				}
+				svc.hlsMu.Lock()
+				copying := svc.hlsStreams["DEV"].copying
+				svc.hlsMu.Unlock()
+				if copying == test.transcode {
+					t.Fatal("是否转码不正确", copying)
+				}
+				svc.releaseHLS("DEV", true)
+			}
+		})
+	}
+}
+
+// 打印机连不上时不能误判为需要转码。
+func TestUnreachableCameraDoesNotTranscode(t *testing.T) {
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("本机未安装 ffmpeg")
+	}
+	svc := NewService(t.Context(), true, nil)
+	svc.hlsRoot = filepath.Join(t.TempDir(), "hls")
+	defer svc.Close()
+	if _, err := svc.startAndWaitHLS(t.Context(), "DEV", "rtsps://127.0.0.1:1/live"); err == nil || len(svc.transcode) != 0 {
+		t.Fatal("应当直接返回错误", err, svc.transcode)
 	}
 }
