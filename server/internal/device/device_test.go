@@ -16,9 +16,12 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/mqtt"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/notify"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/record"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/sse"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/task"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/testdb"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
@@ -63,8 +66,10 @@ func each(t *testing.T, test func(f *fixture)) {
 func (f *fixture) start() *Service {
 	f.t.Helper()
 	store := settings.NewStore(f.db)
-	s, err := Start(f.t.Context(), Dependencies{Config: f.config, DB: f.db, Printers: printer.NewStore(f.db),
-		Users: user.NewService(f.db, f.sessions, store, true), Settings: store, Hub: sse.NewHub(f.t.Context())})
+	printers, users, hub := printer.NewStore(f.db), user.NewService(f.db, f.sessions, store, true), sse.NewHub(f.t.Context())
+	message := func(notify.Message) {}
+	tasks := task.New(task.Dependencies{DB: f.db, Intranet: true, Printers: printers, Users: users, Settings: store, Records: record.NewStore(f.db), Notify: message, Hub: hub})
+	s, err := Start(f.t.Context(), Dependencies{Config: f.config, DB: f.db, Printers: printers, Users: users, Settings: store, Hub: hub, Tasks: tasks, Notify: message})
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -96,7 +101,7 @@ func (f *fixture) connected(s *Service) {
 }
 
 func percent(s *Service) int {
-	if status := s.status(id); status != nil {
+	if status := s.Status(id); status != nil {
 		return status.McPercent.V
 	}
 	return -1
@@ -109,12 +114,12 @@ func TestStatusSurvivesRestart(t *testing.T) {
 		eventually(f.t, "收到状态", func() bool { return percent(s) == 42 })
 		// 温度变化不会立即保存，正常停止时才保存
 		f.publish(id, `{"print":{"bed_temper":61}}`)
-		eventually(f.t, "收到温度", func() bool { return s.status(id).BedTemper.V == 61 })
+		eventually(f.t, "收到温度", func() bool { return s.Status(id).BedTemper.V == 61 })
 		s.Close()
 
 		f.printers.Refuse(true)
 		s = f.start()
-		if status := s.status(id); status == nil || status.McPercent.V != 42 || status.BedTemper.V != 61 || !status.GcodeState.Is("RUNNING") {
+		if status := s.Status(id); status == nil || status.McPercent.V != 42 || status.BedTemper.V != 61 || !status.GcodeState.Is("RUNNING") {
 			f.t.Fatalf("重启后状态没有恢复：%+v", status)
 		}
 	})
@@ -142,7 +147,7 @@ func TestStaleStatusIsIgnored(t *testing.T) {
 			('MOCK2', 'not json', '2098-01-01 00:00:00.000')`); err != nil {
 			f.t.Fatal(err)
 		}
-		if s := f.start(); s.status(id) != nil || s.status("MOCK2") != nil {
+		if s := f.start(); s.Status(id) != nil || s.Status("MOCK2") != nil {
 			f.t.Fatal("过期或损坏的状态不应恢复")
 		}
 	})
@@ -199,7 +204,7 @@ func TestUnboundPrinterIsForgotten(t *testing.T) {
 		if err := f.db.Get(&saved, "SELECT COUNT(*) FROM printer_status"); err != nil {
 			f.t.Fatal(err)
 		}
-		if saved != 0 || s.status(id) != nil || s.mqtt.Kind(id) != mqtt.None || f.printers.Connected() != 0 {
+		if saved != 0 || s.Status(id) != nil || s.mqtt.Kind(id) != mqtt.None || f.printers.Connected() != 0 {
 			f.t.Fatal("解绑后仍有连接或状态")
 		}
 	})
@@ -228,7 +233,7 @@ func TestRackSlotsAreCreatedOnce(t *testing.T) {
 		if err != nil {
 			f.t.Fatal(err)
 		}
-		if err := s.printers.SyncLayout(f.t.Context(), p, s.status(id)); err != nil {
+		if err := s.printers.SyncLayout(f.t.Context(), p, s.Status(id)); err != nil {
 			f.t.Fatal(err)
 		}
 		var bound int

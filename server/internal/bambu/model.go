@@ -14,6 +14,9 @@ type Model struct {
 	codes []string
 }
 
+// Code 返回主代码。
+func (m *Model) Code() string { return m.codes[0] }
+
 var (
 	X1C    = &Model{"X1C", []string{"BL-P001"}}
 	P1P    = &Model{"P1P", []string{"C11"}}

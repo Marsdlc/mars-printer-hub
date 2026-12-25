@@ -8,14 +8,17 @@ import (
 	"math/rand/v2"
 	"net"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/eclipse/paho.mqtt.golang/packets"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/api"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/mqtt"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/notify"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
 
@@ -110,6 +113,31 @@ func (s *Service) disconnect(ctx context.Context, deviceID string) error {
 	return s.tracker.forget(ctx, deviceID)
 }
 
+// remove 在解绑打印机前断开连接，并清除与它有关的所有状态。
+func (s *Service) remove(ctx context.Context, deviceID string) error {
+	if err := s.disconnect(ctx, deviceID); err != nil {
+		return err
+	}
+	return s.tasks.Forget(ctx, deviceID)
+}
+
+// RemoveAll 断开并删除用户的所有打印机，用于解绑拓竹账号和切换区域。耗材和使用记录保留。
+func (s *Service) RemoveAll(ctx context.Context, userID types.ID) error {
+	printers, err := s.printers.ByUser(ctx, userID)
+	if err != nil {
+		return err
+	}
+	for _, p := range printers {
+		if err := s.remove(ctx, p.DeviceID); err != nil {
+			return err
+		}
+		if err := s.printers.Delete(ctx, p.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // lost 在连接意外断开时调用。
 func (s *Service) lost(deviceID string, kind mqtt.Kind) {
 	slog.Warn("打印机连接已断开", "deviceId", deviceID)
@@ -163,21 +191,24 @@ func (s *Service) run() {
 		case <-time.After(time.Until(next)):
 		}
 		if s.autoReconnect() {
-			s.connectAll(0)
+			if succeeded, failed := s.connectAll(0); succeeded+failed > 0 && s.config.Intranet {
+				s.message(notify.Reconnected(succeeded, failed))
+			}
 		}
 	}
 }
 
-// connectAll 连接所有未连接的打印机。已改用云端的，局域网恢复后换回局域网。
-func (s *Service) connectAll(jitter time.Duration) {
+// connectAll 连接所有未连接的打印机，返回成功和失败的数量。已改用云端的，局域网恢复后换回局域网，不计入数量。
+func (s *Service) connectAll(jitter time.Duration) (succeeded, failed int) {
 	users, err := s.users.WithBambu(s.ctx)
 	if s.ctx.Err() != nil {
-		return
+		return 0, 0
 	}
 	if err != nil {
 		slog.Error("查询需要连接的用户失败", "error", err)
-		return
+		return 0, 0
 	}
+	var connected, refused atomic.Int32
 	var group sync.WaitGroup
 	slots := make(chan struct{}, maxConnecting)
 	for _, u := range users {
@@ -201,11 +232,19 @@ func (s *Service) connectAll(jitter time.Duration) {
 				}
 				slots <- struct{}{}
 				defer func() { <-slots }()
-				if s.ctx.Err() == nil {
-					s.connect(s.ctx, u, p, kind == mqtt.Cloud)
+				if s.ctx.Err() != nil {
+					return
+				}
+				switch err := s.connect(s.ctx, u, p, kind == mqtt.Cloud); {
+				case kind == mqtt.Cloud:
+				case err == nil:
+					connected.Add(1)
+				default:
+					refused.Add(1)
 				}
 			})
 		}
 	}
 	group.Wait()
+	return int(connected.Load()), int(refused.Load())
 }

@@ -20,6 +20,12 @@ type Handler func(w http.ResponseWriter, r *http.Request) (any, error)
 // Raw 表示处理函数已经写完响应。
 var Raw = new(struct{ _ byte })
 
+// WithMessage 用于需要在页面上显示说明的成功响应。
+type WithMessage struct {
+	Data    any
+	Message string
+}
+
 // Authenticator 从请求中识别登录用户。未登录时返回 ErrNotLogin。
 type Authenticator interface {
 	Authenticate(r *http.Request) (types.ID, error)
@@ -73,6 +79,10 @@ func (router *Router) Public(pattern string, handler Handler) {
 		case err != nil:
 			writeError(w, r, err)
 		case data != Raw:
+			if custom, ok := data.(WithMessage); ok {
+				writeJSON(w, http.StatusOK, envelope{0, custom.Data, custom.Message})
+				return
+			}
 			writeJSON(w, http.StatusOK, envelope{0, data, "ok"})
 		}
 	})

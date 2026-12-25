@@ -2,6 +2,7 @@
 package printer
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -214,6 +215,35 @@ func (s *Store) Bind(ctx context.Context, userID, amsID types.ID, slotNo int, sp
 
 // SyncLayout 为识别出的料架和它的外挂料盘补建槽位记录，已有的不变。普通 AMS 由“同步打印机”创建。
 func (s *Store) SyncLayout(ctx context.Context, printer *Printer, status *bambu.Status) error {
+	return s.addSlots(ctx, printer, rackLayout(printer, status))
+}
+
+// SyncAll 为打印机上报的所有 AMS 和外挂料盘补建槽位记录，已有的不变。
+func (s *Store) SyncAll(ctx context.Context, printer *Printer, status *bambu.Status) error {
+	layout := rackLayout(printer, status)
+	add := func(amsNo int, trays ...*bambu.Tray) {
+		layout[amsNo] = slices.Clip(layout[amsNo]) // 没有槽位时也要建 AMS
+		for _, tray := range trays {
+			if tray.ID.OK {
+				layout[amsNo] = append(layout[amsNo], tray.No())
+			}
+		}
+	}
+	for _, unit := range status.Units() {
+		if status.Rack(unit) == nil {
+			add(unit.No(), status.Trays(unit)...)
+		}
+	}
+	if status.VtTray != nil {
+		add(bambu.TrayExternal, status.VtTray)
+	}
+	for _, tray := range status.External(status.UsesToolRack(printer.ModelCode(), printer.DeviceID)) {
+		add(tray.No(), tray)
+	}
+	return s.addSlots(ctx, printer, layout)
+}
+
+func rackLayout(printer *Printer, status *bambu.Status) map[int][]int {
 	layout := map[int][]int{}
 	for _, unit := range status.Units() {
 		if rack := status.Rack(unit); rack != nil {
@@ -228,6 +258,11 @@ func (s *Store) SyncLayout(ctx context.Context, printer *Printer, status *bambu.
 			layout[id] = []int{id}
 		}
 	}
+	return layout
+}
+
+// addSlots 补建缺少的 AMS 和槽位，键是 AMS 编号，值是槽位编号。
+func (s *Store) addSlots(ctx context.Context, printer *Printer, layout map[int][]int) error {
 	if len(layout) == 0 {
 		return nil
 	}
@@ -237,7 +272,6 @@ func (s *Store) SyncLayout(ctx context.Context, printer *Printer, status *bambu.
 	}
 	return s.db.InTx(ctx, func(tx *sqlx.Tx) error {
 		for _, amsNo := range slices.Sorted(maps.Keys(layout)) {
-			slots := layout[amsNo]
 			if _, err := tx.ExecContext(ctx, "INSERT INTO ams (printer_id, user_id, ams_no) VALUES (?, ?, ?)"+ignoreDuplicate,
 				printer.ID, printer.UserID, amsNo); err != nil {
 				return err
@@ -247,6 +281,10 @@ func (s *Store) SyncLayout(ctx context.Context, printer *Printer, status *bambu.
 				return err
 			}
 			if ams == nil || ams.UserID != printer.UserID {
+				continue
+			}
+			slots := slices.Compact(slices.Sorted(slices.Values(layout[amsNo])))
+			if len(slots) == 0 {
 				continue
 			}
 			args := make([]any, 0, len(slots)*3)
@@ -262,18 +300,68 @@ func (s *Store) SyncLayout(ctx context.Context, printer *Printer, status *bambu.
 	})
 }
 
-// delete 删除打印机及其 AMS 和槽位。耗材和使用记录保留。
-func (s *Store) delete(ctx context.Context, id types.ID) error {
-	return s.db.InTx(ctx, func(tx *sqlx.Tx) error {
-		for _, query := range []string{
-			"DELETE FROM ams_slots WHERE ams_id IN (SELECT id FROM ams WHERE printer_id = ?)",
-			"DELETE FROM ams WHERE printer_id = ?",
-			"DELETE FROM printers WHERE id = ?",
-		} {
-			if _, err := tx.ExecContext(ctx, query, id); err != nil {
+// Synced 是从拓竹云和打印机得到的最新信息。IPAddress 为空表示未知，保留原值。
+type Synced struct {
+	DeviceID   string
+	Name       string
+	Model      func(previous string) *string
+	AccessCode *string
+	IPAddress  string
+}
+
+// Save 按设备 ID 新建或更新打印机。设备换了所属用户时，原用户的槽位绑定会清除。
+func (s *Store) Save(ctx context.Context, userID types.ID, d Synced) (*Printer, error) {
+	err := s.db.InTx(ctx, func(tx *sqlx.Tx) error {
+		existing, err := getOne[Printer](ctx, tx, "SELECT "+columns+" FROM printers WHERE device_id = ?", d.DeviceID)
+		if err != nil {
+			return err
+		}
+		var ip *string
+		if d.IPAddress != "" {
+			ip = &d.IPAddress
+		}
+		if existing == nil {
+			_, err := tx.ExecContext(ctx, "INSERT INTO printers (user_id, name, device_id, model, access_code, ip_address) VALUES (?, ?, ?, ?, ?, ?)",
+				userID, d.Name, d.DeviceID, d.Model(""), d.AccessCode, ip)
+			return err
+		}
+		if existing.UserID != userID {
+			if err := deleteAMS(ctx, tx, existing.ID); err != nil {
 				return err
 			}
 		}
-		return nil
+		_, err = tx.ExecContext(ctx, `UPDATE printers SET user_id = ?, name = ?, model = COALESCE(?, model), access_code = COALESCE(?, access_code),
+			ip_address = COALESCE(?, ip_address), update_time = ? WHERE id = ?`, userID, cmp.Or(d.Name, existing.Name), d.Model(existing.ModelCode()), d.AccessCode, ip, types.Now(), existing.ID)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.ByDeviceID(ctx, d.DeviceID)
+}
+
+// SetConnection 更新局域网连接信息。空值保留原值。
+func (s *Store) SetConnection(ctx context.Context, id types.ID, accessCode *string, ip string) error {
+	_, err := s.db.ExecContext(ctx, "UPDATE printers SET access_code = COALESCE(?, access_code), ip_address = COALESCE(NULLIF(?, ''), ip_address), update_time = ? WHERE id = ?",
+		accessCode, ip, types.Now(), id)
+	return err
+}
+
+func deleteAMS(ctx context.Context, tx *sqlx.Tx, printerID types.ID) error {
+	if _, err := tx.ExecContext(ctx, "DELETE FROM ams_slots WHERE ams_id IN (SELECT id FROM ams WHERE printer_id = ?)", printerID); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, "DELETE FROM ams WHERE printer_id = ?", printerID)
+	return err
+}
+
+// Delete 删除打印机及其 AMS 和槽位。耗材和使用记录保留。
+func (s *Store) Delete(ctx context.Context, id types.ID) error {
+	return s.db.InTx(ctx, func(tx *sqlx.Tx) error {
+		if err := deleteAMS(ctx, tx, id); err != nil {
+			return err
+		}
+		_, err := tx.ExecContext(ctx, "DELETE FROM printers WHERE id = ?", id)
+		return err
 	})
 }

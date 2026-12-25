@@ -21,7 +21,9 @@ import (
 
 // Register 注册设备接口。
 func (s *Service) Register(router *api.Router) {
-	s.printers.Register(router, s.disconnect)
+	s.printers.Register(router, s.remove)
+	router.Handle("POST /api/printer/sync", s.syncAll)
+	router.Handle("POST /api/printer/refresh", s.refreshConnection)
 
 	router.Handle("GET /api/device/list", s.list)
 	router.Handle("GET /api/device/{id}/complete", s.getComplete)
@@ -206,7 +208,7 @@ func (s *Service) writeTray(ctx context.Context, ams *printer.AMS, slotNo int, s
 	if err != nil {
 		return err
 	}
-	if s.status(p.DeviceID).UsesToolRack(p.ModelCode(), p.DeviceID) {
+	if s.Status(p.DeviceID).UsesToolRack(p.ModelCode(), p.DeviceID) {
 		return nil
 	}
 	filament, err := s.filament(infoIdx)
@@ -271,22 +273,31 @@ func (s *Service) toggleLight(node string) api.Handler {
 		if err != nil {
 			return nil, err
 		}
-		status := s.status(p.DeviceID)
+		status := s.Status(p.DeviceID)
 		if status == nil {
 			return nil, api.Fail(api.CodeDeviceProtocol, "打印机未连接")
 		}
-		if status.UsesToolRack(p.ModelCode(), p.DeviceID) {
-			return nil, api.Fail(api.CodeForbidden, "该机型的设备写入待真机验证")
-		}
-		mode := "on"
-		if status.Light(node).Is("on") {
-			mode = "off"
-		}
-		return "主打印腔灯切换命令发送成功", s.send(p.DeviceID, map[string]any{"system": map[string]any{
-			"sequence_id": "0", "command": "ledctrl", "led_node": node, "led_mode": mode,
-			"led_on_time": 500, "led_off_time": 500, "loop_times": 0, "interval_time": 0,
-		}})
+		return "主打印腔灯切换命令发送成功", s.setLight(p, status, node, !status.Light(node).Is("on"))
 	}
+}
+
+func (s *Service) setLight(p *printer.Printer, status *bambu.Status, node string, on bool) error {
+	if status.UsesToolRack(p.ModelCode(), p.DeviceID) {
+		return api.Fail(api.CodeForbidden, "该机型的设备写入待真机验证")
+	}
+	mode := "off"
+	if on {
+		mode = "on"
+	}
+	return s.send(p.DeviceID, map[string]any{"system": map[string]any{
+		"sequence_id": "0", "command": "ledctrl", "led_node": node, "led_mode": mode,
+		"led_on_time": 500, "led_off_time": 500, "loop_times": 0, "interval_time": 0,
+	}})
+}
+
+// SetLight 开关主打印腔灯。
+func (s *Service) SetLight(p *printer.Printer, on bool) error {
+	return s.setLight(p, s.Status(p.DeviceID), chamberLight, on)
 }
 
 func (s *Service) reconnect(ctx context.Context, p *printer.Printer) (any, error) {
@@ -310,7 +321,7 @@ func (s *Service) refresh(ctx context.Context, p *printer.Printer) (any, error) 
 	if _, err := s.reconnect(ctx, p); err != nil {
 		return nil, err
 	}
-	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline) && s.status(p.DeviceID) == nil; {
+	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline) && s.Status(p.DeviceID) == nil; {
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()

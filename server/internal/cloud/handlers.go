@@ -3,6 +3,7 @@ package cloud
 import (
 	"cmp"
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -40,7 +41,7 @@ func (s *Service) Register(router *api.Router) {
 	router.Handle("POST /api/bambu/login-with-code", s.limited(s.logins, s.codeLogin))
 	router.Handle("POST /api/bambu/send-sms-code", s.limited(s.codes, s.requestCode))
 	router.Handle("GET /api/bambu/auth/status", s.withUser(func(_ *http.Request, u *user.User) (any, error) {
-		return map[string]any{"loggedIn": authenticated(u), "username": text(u.BambuUsername), "userId": text(u.BambuUserID)}, nil
+		return map[string]any{"loggedIn": Authenticated(u), "username": text(u.BambuUsername), "userId": text(u.BambuUserID)}, nil
 	}))
 	router.Handle("GET /api/bambu/uid", s.withUser(func(r *http.Request, u *user.User) (any, error) {
 		uid := ""
@@ -59,9 +60,9 @@ func (s *Service) Register(router *api.Router) {
 		return map[string]any{"success": true, "message": "解绑成功"}, nil
 	}))
 
-	router.Handle("GET /api/bambu/devices/list", s.devices(func(*Device) bool { return true }))
-	router.Handle("GET /api/bambu/devices/online", s.devices(func(d *Device) bool { return d.Online.V }))
-	router.Handle("GET /api/bambu/devices/printing", s.devices(func(d *Device) bool {
+	router.Handle("GET /api/bambu/devices/list", s.listing(func(*Device) bool { return true }))
+	router.Handle("GET /api/bambu/devices/online", s.listing(func(d *Device) bool { return d.Online.V }))
+	router.Handle("GET /api/bambu/devices/printing", s.listing(func(d *Device) bool {
 		return strings.EqualFold(d.PrintStatus.V, "RUNNING") || d.PrintStatus.V == "正在打印"
 	}))
 	router.Handle("GET /api/bambu/devices/{deviceId}", s.withUser(func(r *http.Request, u *user.User) (any, error) {
@@ -103,11 +104,16 @@ func text(value *string) string {
 }
 
 func logFailure(action string, err error) {
-	// 只记录原因，请求内容可能包含账号和令牌
-	if failure, ok := err.(*url.Error); ok {
-		err = failure.Err
+	slog.Error(action+"失败", "error", Reason(err))
+}
+
+// Reason 去掉错误中的请求地址，其中可能包含账号或临时签名。
+func Reason(err error) error {
+	var failure *url.Error
+	if errors.As(err, &failure) {
+		return failure.Err
 	}
-	slog.Error(action+"失败", "error", err)
+	return err
 }
 
 func (s *Service) withUser(handler func(r *http.Request, u *user.User) (any, error)) api.Handler {
@@ -129,8 +135,9 @@ func (s *Service) limited(limiter *ratelimit.Limiter[types.ID], handler api.Hand
 	}
 }
 
-func authenticated(u *user.User) bool {
-	return hasToken(u) && u.BambuTokenExpireTime != nil && u.BambuTokenExpireTime.After(time.Now())
+// Authenticated 判断用户的拓竹令牌是否有效。
+func Authenticated(u *user.User) bool {
+	return u != nil && hasToken(u) && u.BambuTokenExpireTime != nil && u.BambuTokenExpireTime.After(time.Now())
 }
 
 type passwordRequest struct {
@@ -252,11 +259,11 @@ func (s *Service) Unbind(ctx context.Context, userID types.ID) error {
 }
 
 // ListDevices 返回用户拓竹账号下的打印机，错误可以直接返回给页面。
-func (s *Service) ListDevices(ctx context.Context, u *user.User) ([]*Device, error) {
-	if !authenticated(u) {
+func (c *Client) ListDevices(ctx context.Context, u *user.User) ([]*Device, error) {
+	if !Authenticated(u) {
 		return nil, api.Fail(api.CodeSystem, "用户未登录")
 	}
-	devices, message, err := s.Client.Devices(ctx, u)
+	devices, message, err := c.devices(ctx, u)
 	if err != nil {
 		logFailure("查询拓竹设备", err)
 		return nil, api.Fail(api.CodeDeviceProtocol, "网络错误")
@@ -283,7 +290,7 @@ func (s *Service) device(ctx context.Context, u *user.User, id string) (*Device,
 	return nil, err
 }
 
-func (s *Service) devices(match func(*Device) bool) api.Handler {
+func (s *Service) listing(match func(*Device) bool) api.Handler {
 	return s.withUser(func(r *http.Request, u *user.User) (any, error) {
 		devices, err := s.ListDevices(r.Context(), u)
 		if err != nil {

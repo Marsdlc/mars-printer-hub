@@ -209,8 +209,8 @@ func (c *Client) uid(ctx context.Context, region user.Region, token string) (str
 	return response.UID.V, err
 }
 
-// Devices 返回账号下的所有打印机。
-func (c *Client) Devices(ctx context.Context, u *user.User) ([]*Device, string, error) {
+// devices 返回账号下的所有打印机，以及拓竹云返回的错误说明。
+func (c *Client) devices(ctx context.Context, u *user.User) ([]*Device, string, error) {
 	var response struct {
 		Error   bambu.Opt[string] `json:"error"`
 		Devices []*Device         `json:"devices"`

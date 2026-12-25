@@ -134,6 +134,11 @@ func (t *Tray) HasMaterial() bool {
 	return !blank(t.InfoIdx) || !blank(t.Type) && !strings.EqualFold(t.Type.V, "Empty")
 }
 
+// SameMaterial 判断两个槽位的耗材资料是否相同。
+func (t *Tray) SameMaterial(other *Tray) bool {
+	return t.InfoIdx == other.InfoIdx && t.Type == other.Type && t.Color == other.Color
+}
+
 // onlyID 判断消息里除编号和 state 外没有别的内容。
 func (t *Tray) onlyID() bool {
 	return t.ID.OK && *t == Tray{ID: t.ID, State: t.State}

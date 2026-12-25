@@ -86,7 +86,7 @@ type slotView struct {
 }
 
 func (s *Service) complete(ctx context.Context, p *printer.Printer) (*completeView, error) {
-	status := s.status(p.DeviceID)
+	status := s.Status(p.DeviceID)
 	view := &completeView{
 		DeviceWritesSupported: !status.UsesToolRack(p.ModelCode(), p.DeviceID),
 		Power:                 s.readEntity(ctx, p.PowerEntityID),
@@ -113,6 +113,9 @@ func (s *Service) complete(ctx context.Context, p *printer.Printer) (*completeVi
 	}
 	view.Status = &statusView{Name: p.Name, DeviceID: p.DeviceID, Model: model, PrintStatus: status.GcodeState,
 		PrintProgress: status.McPercent, RemainingTime: status.McRemainingTime}
+	if view.Status.TaskImage, err = s.tasks.Cover(ctx, p.DeviceID, status.Printing()); err != nil {
+		return nil, err
+	}
 	kind, fans := int(s.mqtt.Kind(p.DeviceID)), status.Fans()
 	view.MQTTConnectStatus, view.Fans, view.BedTemp = &kind, &fans, &status.BedTemper.V
 	view.ChamberLight, view.ChamberLight2, view.WorkLight = light(status, chamberLight), light(status, chamberLight2), light(status, workLight)

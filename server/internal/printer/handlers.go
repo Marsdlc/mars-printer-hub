@@ -87,7 +87,7 @@ func (s *Store) Register(router *api.Router, disconnect func(ctx context.Context
 		if err := disconnect(r.Context(), printer.DeviceID); err != nil {
 			return nil, err
 		}
-		return true, s.delete(r.Context(), printer.ID)
+		return true, s.Delete(r.Context(), printer.ID)
 	})
 
 	trim := func(value *string) *string {
