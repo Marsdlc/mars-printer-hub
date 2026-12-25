@@ -33,8 +33,8 @@ type Service struct {
 	// setup 防止两个请求同时创建管理员
 	setup sync.Mutex
 
-	// OnRegionChanged 在用户切换拓竹云区域后调用，可以为空。
-	OnRegionChanged func(ctx context.Context, userID types.ID, region Region)
+	// OnRegionChange 在用户切换拓竹云区域之前调用，返回错误时不切换。可以为空。
+	OnRegionChange func(ctx context.Context, userID types.ID) error
 }
 
 func NewService(db *database.DB, sessions *auth.Sessions, policy RegistrationPolicy, intranet bool) *Service {
@@ -247,13 +247,13 @@ func (s *Service) updateRegion(ctx context.Context, region Region) error {
 	if err != nil || user.BambuRegion == region {
 		return err
 	}
-	if _, err := s.db.ExecContext(ctx, "UPDATE user SET bambu_region = ? WHERE id = ?", region, user.ID); err != nil {
-		return err
+	if s.OnRegionChange != nil {
+		if err := s.OnRegionChange(ctx, user.ID); err != nil {
+			return err
+		}
 	}
-	if s.OnRegionChanged != nil {
-		s.OnRegionChanged(ctx, user.ID, region)
-	}
-	return nil
+	_, err = s.db.ExecContext(ctx, "UPDATE user SET bambu_region = ? WHERE id = ?", region, user.ID)
+	return err
 }
 
 func (s *Service) changePassword(ctx context.Context, d changePasswordRequest) error {

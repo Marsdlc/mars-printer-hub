@@ -1,0 +1,1103 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, role) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user'),(3, 'empty', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'user')",
+      "INSERT INTO spools (id,user_id,name,material_type,color,brand,appearance,net_weight,used_weight,price,create_time,is_delete) VALUES (1,1,'A1','PLA','#FF0000','Red',1,1000,925,59.9,'2020-01-02 00:00:00.000',0),(2,1,'B','PLA',NULL,'Red',1,300,300,10,'2020-01-03 00:00:00.000',0),(3,1,'C','PETG',NULL,'Blue',2,3,0,0.1,'2020-01-04 00:00:00.000',0),(4,2,'其他用户','ABS',NULL,NULL,NULL,500,300,50,'2020-01-05 00:00:00.000',0),(5,1,'已删除','PLA',NULL,NULL,NULL,10,1,3,'2020-01-06 00:00:00.000',1),(6,1,'D','PLA',NULL,NULL,1,100,90,NULL,'2020-01-07 00:00:00.000',0)",
+      "INSERT INTO printers(id,user_id,name,device_id,model,sort) VALUES(1,1,'测试机','TEST01','C12',2),(2,2,'其他用户','TEST02','C11',1),(3,1,'自定义','TEST03','CUSTOM',1)",
+      "INSERT INTO order_info (id,user_id,order_name,customer_name,customer_source,total_income,status,create_time,is_delete) VALUES(1,1,'模型A','甲','测试',120.5,1,'2020-01-02 00:00:00.000',0),(2,1,'模型B','乙','测试',30,2,'2020-01-03 00:00:00.000',0),(3,2,'模型C','丙',NULL,20,2,'2020-01-05 00:00:00.000',0),(4,1,'已删除','甲',NULL,1,1,'2020-01-06 00:00:00.000',1)",
+      "INSERT INTO spool_used_records (id,user_id,task_id,ams_ref,spool_id,device_id,title,status,print_progress,task_weight,actual_weight,cost,electricity_cost,depreciation_cost,start_time,end_time,order_id,create_time,is_delete) VALUES (1,1,101,0,1,'TEST01','测试A',2,100,50,50,NULL,NULL,NULL,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-02 00:00:00.000',0),(2,1,101,1,2,'TEST01','测试B',2,100,30,30,1.5,0.1,0.2,'2020-01-01 08:00:00.000','2020-01-01 09:30:00.000',1,'2020-01-03 00:00:00.000',0),(3,2,102,0,4,'TEST02','其他用户',2,100,100,100,90,8,2,NULL,NULL,3,'2020-01-04 00:00:00.000',0),(4,1,NULL,NULL,NULL,NULL,'手动',3,50,10,5,NULL,NULL,NULL,'2020-01-01 10:00:00.000','2020-01-01 10:15:00.000',NULL,'2020-01-05 00:00:00.000',0),(5,1,103,0,3,'TEST01','打印',4,15,50,3,NULL,NULL,NULL,'2020-01-01 10:00:00.000',NULL,1,'2020-01-06 00:00:00.000',0)",
+      "INSERT INTO user_config(user_id,config_json) VALUES(1,'{\"powerWatt\":350,\"electricityPricePerKwh\":0.65,\"depreciationPerHour\":0.25}')"
+    ]
+  },
+  {
+    "name": "未登录",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/order/list/page"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "client": "empty",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "empty",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "空数据 list/processing",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/order/list/processing"
+  },
+  {
+    "name": "仅限当前用户 list/processing",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/processing"
+  },
+  {
+    "name": "空数据 list/page",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/order/list/page"
+  },
+  {
+    "name": "仅限当前用户 list/page",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page"
+  },
+  {
+    "name": "空数据 summary",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/order/summary"
+  },
+  {
+    "name": "仅限当前用户 summary",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/summary"
+  },
+  {
+    "name": "空数据 draft/list",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/order/draft/list"
+  },
+  {
+    "name": "仅限当前用户 draft/list",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/draft/list"
+  },
+  {
+    "name": "详情 1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/1"
+  },
+  {
+    "name": "打印时长 1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/1/print-duration"
+  },
+  {
+    "name": "详情 3",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/3"
+  },
+  {
+    "name": "打印时长 3",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/3/print-duration"
+  },
+  {
+    "name": "详情 4",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/4"
+  },
+  {
+    "name": "打印时长 4",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/4/print-duration"
+  },
+  {
+    "name": "详情 99",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/99"
+  },
+  {
+    "name": "打印时长 99",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/99/print-duration"
+  },
+  {
+    "name": "详情 x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/x"
+  },
+  {
+    "name": "打印时长 x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/x/print-duration"
+  },
+  {
+    "name": "分页 status=2",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?status=2"
+  },
+  {
+    "name": "分页 current=0",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?current=0"
+  },
+  {
+    "name": "分页 size=101",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?size=101"
+  },
+  {
+    "name": "分页 status=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?status=x"
+  },
+  {
+    "name": "分页 current=x",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?current=x"
+  },
+  {
+    "name": "分页 customerName=xx",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?customerName=xx"
+  },
+  {
+    "name": "分页 customerSource=xx",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?customerSource=xx"
+  },
+  {
+    "name": "分页 orderName=A&sortField=id&sortOrder=asc",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?orderName=A&sortField=id&sortOrder=asc"
+  },
+  {
+    "name": "分页 size=1&current=2",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?size=1&current=2"
+  },
+  {
+    "name": "分页 status=99",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?status=99"
+  },
+  {
+    "name": "分页 sortField=invalid",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/list/page?sortField=invalid"
+  },
+  {
+    "name": "缺少 orderName",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": null,
+      "customerName": "客户",
+      "totalIncome": 100
+    }
+  },
+  {
+    "name": "缺少 customerName",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": null,
+      "totalIncome": 100
+    }
+  },
+  {
+    "name": "缺少 totalIncome",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": null
+    }
+  },
+  {
+    "name": "负数 totalIncome",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": -1
+    }
+  },
+  {
+    "name": "负数 electricityCost",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "electricityCost": -1
+    }
+  },
+  {
+    "name": "负数 logisticsCost",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "logisticsCost": -1
+    }
+  },
+  {
+    "name": "负数 designCost",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "designCost": -1
+    }
+  },
+  {
+    "name": "负数 laborCost",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "laborCost": -1
+    }
+  },
+  {
+    "name": "负数 otherCost",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "otherCost": -1
+    }
+  },
+  {
+    "name": "新订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 100,
+      "electricityCost": 1.3,
+      "logisticsCost": 2,
+      "designCost": 3,
+      "laborCost": 4,
+      "otherCost": 5,
+      "remark": "测试"
+    }
+  },
+  {
+    "name": "零收入",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 0
+    }
+  },
+  {
+    "name": "编辑缺少订单号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update",
+    "body": {
+      "id": null
+    }
+  },
+  {
+    "name": "编辑他人订单",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update",
+    "body": {
+      "id": 3
+    }
+  },
+  {
+    "name": "编辑不存在的订单",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update",
+    "body": {
+      "id": 99
+    }
+  },
+  {
+    "name": "资源缺少订单号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/assets",
+    "body": {
+      "id": null
+    }
+  },
+  {
+    "name": "修改他人资源",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/assets",
+    "body": {
+      "id": 3
+    }
+  },
+  {
+    "name": "不存在的订单资源",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/assets",
+    "body": {
+      "id": 99
+    }
+  },
+  {
+    "name": "费用缺少订单号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/other-cost",
+    "body": {
+      "id": null
+    }
+  },
+  {
+    "name": "调整他人费用",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/other-cost",
+    "body": {
+      "id": 3
+    }
+  },
+  {
+    "name": "不存在的订单费用",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/other-cost",
+    "body": {
+      "id": 99
+    }
+  },
+  {
+    "name": "订单编辑",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update",
+    "body": {
+      "id": 5,
+      "orderName": "修改",
+      "customerName": "甲",
+      "customerSource": "线上",
+      "totalIncome": 77,
+      "remark": "已编辑",
+      "otherCost": 6
+    }
+  },
+  {
+    "name": "调整费用",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/other-cost",
+    "body": {
+      "id": 5,
+      "designCost": 10.2,
+      "electricityCost": 3.3,
+      "laborCost": 2,
+      "otherCost": 0
+    }
+  },
+  {
+    "name": "添加资源",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/assets",
+    "body": {
+      "id": 5,
+      "images": [
+        "1.png",
+        "2.png"
+      ],
+      "models": [
+        "3.3mf"
+      ]
+    }
+  },
+  {
+    "name": "清空图片保留模型",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/assets",
+    "body": {
+      "id": 5,
+      "images": []
+    }
+  },
+  {
+    "name": "入库缺少订单号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": null,
+      "operation": "INBOUND",
+      "quantity": 1,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "他人订单入库",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 3,
+      "operation": "INBOUND",
+      "quantity": 1,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "不存在的订单入库",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 99,
+      "operation": "INBOUND",
+      "quantity": 1,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "非法操作类型",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "bad",
+      "quantity": 1,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "缺少数量",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "inbound",
+      "quantity": null,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "零入库",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "inbound",
+      "quantity": 0,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "超额出库",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "outbound",
+      "quantity": 1,
+      "unitPrice": 1
+    }
+  },
+  {
+    "name": "小写操作入库",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "inbound",
+      "quantity": 3,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "缺少出库单价",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "OUTBOUND",
+      "quantity": 1,
+      "unitPrice": null
+    }
+  },
+  {
+    "name": "负数单价",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "OUTBOUND",
+      "quantity": 1,
+      "unitPrice": -1
+    }
+  },
+  {
+    "name": "出库并累计收入",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "OUTBOUND",
+      "quantity": 2,
+      "unitPrice": 0.55
+    }
+  },
+  {
+    "name": "免费出库至零库存",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/order/update/quantity",
+    "body": {
+      "orderId": 5,
+      "operation": "OUTBOUND",
+      "quantity": 1,
+      "unitPrice": 0
+    }
+  },
+  {
+    "name": "修改他人状态",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/3/status",
+    "body": {
+      "status": 2
+    }
+  },
+  {
+    "name": "不存在的订单状态",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/99/status",
+    "body": {
+      "status": 2
+    }
+  },
+  {
+    "name": "缺少状态",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/1/status",
+    "body": {
+      "status": null
+    }
+  },
+  {
+    "name": "无效状态",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/1/status",
+    "body": {
+      "status": 0
+    }
+  },
+  {
+    "name": "重复设置进行中",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/1/status",
+    "body": {
+      "status": 1
+    }
+  },
+  {
+    "name": "修改为库存中",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/5/status",
+    "body": {
+      "status": 4
+    }
+  },
+  {
+    "name": "取消订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/5/status",
+    "body": {
+      "status": 3
+    }
+  },
+  {
+    "name": "重新开始",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/5/status",
+    "body": {
+      "status": 1
+    }
+  },
+  {
+    "name": "完成订单并重算",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/1/status",
+    "body": {
+      "status": 2
+    }
+  },
+  {
+    "name": "已完成汇总",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/summary"
+  },
+  {
+    "name": "绑定缺少订单号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": null,
+      "recordIds": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "绑定空列表",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 1,
+      "recordIds": []
+    }
+  },
+  {
+    "name": "绑定他人订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 3,
+      "recordIds": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "绑定不存在的订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 99,
+      "recordIds": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "绑定他人记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 1,
+      "recordIds": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "绑定不存在的记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 1,
+      "recordIds": [
+        99
+      ]
+    }
+  },
+  {
+    "name": "绑定单条记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 1,
+      "recordIds": [
+        4
+      ]
+    }
+  },
+  {
+    "name": "跨订单批量绑定",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 2,
+      "recordIds": [
+        4,
+        1
+      ]
+    }
+  },
+  {
+    "name": "旧订单重算",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/1"
+  },
+  {
+    "name": "新订单重算",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/2"
+  },
+  {
+    "name": "解绑缺少订单号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": null,
+      "recordId": 1
+    }
+  },
+  {
+    "name": "解绑缺少记录号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 1,
+      "recordId": null
+    }
+  },
+  {
+    "name": "解绑他人订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 3,
+      "recordId": 1
+    }
+  },
+  {
+    "name": "解绑不存在的订单",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 99,
+      "recordId": 1
+    }
+  },
+  {
+    "name": "解绑他人记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 1,
+      "recordId": 3
+    }
+  },
+  {
+    "name": "解绑不存在的记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 1,
+      "recordId": 99
+    }
+  },
+  {
+    "name": "解绑其他订单的记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 1,
+      "recordId": 1
+    }
+  },
+  {
+    "name": "成功解绑",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/unbind",
+    "body": {
+      "orderId": 2,
+      "recordId": 1
+    }
+  },
+  {
+    "name": "解绑后重算",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/2"
+  },
+  {
+    "name": "删除 3",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/delete/3"
+  },
+  {
+    "name": "删除 99",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/delete/99"
+  },
+  {
+    "name": "删除 x",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/delete/x"
+  },
+  {
+    "name": "删除订单",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/delete/2"
+  },
+  {
+    "name": "重复删除订单",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/delete/2"
+  },
+  {
+    "name": "删除后解除关联",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/record/4"
+  },
+  {
+    "name": "批量中有他人记录",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/bind",
+    "body": {
+      "orderId": 1,
+      "recordIds": [
+        4,
+        3
+      ]
+    }
+  },
+  {
+    "name": "绑定失败应整体回滚",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/record/4",
+    "deviation": "Java 先绑定部分记录才发现越权。Go 在同一事务回滚整批修改",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 0,
+        "data": {
+          "actualWeight": 5,
+          "cost": 0.12,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": null,
+          "deviceName": null,
+          "electricityCost": null,
+          "endTime": "<时间 毫秒 +00:00>",
+          "id": 4,
+          "orderId": null,
+          "printProgress": 50,
+          "spoolId": null,
+          "spoolVO": null,
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 3,
+          "statusText": "已取消",
+          "taskId": null,
+          "taskWeight": 10,
+          "title": "手动",
+          "userId": 1
+        },
+        "message": "ok"
+      }
+    }
+  },
+  {
+    "name": "新增草稿",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/draft/add",
+    "body": {
+      "id": 123,
+      "timestamp": 123456,
+      "orderName": "测试",
+      "customerName": "甲",
+      "printDuration": 90,
+      "power": 350,
+      "electricityPrice": 0.5,
+      "laborHourlyRate": 10.5,
+      "consumables": [
+        {
+          "material": 1,
+          "weight": 25,
+          "price": 45.5
+        }
+      ],
+      "finalQuote": {
+        "logistics": 10,
+        "design": 5,
+        "other": 1
+      },
+      "totalIncome": 42.5
+    }
+  },
+  {
+    "name": "空草稿",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/draft/add",
+    "body": {}
+  },
+  {
+    "name": "无效草稿",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/draft/add",
+    "body": {
+      "power": "bad"
+    }
+  },
+  {
+    "name": "草稿倒序",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/draft/list",
+    "save": {
+      "draftID": "data.0.id"
+    }
+  },
+  {
+    "name": "其他用户草稿",
+    "client": "empty",
+    "method": "GET",
+    "path": "/api/order/draft/list"
+  },
+  {
+    "name": "删除不存在的草稿",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/draft/123"
+  },
+  {
+    "name": "删除非法草稿",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/draft/x"
+  },
+  {
+    "name": "删除其他用户草稿",
+    "client": "empty",
+    "method": "DELETE",
+    "path": "/api/order/draft/{{draftID}}"
+  },
+  {
+    "name": "草稿未丢失",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/order/draft/list",
+    "save": {
+      "draftID": "data.0.id"
+    }
+  },
+  {
+    "name": "按生成的编号删除本人的草稿",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/order/draft/{{draftID}}"
+  },
+  {
+    "name": "只剩最早的草稿",
+    "path": "/api/order/draft/list",
+    "client": "admin",
+    "method": "GET"
+  },
+  {
+    "name": "指定订单编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/order/add",
+    "body": {
+      "orderName": "新增订单",
+      "customerName": "客户",
+      "totalIncome": 0,
+      "id": 101,
+      "userId": 2
+    }
+  }
+]

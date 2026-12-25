@@ -54,6 +54,8 @@ type Config struct {
 	PrinterPort int
 	// CloudHost 是拓竹云的 MQTT 地址，为空时按用户的区域选择。只供测试修改。
 	CloudHost string
+	// CloudAPI 是拓竹云的接口地址，为空时按用户的区域选择。只供测试修改。
+	CloudAPI string
 
 	// Ignored 是已不再使用、但仍被设置的变量名，启动时提示用户。
 	Ignored []string

@@ -1,0 +1,208 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "无数据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "last10UsedRecords": [],
+        "lowStock": [],
+        "printers": [],
+        "recentlyAdded": [],
+        "successfulPrints": 0,
+        "totalUsedSpoolsWeight": 0,
+        "weeklyUsedTime": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "首页仅含自己的数据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "last10UsedRecords": [
+          {
+            "actualWeight": 3,
+            "cost": 0.1,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0,
+            "electricityCost": 0,
+            "id": 5,
+            "spoolId": 3,
+            "spoolName": "C",
+            "status": 4,
+            "statusText": "正在打印",
+            "title": "打印"
+          },
+          {
+            "actualWeight": 5,
+            "cost": 0.12,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.06,
+            "electricityCost": 0.06,
+            "id": 4,
+            "spoolId": null,
+            "spoolName": null,
+            "status": 3,
+            "statusText": "已取消",
+            "title": "手动"
+          },
+          {
+            "actualWeight": 30,
+            "cost": 1.5,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.2,
+            "electricityCost": 0.1,
+            "id": 2,
+            "spoolId": 2,
+            "spoolName": "B",
+            "status": 2,
+            "statusText": "成功",
+            "title": "测试B"
+          },
+          {
+            "actualWeight": 50,
+            "cost": 3.72,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.38,
+            "electricityCost": 0.34,
+            "id": 1,
+            "spoolId": 1,
+            "spoolName": "A1",
+            "status": 2,
+            "statusText": "成功",
+            "title": "测试A"
+          }
+        ],
+        "lowStock": [
+          {
+            "appearance": 1,
+            "brand": "Red",
+            "color": "#FF0000",
+            "createTime": "<时间 毫秒 +00:00>",
+            "id": 1,
+            "materialType": "PLA",
+            "name": "A1",
+            "remainingPercentage": 7.5,
+            "remainingWeight": 75
+          }
+        ],
+        "printers": [
+          {
+            "deviceId": "TEST03",
+            "id": 3,
+            "mcPercent": 0,
+            "model": "CUSTOM",
+            "name": "自定义",
+            "remainingTime": 0,
+            "sort": 1,
+            "status": "OFFLINE"
+          },
+          {
+            "deviceId": "TEST01",
+            "id": 1,
+            "mcPercent": 0,
+            "model": "P1S",
+            "name": "测试机",
+            "remainingTime": 0,
+            "sort": 2,
+            "status": "OFFLINE"
+          }
+        ],
+        "recentlyAdded": [
+          {
+            "appearance": 1,
+            "brand": null,
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "id": 6,
+            "materialType": "PLA",
+            "name": "D",
+            "remainingPercentage": 10,
+            "remainingWeight": 10
+          },
+          {
+            "appearance": 2,
+            "brand": "Blue",
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "id": 3,
+            "materialType": "PETG",
+            "name": "C",
+            "remainingPercentage": 100,
+            "remainingWeight": 3
+          },
+          {
+            "appearance": 1,
+            "brand": "Red",
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "id": 2,
+            "materialType": "PLA",
+            "name": "B",
+            "remainingPercentage": 0,
+            "remainingWeight": 0
+          },
+          {
+            "appearance": 1,
+            "brand": "Red",
+            "color": "#FF0000",
+            "createTime": "<时间 毫秒 +00:00>",
+            "id": 1,
+            "materialType": "PLA",
+            "name": "A1",
+            "remainingPercentage": 7.5,
+            "remainingWeight": 75
+          }
+        ],
+        "successfulPrints": 0,
+        "totalUsedSpoolsWeight": 0,
+        "weeklyUsedTime": 0
+      },
+      "message": "ok"
+    }
+  }
+]

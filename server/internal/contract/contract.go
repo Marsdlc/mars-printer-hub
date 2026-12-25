@@ -12,11 +12,14 @@ import (
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/Marsdlc/mars-printer-hub/server/internal/fakecloud"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 )
 
@@ -36,6 +39,12 @@ type Step struct {
 	Publish *Publish `json:"publish,omitempty"`
 	// Commands 比较这台打印机到目前为止收到的控制指令。
 	Commands string `json:"commands,omitempty"`
+	// Cloud 设置假拓竹云各路径的响应。
+	Cloud map[string]fakecloud.Response `json:"cloud,omitempty"`
+	// Query 比较数据库中的内容，时间换成占位符。
+	Query string `json:"query,omitempty"`
+	// Save 从响应中取出后面的步骤要用的值，键是名称，值是路径，例如 data.0.id。用 {{名称}} 引用。
+	Save map[string]string `json:"save,omitempty"`
 	// Deviation 说明 Go 版有意与 Java 版不同的原因，Expect 是 Go 版应返回的结果。
 	Deviation string  `json:"deviation,omitempty"`
 	Expect    *Result `json:"expect,omitempty"`
@@ -47,11 +56,12 @@ type Publish struct {
 	Messages []json.RawMessage `json:"messages"`
 }
 
-// Target 是被测试的服务。DB 和 Printers 只在用例需要时提供。
+// Target 是被测试的服务。DB、Printers 和 Cloud 只在用例需要时提供。
 type Target struct {
 	BaseURL  string
 	DB       *sql.DB
 	Printers *fakeprinter.Printers
+	Cloud    *fakecloud.Cloud
 }
 
 // Result 是去掉易变内容后的响应。
@@ -61,7 +71,7 @@ type Result struct {
 	ContentType string `json:"contentType,omitempty"`
 	SetCookie   string `json:"setCookie,omitempty"`
 	Body        any    `json:"body,omitempty"`
-	requestID   string // 仅供后续步骤引用，录制文件中不保存随机值
+	raw         []byte
 }
 
 // Load 读取 JSON 文件。
@@ -85,13 +95,30 @@ const (
 	timeout = 3 * time.Second
 )
 
+// mockScale 只在 SQL 引用 {{scaleURL}} 时启动，Java 录制与 Go 重放使用同一个模拟响应。
+func mockScale() *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/states/sensor.test" || r.Header.Get("Authorization") != "Bearer synthetic-ha-token" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"entity_id":"sensor.test","state":"125.125","attributes":{"unit_of_measurement":"g"}}`)
+	}))
+}
+
 // Run 按顺序执行所有步骤。golden 为 nil 表示录制。
 func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 	clients := map[string]*http.Client{}
+	scale := mockScale()
+	defer scale.Close()
+	values := map[string]string{"scaleURL": scale.URL}
+	for name, ago := range map[string]time.Duration{"now": 0, "minuteAgo": time.Minute, "hourAgo": time.Hour, "dayAgo": 24 * time.Hour} {
+		values[name] = time.Now().Add(-ago).UTC().Format(time.RFC3339)
+	}
 	results := make([]Result, 0, len(steps))
-	var requestID string
 	for i, step := range steps {
-		step.Path = strings.ReplaceAll(step.Path, "{requestId}", requestID)
+		step = step.expand(values)
 		client := clients[step.Client]
 		if client == nil {
 			jar, _ := cookiejar.New(nil)
@@ -100,7 +127,7 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 			clients[step.Client] = client
 		}
 		result, err := do(client, target, step)
-		if repeatable := step.Method == http.MethodGet || step.Commands != ""; target.Printers != nil && repeatable && i < len(golden) {
+		if repeatable := step.Method == http.MethodGet || step.Commands != "" || step.Query != ""; target.Printers != nil && repeatable && i < len(golden) {
 			for deadline := time.Now().Add(timeout); err == nil && time.Now().Before(deadline) && !same(step, golden[i], result); {
 				time.Sleep(50 * time.Millisecond)
 				result, err = do(client, target, step)
@@ -112,12 +139,68 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 		if golden == nil && step.Publish != nil {
 			time.Sleep(settle)
 		}
-		if result.requestID != "" {
-			requestID = result.requestID
+		for name, path := range step.Save {
+			if values[name], err = lookup(result.raw, path); err != nil {
+				return nil, fmt.Errorf("%s: %w", step.Name, err)
+			}
 		}
 		results = append(results, result)
 	}
 	return results, nil
+}
+
+// expand 替换路径、SQL 和拓竹云响应中的 {{名称}}。
+func (s Step) expand(values map[string]string) Step {
+	pairs := make([]string, 0, len(values)*2)
+	for name, value := range values {
+		pairs = append(pairs, "{{"+name+"}}", value)
+	}
+	replacer := strings.NewReplacer(pairs...)
+	s.Path = replacer.Replace(s.Path)
+	if s.Cloud != nil {
+		responses := map[string]fakecloud.Response{}
+		for path, response := range s.Cloud {
+			response.Body = []byte(replacer.Replace(string(response.Body)))
+			responses[path] = response
+		}
+		s.Cloud = responses
+	}
+	statements := make([]string, len(s.SQL))
+	for i, statement := range s.SQL {
+		statements[i] = replacer.Replace(statement)
+	}
+	if s.SQL != nil {
+		s.SQL = statements
+	}
+	return s
+}
+
+// lookup 按路径取出 JSON 中的文本或数字。
+func lookup(data []byte, path string) (string, error) {
+	var value any
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&value); err != nil {
+		return "", err
+	}
+	for _, key := range strings.Split(path, ".") {
+		switch v := value.(type) {
+		case map[string]any:
+			value = v[key]
+		case []any:
+			i, err := strconv.Atoi(key)
+			if err != nil || i >= len(v) {
+				return "", fmt.Errorf("响应中没有 %s", path)
+			}
+			value = v[i]
+		default:
+			return "", fmt.Errorf("响应中没有 %s", path)
+		}
+	}
+	if value == nil {
+		return "", fmt.Errorf("响应中没有 %s", path)
+	}
+	return fmt.Sprint(value), nil
 }
 
 func do(client *http.Client, target Target, step Step) (Result, error) {
@@ -136,6 +219,12 @@ func do(client *http.Client, target Target, step Step) (Result, error) {
 			}
 		}
 		return Result{Name: step.Name}, nil
+	case step.Cloud != nil:
+		target.Cloud.Set(step.Cloud)
+		return Result{Name: step.Name}, nil
+	case step.Query != "":
+		rows, err := query(target.DB, step.Query)
+		return Result{Name: step.Name, Body: rows}, err
 	case step.Commands != "":
 		data, err := json.Marshal(target.Printers.Commands(step.Commands))
 		if err != nil {
@@ -144,6 +233,51 @@ func do(client *http.Client, target Target, step Step) (Result, error) {
 		return Result{Name: step.Name, Body: parse(data)}, nil
 	}
 	return request(client, target.BaseURL, step)
+}
+
+var datetime = regexp.MustCompile(`^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d`)
+
+// query 返回查询结果。数字和时间换成统一的写法，SQLite 和 MySQL 才能比较。
+func query(db *sql.DB, statement string) (any, error) {
+	rows, err := db.Query(statement)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	columns, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
+	result := []any{}
+	for rows.Next() {
+		values, targets := make([]any, len(columns)), make([]any, len(columns))
+		for i := range values {
+			targets[i] = &values[i]
+		}
+		if err := rows.Scan(targets...); err != nil {
+			return nil, err
+		}
+		row := map[string]any{}
+		for i, value := range values {
+			switch v := value.(type) {
+			case nil:
+			case time.Time:
+				value = "<时间>"
+			case []byte:
+				value = string(v)
+			case float32:
+				value = strconv.FormatFloat(float64(v), 'f', -1, 32)
+			default:
+				value = fmt.Sprint(v)
+			}
+			if text, ok := value.(string); ok && datetime.MatchString(text) {
+				value = "<时间>"
+			}
+			row[columns[i]] = value
+		}
+		result = append(result, row)
+	}
+	return result, rows.Err()
 }
 
 func parse(data []byte) any {
@@ -190,16 +324,12 @@ func request(client *http.Client, baseURL string, step Step) (Result, error) {
 		SetCookie:   cookies(response),
 	}
 	if len(data) > 0 {
-		if strings.HasPrefix(step.Path, "/api/user/passkey/") && strings.HasSuffix(step.Path, "/options") {
-			var start struct{ Data struct{ RequestID string } }
-			if json.Unmarshal(data, &start) == nil {
-				result.requestID = start.Data.RequestID
-			}
-		}
-		result.Body = parse(data)
+		result.Body, result.raw = parse(data), data
 	}
 	return result, nil
 }
+
+var draftIDPattern = regexp.MustCompile(`^[0-9]{19}$`)
 
 var volatile = []struct {
 	pattern     *regexp.Regexp
@@ -250,6 +380,23 @@ func Normalize(value any) any {
 		}
 		return v
 	case map[string]any:
+		// 草稿的雪花 ID 每次不同，仍要检查大整数是否以字符串输出。
+		if _, draft := v["consumables"]; draft {
+			if id, ok := v["id"].(string); ok && draftIDPattern.MatchString(id) {
+				v["id"] = "<草稿ID>"
+			}
+		}
+		// 以当天为基准比较日期，保留天数、顺序和每日金额的检查。
+		if days, ok := v["recent30DaysInboundStats"].([]any); ok {
+			today, _ := time.Parse(time.DateOnly, time.Now().Format(time.DateOnly))
+			for _, value := range days {
+				day, _ := value.(map[string]any)
+				date, _ := day["date"].(string)
+				if d, err := time.Parse(time.DateOnly, date); err == nil {
+					day["date"] = fmt.Sprintf("<%d天前>", int(today.Sub(d)/(24*time.Hour)))
+				}
+			}
+		}
 		for key := range v {
 			if text, ok := v[key].(string); ok && randomFields[key] != nil && randomFields[key].MatchString(text) {
 				v[key] = "<" + key + ">"

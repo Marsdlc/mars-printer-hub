@@ -286,13 +286,16 @@
     "client": "",
     "method": "POST",
     "path": "/api/user/passkey/login/options",
-    "body": {}
+    "body": {},
+    "save": {
+      "requestId": "data.requestId"
+    }
   },
   {
     "name": "登录无效响应",
     "client": "",
     "method": "POST",
-    "path": "/api/user/passkey/login/verify?requestId={requestId}",
+    "path": "/api/user/passkey/login/verify?requestId={{requestId}}",
     "body": {
       "credential": "{}"
     }
@@ -301,7 +304,7 @@
     "name": "登录失败后不能重复使用请求",
     "client": "",
     "method": "POST",
-    "path": "/api/user/passkey/login/verify?requestId={requestId}",
+    "path": "/api/user/passkey/login/verify?requestId={{requestId}}",
     "deviation": "Java 只在成功后删除挑战。Go 校验时原子取出，失败后也不能重放。",
     "expect": {
       "status": 200,
@@ -321,13 +324,16 @@
     "client": "admin",
     "method": "POST",
     "path": "/api/user/passkey/register/options",
-    "body": {}
+    "body": {},
+    "save": {
+      "requestId": "data.requestId"
+    }
   },
   {
     "name": "他人不能使用注册挑战",
     "client": "other",
     "method": "POST",
-    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "path": "/api/user/passkey/register/verify?requestId={{requestId}}",
     "body": {
       "credential": "{}"
     }
@@ -336,7 +342,7 @@
     "name": "注册无效响应",
     "client": "admin",
     "method": "POST",
-    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "path": "/api/user/passkey/register/verify?requestId={{requestId}}",
     "body": {
       "credential": "{}"
     }
@@ -345,7 +351,7 @@
     "name": "注册失败后不能重复使用请求",
     "client": "admin",
     "method": "POST",
-    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "path": "/api/user/passkey/register/verify?requestId={{requestId}}",
     "deviation": "Java 只在成功后删除挑战。Go 校验时原子取出，失败后也不能重放。",
     "expect": {
       "status": 200,

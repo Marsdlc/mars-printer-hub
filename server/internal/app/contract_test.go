@@ -12,6 +12,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/app"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/contract"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/fakecloud"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/testdb"
 )
@@ -55,11 +56,17 @@ func TestContract(t *testing.T) {
 					t.Fatal(err)
 				}
 				t.Cleanup(printers.Close)
+				bambuCloud, err := fakecloud.Start("", nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(bambuCloud.Close)
+				c.CloudAPI = bambuCloud.URL
 				// 假打印机的证书不可信，所以走云端的连接一定失败
 				c.LANConnect, c.PrinterPort, c.CloudHost = true, printers.Port, "127.0.0.1"
 				c.WebDir = "../../../backend/src/main/resources/static"
 				server := start(t, c)
-				target := contract.Target{BaseURL: server.URL, DB: testdb.Open(t, c, false).DB.DB, Printers: printers}
+				target := contract.Target{BaseURL: server.URL, DB: testdb.Open(t, c, false).DB.DB, Printers: printers, Cloud: bambuCloud}
 				actual, err := contract.Run(target, steps, golden)
 				if err != nil {
 					t.Fatal(err)

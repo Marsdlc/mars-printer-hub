@@ -79,9 +79,9 @@ func (s *Store) Save(ctx context.Context, q database.Querier, r *Record) error {
 			r.CreateTime = r.UpdateTime
 		}
 		result, err := q.ExecContext(ctx, `INSERT INTO spool_used_records
- (spool_id,task_id,device_id,ams_ref,title,cover_url,status,print_progress,task_weight,actual_weight,cost,
- electricity_cost,depreciation_cost,start_time,end_time,order_id,is_delete,update_time,user_id,create_time)
- VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, r.CreateTime)...)
+			(spool_id,task_id,device_id,ams_ref,title,cover_url,status,print_progress,task_weight,actual_weight,cost,
+			electricity_cost,depreciation_cost,start_time,end_time,order_id,is_delete,update_time,user_id,create_time)
+			VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, r.CreateTime)...)
 		if err != nil {
 			return err
 		}
@@ -90,8 +90,8 @@ func (s *Store) Save(ctx context.Context, q database.Querier, r *Record) error {
 		return err
 	}
 	result, err := q.ExecContext(ctx, `UPDATE spool_used_records SET spool_id=?,task_id=?,device_id=?,ams_ref=?,title=?,cover_url=?,
- status=?,print_progress=?,task_weight=?,actual_weight=?,cost=?,electricity_cost=?,depreciation_cost=?,start_time=?,end_time=?,
- order_id=?,is_delete=?,update_time=? WHERE user_id=? AND id=? AND is_delete=0`, append(args, r.ID)...)
+		status=?,print_progress=?,task_weight=?,actual_weight=?,cost=?,electricity_cost=?,depreciation_cost=?,start_time=?,end_time=?,
+		order_id=?,is_delete=?,update_time=? WHERE user_id=? AND id=? AND is_delete=0`, append(args, r.ID)...)
 	if err != nil {
 		return err
 	}

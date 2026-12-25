@@ -1,0 +1,1275 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 empty",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "添加快照"
+  },
+  {
+    "name": "记录详情 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 50,
+        "cost": 3.72,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": 0.38,
+        "deviceName": "测试机",
+        "electricityCost": 0.34,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "orderId": 1,
+        "printProgress": 100,
+        "spoolId": 1,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "statusText": "成功",
+        "taskId": 101,
+        "taskWeight": 50,
+        "title": "测试A",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "快照 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "createTime": "<时间 毫秒 +00:00>",
+          "id": 2,
+          "imageUrl": "90.png",
+          "percent": 90,
+          "recordId": 1
+        },
+        {
+          "createTime": "<时间 毫秒 +00:00>",
+          "id": 1,
+          "imageUrl": "5.png",
+          "percent": 5,
+          "recordId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按订单 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "actualWeight": 3,
+          "cost": 0.1,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0,
+          "deviceName": "测试机",
+          "electricityCost": 0,
+          "endTime": null,
+          "id": 5,
+          "orderId": 1,
+          "printProgress": 15,
+          "spoolId": 3,
+          "spoolVO": {
+            "appearance": 2,
+            "brand": "Blue",
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 3,
+            "lastUsedTime": null,
+            "materialType": "PETG",
+            "name": "C",
+            "netWeight": 3,
+            "price": 0.1,
+            "remainingPercentage": 100,
+            "remainingWeight": 3,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 0,
+            "userId": 1
+          },
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 4,
+          "statusText": "正在打印",
+          "taskId": 103,
+          "taskWeight": 50,
+          "title": "打印",
+          "userId": 1
+        },
+        {
+          "actualWeight": 30,
+          "cost": 1.5,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0.2,
+          "deviceName": "测试机",
+          "electricityCost": 0.1,
+          "endTime": "<时间 毫秒 +00:00>",
+          "id": 2,
+          "orderId": 1,
+          "printProgress": 100,
+          "spoolId": 2,
+          "spoolVO": {
+            "appearance": 1,
+            "brand": "Red",
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 2,
+            "lastUsedTime": null,
+            "materialType": "PLA",
+            "name": "B",
+            "netWeight": 300,
+            "price": 10,
+            "remainingPercentage": 0,
+            "remainingWeight": 0,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 300,
+            "userId": 1
+          },
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 2,
+          "statusText": "成功",
+          "taskId": 101,
+          "taskWeight": 30,
+          "title": "测试B",
+          "userId": 1
+        },
+        {
+          "actualWeight": 50,
+          "cost": 3.72,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0.38,
+          "deviceName": "测试机",
+          "electricityCost": 0.34,
+          "endTime": "<时间 毫秒 +00:00>",
+          "id": 1,
+          "orderId": 1,
+          "printProgress": 100,
+          "spoolId": 1,
+          "spoolVO": {
+            "appearance": 1,
+            "brand": "Red",
+            "color": "#FF0000",
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 1,
+            "lastUsedTime": null,
+            "materialType": "PLA",
+            "name": "A1",
+            "netWeight": 1000,
+            "price": 59.9,
+            "remainingPercentage": 7.5,
+            "remainingWeight": 75,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 925,
+            "userId": 1
+          },
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 2,
+          "statusText": "成功",
+          "taskId": 101,
+          "taskWeight": 50,
+          "title": "测试A",
+          "userId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按耗材 1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "actualWeight": 50,
+          "cost": 3.72,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0.38,
+          "deviceName": "测试机",
+          "electricityCost": 0.34,
+          "endTime": "<时间 毫秒 +00:00>",
+          "id": 1,
+          "orderId": 1,
+          "printProgress": 100,
+          "spoolId": 1,
+          "spoolVO": {
+            "appearance": 1,
+            "brand": "Red",
+            "color": "#FF0000",
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 1,
+            "lastUsedTime": null,
+            "materialType": "PLA",
+            "name": "A1",
+            "netWeight": 1000,
+            "price": 59.9,
+            "remainingPercentage": 7.5,
+            "remainingWeight": 75,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 925,
+            "userId": 1
+          },
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 2,
+          "statusText": "成功",
+          "taskId": 101,
+          "taskWeight": 50,
+          "title": "测试A",
+          "userId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "记录详情 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此记录"
+    }
+  },
+  {
+    "name": "快照 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此记录"
+    }
+  },
+  {
+    "name": "按订单 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按耗材 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "actualWeight": 3,
+          "cost": 0.1,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0,
+          "deviceName": "测试机",
+          "electricityCost": 0,
+          "endTime": null,
+          "id": 5,
+          "orderId": 1,
+          "printProgress": 15,
+          "spoolId": 3,
+          "spoolVO": {
+            "appearance": 2,
+            "brand": "Blue",
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 3,
+            "lastUsedTime": null,
+            "materialType": "PETG",
+            "name": "C",
+            "netWeight": 3,
+            "price": 0.1,
+            "remainingPercentage": 100,
+            "remainingWeight": 3,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 0,
+            "userId": 1
+          },
+          "startTime": "<时间 毫秒 +00:00>",
+          "status": 4,
+          "statusText": "正在打印",
+          "taskId": 103,
+          "taskWeight": 50,
+          "title": "打印",
+          "userId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "记录详情 6",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "快照 6",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "按订单 6",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按耗材 6",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "记录详情 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "快照 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "按订单 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "按耗材 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "耗材不存在"
+    }
+  },
+  {
+    "name": "记录详情 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "快照 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "按订单 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "按耗材 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "别人的耗材",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此耗材"
+    }
+  },
+  {
+    "name": "未截图",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "actualWeight": 3,
+            "cost": 0.1,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0,
+            "deviceName": "测试机",
+            "electricityCost": 0,
+            "endTime": null,
+            "id": 5,
+            "orderId": 1,
+            "printProgress": 15,
+            "spoolId": 3,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 4,
+            "statusText": "正在打印",
+            "taskId": 103,
+            "taskWeight": 50,
+            "title": "打印",
+            "userId": 1
+          },
+          {
+            "actualWeight": 5,
+            "cost": 0.12,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.06,
+            "deviceName": null,
+            "electricityCost": 0.06,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 4,
+            "orderId": null,
+            "printProgress": 50,
+            "spoolId": null,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 3,
+            "statusText": "已取消",
+            "taskId": null,
+            "taskWeight": 10,
+            "title": "手动",
+            "userId": 1
+          },
+          {
+            "actualWeight": 30,
+            "cost": 1.5,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.2,
+            "deviceName": "测试机",
+            "electricityCost": 0.1,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 2,
+            "orderId": 1,
+            "printProgress": 100,
+            "spoolId": 2,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 2,
+            "statusText": "成功",
+            "taskId": 101,
+            "taskWeight": 30,
+            "title": "测试B",
+            "userId": 1
+          },
+          {
+            "actualWeight": 50,
+            "cost": 3.72,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.38,
+            "deviceName": "测试机",
+            "electricityCost": 0.34,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 1,
+            "orderId": 1,
+            "printProgress": 100,
+            "spoolId": 1,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 2,
+            "statusText": "成功",
+            "taskId": 101,
+            "taskWeight": 50,
+            "title": "测试A",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 4
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 ?size=101",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "最大不能超过100"
+    }
+  },
+  {
+    "name": "分页 ?current=0",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "最小不能小于1"
+    }
+  },
+  {
+    "name": "分页 ?status=x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Integer' for property 'status'; For input string: \"x\""
+    }
+  },
+  {
+    "name": "分页 ?title=A&deviceId=TEST01&spoolId=1&orderId=1&status=2&isBindOrder=1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "actualWeight": 50,
+            "cost": 3.72,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.38,
+            "deviceName": "测试机",
+            "electricityCost": 0.34,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 1,
+            "orderId": 1,
+            "printProgress": 100,
+            "spoolId": 1,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 2,
+            "statusText": "成功",
+            "taskId": 101,
+            "taskWeight": 50,
+            "title": "测试A",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 ?orderId=3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 ?spoolId=999",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 ?isBindOrder=0",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "actualWeight": 5,
+            "cost": 0.12,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.06,
+            "deviceName": null,
+            "electricityCost": 0.06,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 4,
+            "orderId": null,
+            "printProgress": 50,
+            "spoolId": null,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 3,
+            "statusText": "已取消",
+            "taskId": null,
+            "taskWeight": 10,
+            "title": "手动",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页 ?isBindOrder=1&current=2&size=1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 2,
+        "pages": 3,
+        "records": [
+          {
+            "actualWeight": 30,
+            "cost": 1.5,
+            "coverUrl": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "depreciationCost": 0.2,
+            "deviceName": "测试机",
+            "electricityCost": 0.1,
+            "endTime": "<时间 毫秒 +00:00>",
+            "id": 2,
+            "orderId": 1,
+            "printProgress": 100,
+            "spoolId": 2,
+            "spoolVO": null,
+            "startTime": "<时间 毫秒 +00:00>",
+            "status": 2,
+            "statusText": "成功",
+            "taskId": 101,
+            "taskWeight": 30,
+            "title": "测试B",
+            "userId": 1
+          }
+        ],
+        "size": 1,
+        "total": 3
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "迁移 x/2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "迁移 1/x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "迁移 3/1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限修改此记录"
+    }
+  },
+  {
+    "name": "迁移 99/1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "迁移 1/99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "耗材不存在"
+    }
+  },
+  {
+    "name": "迁移 1/4",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此耗材"
+    }
+  },
+  {
+    "name": "迁移 5/2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50001,
+      "data": null,
+      "message": "旧耗材重量不足，无法迁移"
+    }
+  },
+  {
+    "name": "迁移 4/1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "迁移 1/2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "新卷重量",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "appearance": 1,
+        "brand": "Red",
+        "color": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "firstUsedTime": null,
+        "id": 2,
+        "lastUsedTime": null,
+        "materialType": "PLA",
+        "name": "B",
+        "netWeight": 300,
+        "price": 10,
+        "remainingPercentage": -16.67,
+        "remainingWeight": -50,
+        "remark": null,
+        "spoolWeight": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "usedWeight": 350,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "旧卷重量",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "appearance": 1,
+        "brand": "Red",
+        "color": "#FF0000",
+        "createTime": "<时间 毫秒 +00:00>",
+        "firstUsedTime": null,
+        "id": 1,
+        "lastUsedTime": null,
+        "materialType": "PLA",
+        "name": "A1",
+        "netWeight": 1000,
+        "price": 59.9,
+        "remainingPercentage": 12,
+        "remainingWeight": 120,
+        "remark": null,
+        "spoolWeight": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "usedWeight": 880,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "迁移后重算",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 50,
+        "cost": 2.39,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": 0.38,
+        "deviceName": "测试机",
+        "electricityCost": 0.34,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "orderId": 1,
+        "printProgress": 100,
+        "spoolId": 2,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "statusText": "成功",
+        "taskId": 101,
+        "taskWeight": 50,
+        "title": "测试A",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "无原耗材迁移",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 5,
+        "cost": 0.42,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": 0.06,
+        "deviceName": null,
+        "electricityCost": 0.06,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 4,
+        "orderId": null,
+        "printProgress": 50,
+        "spoolId": 1,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 3,
+        "statusText": "已取消",
+        "taskId": null,
+        "taskWeight": 10,
+        "title": "手动",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除 x",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "删除 3",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作此记录"
+    }
+  },
+  {
+    "name": "删除 99",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "删除记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重复删除记录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "记录不存在"
+    }
+  },
+  {
+    "name": "删除 5",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "退回重量",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "appearance": 1,
+        "brand": "Red",
+        "color": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "firstUsedTime": "<时间 毫秒 +00:00>",
+        "id": 2,
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "materialType": "PLA",
+        "name": "B",
+        "netWeight": 300,
+        "price": 10,
+        "remainingPercentage": 0,
+        "remainingWeight": 0,
+        "remark": null,
+        "spoolWeight": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "usedWeight": 300,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "退回不小于零",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "appearance": 2,
+        "brand": "Blue",
+        "color": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "firstUsedTime": "<时间 毫秒 +00:00>",
+        "id": 3,
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "materialType": "PETG",
+        "name": "C",
+        "netWeight": 3,
+        "price": 0.1,
+        "remainingPercentage": 100,
+        "remainingWeight": 3,
+        "remark": null,
+        "spoolWeight": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "usedWeight": 0,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "转移到同卷",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "同卷迁移不改变库存",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "appearance": 1,
+        "brand": "Red",
+        "color": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "firstUsedTime": "<时间 毫秒 +00:00>",
+        "id": 2,
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "materialType": "PLA",
+        "name": "B",
+        "netWeight": 300,
+        "price": 10,
+        "remainingPercentage": -10,
+        "remainingWeight": -30,
+        "remark": null,
+        "spoolWeight": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "usedWeight": 330,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "标记删除"
+  },
+  {
+    "name": "已删除记录不可见",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 30,
+        "cost": 1.72,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": 0.38,
+        "deviceName": "测试机",
+        "electricityCost": 0.34,
+        "endTime": "<时间 毫秒 +00:00>",
+        "id": 2,
+        "orderId": 1,
+        "printProgress": 100,
+        "spoolId": 2,
+        "spoolVO": null,
+        "startTime": "<时间 毫秒 +00:00>",
+        "status": 2,
+        "statusText": "成功",
+        "taskId": 101,
+        "taskWeight": 30,
+        "title": "测试B",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "错误关联了其他用户的设备和耗材"
+  },
+  {
+    "name": "不读取他人打印机和耗材价格",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "actualWeight": 100,
+        "cost": 10,
+        "coverUrl": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "depreciationCost": 0,
+        "deviceName": "其他用户",
+        "electricityCost": 0,
+        "endTime": null,
+        "id": 20,
+        "orderId": 2,
+        "printProgress": null,
+        "spoolId": 4,
+        "spoolVO": null,
+        "startTime": null,
+        "status": 2,
+        "statusText": "成功",
+        "taskId": null,
+        "taskWeight": null,
+        "title": null,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不返回他人的耗材详情",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "actualWeight": 100,
+          "cost": 10,
+          "coverUrl": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "depreciationCost": 0,
+          "deviceName": null,
+          "electricityCost": 0,
+          "endTime": null,
+          "id": 20,
+          "orderId": 2,
+          "printProgress": null,
+          "spoolId": 4,
+          "spoolVO": {
+            "appearance": null,
+            "brand": null,
+            "color": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "firstUsedTime": null,
+            "id": 4,
+            "lastUsedTime": null,
+            "materialType": "ABS",
+            "name": "其他用户",
+            "netWeight": 500,
+            "price": 50,
+            "remainingPercentage": 40,
+            "remainingWeight": 200,
+            "remark": null,
+            "spoolWeight": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "usedWeight": 300,
+            "userId": 2
+          },
+          "startTime": null,
+          "status": 2,
+          "statusText": "成功",
+          "taskId": null,
+          "taskWeight": null,
+          "title": null,
+          "userId": 1
+        }
+      ],
+      "message": "ok"
+    }
+  }
+]
