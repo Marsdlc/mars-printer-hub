@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"golang.org/x/crypto/bcrypt"
@@ -65,6 +66,26 @@ func (s *Service) WithBambu(ctx context.Context) ([]*User, error) {
 		AND bambu_username IS NOT NULL AND bambu_username <> '' AND last_login_time >= ? AND bambu_token_expire_time >= ? ORDER BY id`,
 		types.Time{Time: now.AddDate(0, 0, -30)}, now)
 	return users, err
+}
+
+// SaveBambu 保存拓竹账号，uid 为空表示没有查到。
+func (s *Service) SaveBambu(ctx context.Context, id types.ID, account, uid, token string, expires time.Time) (*User, error) {
+	var bambuID *string
+	if uid != "" {
+		bambuID = &uid
+	}
+	if _, err := s.db.ExecContext(ctx, `UPDATE user SET bambu_username = ?, bambu_user_id = ?, bambu_token = ?, bambu_token_expire_time = ? WHERE id = ?`,
+		account, bambuID, token, types.Time{Time: expires}, id); err != nil {
+		return nil, err
+	}
+	return s.Find(ctx, id)
+}
+
+// ClearBambu 清除拓竹账号。
+func (s *Service) ClearBambu(ctx context.Context, id types.ID) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE user SET bambu_username = NULL, bambu_user_id = NULL, bambu_token = NULL, bambu_token_expire_time = NULL
+		WHERE id = ?`, id)
+	return err
 }
 
 // Current 返回当前登录用户。
