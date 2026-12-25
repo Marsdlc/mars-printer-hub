@@ -18,9 +18,8 @@ COPY server/internal/ internal/
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /tmp/mars-printer-hub ./cmd/server
 
-# 截图和直播移植后需要在这里加上 ffmpeg
 FROM alpine:3 AS runtime
-RUN apk add --no-cache ca-certificates setpriv && mkdir -p /data && chown 10001:10001 /data
+RUN apk add --no-cache ca-certificates ffmpeg setpriv && mkdir -p /data && chown 10001:10001 /data
 WORKDIR /app
 COPY --from=build /tmp/mars-printer-hub ./
 COPY --from=web /build/frontend/dist/ web/

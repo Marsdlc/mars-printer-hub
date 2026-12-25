@@ -1,0 +1,225 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录读取配置",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "普通用户读取配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "普通用户保存配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "初始配置为空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": null,
+        "baseUrl": null,
+        "scaleEntityId": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未配置时查询实体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Home Assistant 地址未配置"
+    }
+  },
+  {
+    "name": "地址为空校验失败",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Home Assistant 地址不能为空"
+    }
+  },
+  {
+    "name": "保存完整配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取脱敏配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "long**************1234",
+        "baseUrl": "http://ha.example.com:8123",
+        "scaleEntityId": "sensor.scale"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不传令牌时保留原令牌",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取更新后配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "long**************1234",
+        "baseUrl": "http://ha2.example.com:8123",
+        "scaleEntityId": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "保存短令牌全星号脱敏",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取短令牌脱敏结果",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "*****",
+        "baseUrl": "http://ha2.example.com:8123",
+        "scaleEntityId": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "调试实体缺少参数",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/device/home-assistant/entity",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "调试实体空白参数",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "实体 ID 不能为空"
+    }
+  },
+  {
+    "name": "打印机功率缺少参数",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/device/power/printer",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "打印机未绑定功耗实体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": null,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "别人的打印机功率",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "不存在的打印机功率",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  }
+]

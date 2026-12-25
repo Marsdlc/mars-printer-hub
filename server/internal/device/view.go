@@ -11,6 +11,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/api"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/bambu"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/hms"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/homeassistant"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/spool"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
@@ -27,17 +28,17 @@ type simpleView struct {
 // completeView 是设备页面需要的全部信息。没有收到过状态时，大部分字段为 null。
 type completeView struct {
 	// DeviceWritesSupported 表示是否允许控制打印机。料架机型的指令还没有在真机上验证。
-	DeviceWritesSupported bool         `json:"deviceWritesSupported"`
-	Status                *statusView  `json:"status"`
-	AMSList               []*amsView   `json:"amsList"`
-	MQTTConnectStatus     *int         `json:"mqttConnectStatus"`
-	Power                 *EntityState `json:"power"`
-	ChamberLight          *string      `json:"chamberLight"`
-	ChamberLight2         *string      `json:"chamberLight2"`
-	WorkLight             *string      `json:"workLight"`
-	Fans                  *bambu.Fans  `json:"fans"`
-	BedTemp               *int         `json:"bedTemp"`
-	ChamberTemp           int          `json:"chamberTemp"`
+	DeviceWritesSupported bool                 `json:"deviceWritesSupported"`
+	Status                *statusView          `json:"status"`
+	AMSList               []*amsView           `json:"amsList"`
+	MQTTConnectStatus     *int                 `json:"mqttConnectStatus"`
+	Power                 *homeassistant.State `json:"power"`
+	ChamberLight          *string              `json:"chamberLight"`
+	ChamberLight2         *string              `json:"chamberLight2"`
+	WorkLight             *string              `json:"workLight"`
+	Fans                  *bambu.Fans          `json:"fans"`
+	BedTemp               *int                 `json:"bedTemp"`
+	ChamberTemp           int                  `json:"chamberTemp"`
 	bambu.Nozzles
 	HMSErrors      []hms.Error    `json:"hmsErrors"`
 	LayerNum       bambu.Opt[int] `json:"layerNum"`
@@ -138,7 +139,7 @@ func light(status *bambu.Status, node string) *string {
 }
 
 // readEntity 读取 Home Assistant 实体。没有配置或读取失败时返回 nil，不影响页面其他内容。
-func (s *Service) readEntity(ctx context.Context, id *string) *EntityState {
+func (s *Service) readEntity(ctx context.Context, id *string) *homeassistant.State {
 	if s.entity == nil || api.Blank(id) {
 		return nil
 	}

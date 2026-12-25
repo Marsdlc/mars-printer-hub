@@ -1,0 +1,159 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO printers (id, user_id, name, device_id, model, power_entity_id, create_time, update_time) VALUES (1, 1, '一号机', 'HAP1S', 'C12', NULL, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 2, '别人的', 'HAOTHER', 'C11', 'sensor.other', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "未登录读取配置",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "普通用户读取配置",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "普通用户保存配置",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/sys/config/home-assistant",
+    "body": {
+      "baseUrl": "http://ha.example.com:8123"
+    }
+  },
+  {
+    "name": "初始配置为空",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "未配置时查询实体",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/home-assistant/entity?entityId=sensor.power"
+  },
+  {
+    "name": "地址为空校验失败",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/home-assistant",
+    "body": {
+      "baseUrl": "   ",
+      "apiKey": "sample-token-123456"
+    }
+  },
+  {
+    "name": "保存完整配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/home-assistant",
+    "body": {
+      "baseUrl": " http://ha.example.com:8123/// ",
+      "apiKey": "long-sample-token-1234",
+      "scaleEntityId": " sensor.scale "
+    }
+  },
+  {
+    "name": "读取脱敏配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "不传令牌时保留原令牌",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/home-assistant",
+    "body": {
+      "baseUrl": "http://ha2.example.com:8123/",
+      "apiKey": "",
+      "scaleEntityId": "   "
+    }
+  },
+  {
+    "name": "读取更新后配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "保存短令牌全星号脱敏",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/home-assistant",
+    "body": {
+      "baseUrl": "http://ha2.example.com:8123",
+      "apiKey": "short"
+    }
+  },
+  {
+    "name": "读取短令牌脱敏结果",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/home-assistant"
+  },
+  {
+    "name": "调试实体缺少参数",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/home-assistant/entity"
+  },
+  {
+    "name": "调试实体空白参数",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/home-assistant/entity?entityId=%20%20"
+  },
+  {
+    "name": "打印机功率缺少参数",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/power/printer"
+  },
+  {
+    "name": "打印机未绑定功耗实体",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/power/printer?printerId=1"
+  },
+  {
+    "name": "别人的打印机功率",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/power/printer?printerId=2"
+  },
+  {
+    "name": "不存在的打印机功率",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/power/printer?printerId=999"
+  }
+]

@@ -7,6 +7,8 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 )
 
 // Opt 是可能缺失的字段。打印机的增量消息里，“没有这个字段”表示沿用旧值，与“值是 0”不同。
@@ -100,6 +102,12 @@ func (o *Opt[T]) UnmarshalJSONFrom(decoder *jsontext.Decoder) error {
 			return invalid
 		}
 		*target = number
+	case *types.ID:
+		number, ok := integer(kind, text)
+		if !ok {
+			return invalid
+		}
+		*target = types.ID(number)
 	default:
 		return invalid
 	}

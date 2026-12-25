@@ -1,0 +1,43 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "未登录查询数据库信息",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/sys/database/info"
+  },
+  {
+    "name": "未登录下载备份",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/sys/database/backup"
+  },
+  {
+    "name": "登录普通用户",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "普通用户查询数据库信息",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/database/info"
+  },
+  {
+    "name": "普通用户下载备份",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/database/backup"
+  }
+]

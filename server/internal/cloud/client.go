@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/bambu"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
 
@@ -62,31 +63,31 @@ const (
 
 // Task 是一次打印任务。
 type Task struct {
-	ID               bambu.Opt[int64]   `json:"id"`
-	DesignID         bambu.Opt[int64]   `json:"designId"`
-	DesignTitle      bambu.Opt[string]  `json:"designTitle"`
-	InstanceID       bambu.Opt[int64]   `json:"instanceId"`
-	ModelID          bambu.Opt[string]  `json:"modelId"`
-	Title            bambu.Opt[string]  `json:"title"`
-	Cover            bambu.Opt[string]  `json:"cover"`
-	Status           bambu.Opt[int]     `json:"status"`
-	FeedbackStatus   bambu.Opt[int]     `json:"feedbackStatus"`
-	StartTime        bambu.Opt[string]  `json:"startTime"`
-	EndTime          bambu.Opt[string]  `json:"endTime"`
-	Weight           bambu.Opt[float64] `json:"weight"`
-	Length           bambu.Opt[int]     `json:"length"`
-	CostTime         bambu.Opt[int]     `json:"costTime"`
-	ProfileID        bambu.Opt[int64]   `json:"profileId"`
-	PlateIndex       bambu.Opt[int]     `json:"plateIndex"`
-	PlateName        bambu.Opt[string]  `json:"plateName"`
-	DeviceID         bambu.Opt[string]  `json:"deviceId"`
-	AMSDetailMapping []Filament         `json:"amsDetailMapping"`
-	Mode             bambu.Opt[string]  `json:"mode"`
-	IsPublicProfile  bambu.Opt[bool]    `json:"isPublicProfile"`
-	IsPrintable      bambu.Opt[bool]    `json:"isPrintable"`
-	DeviceModel      bambu.Opt[string]  `json:"deviceModel"`
-	DeviceName       bambu.Opt[string]  `json:"deviceName"`
-	BedType          bambu.Opt[string]  `json:"bedType"`
+	ID               bambu.Opt[types.ID] `json:"id"`
+	DesignID         bambu.Opt[types.ID] `json:"designId"`
+	DesignTitle      bambu.Opt[string]   `json:"designTitle"`
+	InstanceID       bambu.Opt[types.ID] `json:"instanceId"`
+	ModelID          bambu.Opt[string]   `json:"modelId"`
+	Title            bambu.Opt[string]   `json:"title"`
+	Cover            bambu.Opt[string]   `json:"cover"`
+	Status           bambu.Opt[int]      `json:"status"`
+	FeedbackStatus   bambu.Opt[int]      `json:"feedbackStatus"`
+	StartTime        bambu.Opt[string]   `json:"startTime"`
+	EndTime          bambu.Opt[string]   `json:"endTime"`
+	Weight           bambu.Opt[float64]  `json:"weight"`
+	Length           bambu.Opt[int]      `json:"length"`
+	CostTime         bambu.Opt[int]      `json:"costTime"`
+	ProfileID        bambu.Opt[types.ID] `json:"profileId"`
+	PlateIndex       bambu.Opt[int]      `json:"plateIndex"`
+	PlateName        bambu.Opt[string]   `json:"plateName"`
+	DeviceID         bambu.Opt[string]   `json:"deviceId"`
+	AMSDetailMapping []Filament          `json:"amsDetailMapping"`
+	Mode             bambu.Opt[string]   `json:"mode"`
+	IsPublicProfile  bambu.Opt[bool]     `json:"isPublicProfile"`
+	IsPrintable      bambu.Opt[bool]     `json:"isPrintable"`
+	DeviceModel      bambu.Opt[string]   `json:"deviceModel"`
+	DeviceName       bambu.Opt[string]   `json:"deviceName"`
+	BedType          bambu.Opt[string]   `json:"bedType"`
 }
 
 // Filament 是任务中一种耗材的用量，AMS 是槽位编号，见 bambu.Status.TaskSlot。
@@ -269,7 +270,7 @@ func (c *Client) LatestTask(ctx context.Context, u *user.User, deviceID string, 
 func (c *Client) TaskByID(ctx context.Context, u *user.User, id int64) (*Task, error) {
 	tasks, err := c.recent(ctx, u, 100)
 	for _, task := range tasks {
-		if task != nil && task.ID.Is(id) {
+		if task != nil && task.ID.Is(types.ID(id)) {
 			return task, nil
 		}
 	}

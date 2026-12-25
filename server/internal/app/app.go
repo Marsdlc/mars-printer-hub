@@ -3,7 +3,6 @@ package app
 
 import (
 	"context"
-	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,11 +11,14 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/api"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/apikey"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/auth"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/backup"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/camera"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/cloud"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/device"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/home"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/homeassistant"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/notify"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/order"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/passkey"
@@ -26,6 +28,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/spool"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/sse"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/storage"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/task"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/web"
@@ -34,8 +37,10 @@ import (
 // App 是运行中的服务。
 type App struct {
 	http.Handler
-	db      *database.DB
-	devices *device.Service
+	db       *database.DB
+	devices  *device.Service
+	cameras  *camera.Service
+	notifier *notify.Service
 	// Storage 用于启动日志。
 	Storage string
 }
@@ -68,12 +73,17 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	orders := order.NewStore(db, records)
 	spools := spool.NewStore(db)
 	bambuCloud := cloud.NewClient(c.CloudAPI)
-	message := func(notify.Message) {}
+	assistant := homeassistant.NewService(settingsStore, box, printers)
+	objects := storage.NewStore(ctx, settingsStore, box)
+	cameras := camera.NewService(ctx, c.Intranet, printers)
+	notifier := notify.NewService(ctx, db, settingsStore, c.ObserveOnly)
 	tasks := task.New(task.Dependencies{DB: db, Intranet: c.Intranet, Printers: printers, Users: users, Settings: settingsStore, Records: records,
-		Orders: orders, Cloud: bambuCloud, Storage: noStorage{}, Notify: message, Hub: hub})
+		Orders: orders, Cloud: bambuCloud, Storage: objects, Camera: cameras, Notify: notifier.Notify, Hub: hub})
 	devices, err := device.Start(ctx, device.Dependencies{Config: c, DB: db, Printers: printers, Users: users, Settings: settingsStore, Hub: hub,
-		Tasks: tasks, Cloud: bambuCloud, Notify: message})
+		Tasks: tasks, Cloud: bambuCloud, Notify: notifier.Notify, Entity: assistant.Entity})
 	if err != nil {
+		notifier.Close()
+		cameras.Close()
 		db.Close()
 		return nil, err
 	}
@@ -97,22 +107,23 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	users.OnRegionChange = accounts.Unbind
 	orders.Register(router)
 	records.Register(router, orders.RecalculateTx)
-	spools.Register(router, records.ManualUse, spool.Scale(settingsStore, box.Decrypt))
+	spools.Register(router, records.ManualUse, assistant.Scale)
 	home.NewService(printers, spools, records, devices.Status).Register(router)
+	notifier.Register(router, users)
+	assistant.Register(router, users)
+	objects.Register(router, users)
+	cameras.Register(router, devices)
+	backup.NewService(db).Register(router, users)
 
 	go sessions.RunCleanup(ctx)
-	return &App{router, db, devices, db.Description}, nil
+	return &App{router, db, devices, cameras, notifier, db.Description}, nil
 }
 
 // Close 断开打印机并关闭数据库，应在 HTTP 服务停止后调用。
 func (a *App) Close() error {
+	// 先停止处理打印机消息，它会用到截图和通知
 	a.devices.Close()
+	a.cameras.Close()
+	a.notifier.Close()
 	return a.db.Close()
-}
-
-type noStorage struct{}
-
-func (noStorage) Available(context.Context) bool { return false }
-func (noStorage) Upload(context.Context, string, io.Reader, int64, string) (string, error) {
-	return "", nil
 }
