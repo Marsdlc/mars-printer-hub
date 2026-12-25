@@ -331,14 +331,22 @@ func (s *Service) isHLSRunning(deviceID string) bool {
 	return st != nil && st.alive()
 }
 
-func (s *Service) buildFFmpegHLSArgs(sourceURL, playlistPath, segmentPath string) []string {
-	args := []string{"-y", "-fflags", "nobuffer", "-flags", "low_delay"}
+// inputArgs 返回打开视频源的参数。
+func inputArgs(sourceURL string) []string {
 	lower := strings.ToLower(sourceURL)
-	if strings.HasPrefix(lower, "rtsp://") || strings.HasPrefix(lower, "rtsps://") {
-		args = append(args, "-rtsp_transport", "tcp")
+	switch {
+	case strings.HasPrefix(lower, "rtsps://"):
+		// 打印机使用自签名证书，而 ffmpeg 9 起默认校验证书
+		return []string{"-rtsp_transport", "tcp", "-tls_verify", "0", "-i", sourceURL}
+	case strings.HasPrefix(lower, "rtsp://"):
+		return []string{"-rtsp_transport", "tcp", "-i", sourceURL}
 	}
+	return []string{"-i", sourceURL}
+}
+
+func (s *Service) buildFFmpegHLSArgs(sourceURL, playlistPath, segmentPath string) []string {
+	args := append([]string{"-y", "-fflags", "nobuffer", "-flags", "low_delay"}, inputArgs(sourceURL)...)
 	args = append(args,
-		"-i", sourceURL,
 		"-an",
 		"-fps_mode", "passthrough",
 		"-flush_packets", "1",

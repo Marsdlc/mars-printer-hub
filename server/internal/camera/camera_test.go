@@ -446,3 +446,16 @@ func (d stubDevices) Status(string) *bambu.Status {
 }
 func (d stubDevices) Send(_ string, command any) error { return d.send(command) }
 func (d stubDevices) RequestStatus(string) error       { return nil }
+
+// 打印机使用自签名证书，直播和截图都不能校验证书，否则没有画面。
+func TestPrinterStreamSkipsCertificateCheck(t *testing.T) {
+	for source, want := range map[string]string{
+		"rtsps://127.0.0.1/live": "-rtsp_transport tcp -tls_verify 0 -i rtsps://127.0.0.1/live",
+		"rtsp://127.0.0.1/live":  "-rtsp_transport tcp -i rtsp://127.0.0.1/live",
+		"http://127.0.0.1/live":  "-i http://127.0.0.1/live",
+	} {
+		if got := strings.Join(inputArgs(source), " "); got != want {
+			t.Errorf("%s：%s", source, got)
+		}
+	}
+}

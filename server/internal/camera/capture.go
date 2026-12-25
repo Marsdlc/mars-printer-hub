@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 
@@ -56,12 +55,8 @@ func (s *Service) captureRTSPWebP(ctx context.Context, sourceURL string) ([]byte
 	defer os.RemoveAll(tmpDir)
 
 	pngPath := filepath.Join(tmpDir, "frame.png")
-	args := []string{"-y"}
-	lower := strings.ToLower(sourceURL)
-	if strings.HasPrefix(lower, "rtsp://") || strings.HasPrefix(lower, "rtsps://") {
-		args = append(args, "-rtsp_transport", "tcp")
-	}
-	args = append(args, "-i", sourceURL, "-frames:v", "1", "-vcodec", "png", pngPath)
+	args := append([]string{"-y"}, inputArgs(sourceURL)...)
+	args = append(args, "-frames:v", "1", "-vcodec", "png", pngPath)
 
 	capCtx, cancel := context.WithTimeout(ctx, rtspCaptureTimeout)
 	defer cancel()
