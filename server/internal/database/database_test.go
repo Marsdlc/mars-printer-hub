@@ -25,13 +25,22 @@ func historyVersions(t *testing.T, db *database.DB) []string {
 	return versions
 }
 
+func migrationCount(t *testing.T) int {
+	t.Helper()
+	files, err := filepath.Glob("migrations/sqlite/V*.sql")
+	if err != nil || len(files) == 0 {
+		t.Fatal("没有找到迁移", err)
+	}
+	return len(files)
+}
+
 func TestMigrateEmptyDatabaseTwice(t *testing.T) {
 	testdb.Each(t, func(t *testing.T, c config.Config) {
 		db := testdb.Open(t, c, true)
 		if err := db.Migrate(ctx); err != nil {
 			t.Fatal("再次启动不应报错：", err)
 		}
-		if versions := historyVersions(t, db); len(versions) != 3 {
+		if versions := historyVersions(t, db); len(versions) != migrationCount(t) {
 			t.Fatalf("迁移记录不对：%v", versions)
 		}
 		var channels int
@@ -45,7 +54,7 @@ func TestUpgradeJavaDatabaseKeepsData(t *testing.T) {
 	testdb.Each(t, func(t *testing.T, c config.Config) {
 		testdb.LoadJavaFixture(t, c)
 		db := testdb.Open(t, c, true)
-		if versions := historyVersions(t, db); len(versions) != 3 {
+		if versions := historyVersions(t, db); len(versions) != migrationCount(t) {
 			t.Fatalf("迁移记录不对：%v", versions)
 		}
 		var created types.Time
