@@ -1,0 +1,788 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录 list",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 1",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 register/options",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 register/verify?requestId=a",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "无用户名",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "localhost",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空白用户名",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "localhost",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未知用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户不存在"
+    }
+  },
+  {
+    "name": "用户名过长",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户名长度不能超过 50"
+    }
+  },
+  {
+    "name": "账号暂无凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "allowCredentials": [],
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "localhost",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "无凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "注册无昵称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "attestation": "none",
+            "authenticatorSelection": {
+              "requireResidentKey": false,
+              "residentKey": "preferred"
+            },
+            "challenge": "<challenge>",
+            "excludeCredentials": [],
+            "extensions": {
+              "credProps": true
+            },
+            "hints": [],
+            "pubKeyCredParams": [
+              {
+                "alg": -7,
+                "type": "public-key"
+              },
+              {
+                "alg": -8,
+                "type": "public-key"
+              },
+              {
+                "alg": -35,
+                "type": "public-key"
+              },
+              {
+                "alg": -36,
+                "type": "public-key"
+              },
+              {
+                "alg": -53,
+                "type": "public-key"
+              },
+              {
+                "alg": -257,
+                "type": "public-key"
+              },
+              {
+                "alg": -258,
+                "type": "public-key"
+              },
+              {
+                "alg": -259,
+                "type": "public-key"
+              }
+            ],
+            "rp": {
+              "id": "localhost",
+              "name": "Mars Printer Hub"
+            },
+            "timeout": 60000,
+            "user": {
+              "displayName": "测试管理员",
+              "id": "MQ",
+              "name": "admin"
+            }
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "注册名称过长",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 名称过长"
+    }
+  },
+  {
+    "name": "无昵称的用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "attestation": "none",
+            "authenticatorSelection": {
+              "requireResidentKey": false,
+              "residentKey": "preferred"
+            },
+            "challenge": "<challenge>",
+            "excludeCredentials": [],
+            "extensions": {
+              "credProps": true
+            },
+            "hints": [],
+            "pubKeyCredParams": [
+              {
+                "alg": -7,
+                "type": "public-key"
+              },
+              {
+                "alg": -8,
+                "type": "public-key"
+              },
+              {
+                "alg": -35,
+                "type": "public-key"
+              },
+              {
+                "alg": -36,
+                "type": "public-key"
+              },
+              {
+                "alg": -53,
+                "type": "public-key"
+              },
+              {
+                "alg": -257,
+                "type": "public-key"
+              },
+              {
+                "alg": -258,
+                "type": "public-key"
+              },
+              {
+                "alg": -259,
+                "type": "public-key"
+              }
+            ],
+            "rp": {
+              "id": "localhost",
+              "name": "Mars Printer Hub"
+            },
+            "timeout": 60000,
+            "user": {
+              "displayName": "other",
+              "id": "Mg",
+              "name": "other"
+            }
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "login无请求号",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/user/passkey/login/verify",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "login空凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "credential 不能为空"
+    }
+  },
+  {
+    "name": "login不存在的请求",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Passkey 登录请求不存在或已过期"
+    }
+  },
+  {
+    "name": "login空请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "register无请求号",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/user/passkey/register/verify",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "register空凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "credential 不能为空"
+    }
+  },
+  {
+    "name": "register不存在的请求",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Passkey 注册请求不存在或已过期"
+    }
+  },
+  {
+    "name": "register空请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "完成注册名称过长",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 名称过长"
+    }
+  },
+  {
+    "name": "准备两人的凭据和已删除凭据"
+  },
+  {
+    "name": "仅列出本人的有效凭据并脱敏",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "attachment": "PLATFORM",
+          "createTime": "<时间 毫秒 +00:00>",
+          "credentialId": "AAECAw...DA0ODw",
+          "id": 10,
+          "lastUsedTime": "<时间 毫秒 +00:00>",
+          "nickname": "电脑",
+          "transports": "internal,usb"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "恰好十二位不掩码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "attachment": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "credentialId": "MTIzNDU2Nzg5",
+          "id": 11,
+          "lastUsedTime": null,
+          "nickname": null,
+          "transports": null
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "注册排除已有凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "attestation": "none",
+            "authenticatorSelection": {
+              "requireResidentKey": false,
+              "residentKey": "preferred"
+            },
+            "challenge": "<challenge>",
+            "excludeCredentials": [
+              {
+                "id": "AAECAwQFBgcICQoLDA0ODw",
+                "type": "public-key"
+              }
+            ],
+            "extensions": {
+              "credProps": true
+            },
+            "hints": [],
+            "pubKeyCredParams": [
+              {
+                "alg": -7,
+                "type": "public-key"
+              },
+              {
+                "alg": -8,
+                "type": "public-key"
+              },
+              {
+                "alg": -35,
+                "type": "public-key"
+              },
+              {
+                "alg": -36,
+                "type": "public-key"
+              },
+              {
+                "alg": -53,
+                "type": "public-key"
+              },
+              {
+                "alg": -257,
+                "type": "public-key"
+              },
+              {
+                "alg": -258,
+                "type": "public-key"
+              },
+              {
+                "alg": -259,
+                "type": "public-key"
+              }
+            ],
+            "rp": {
+              "id": "localhost",
+              "name": "Mars Printer Hub"
+            },
+            "timeout": 60000,
+            "user": {
+              "displayName": "测试管理员",
+              "id": "MQ",
+              "name": "admin"
+            }
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "指定用户名允许已有凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "allowCredentials": [
+              {
+                "id": "AAECAwQFBgcICQoLDA0ODw",
+                "type": "public-key"
+              }
+            ],
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "localhost",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "非法编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Passkey 不存在"
+    }
+  },
+  {
+    "name": "已删除",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Passkey 不存在"
+    }
+  },
+  {
+    "name": "他人的凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权删除该 Passkey"
+    }
+  },
+  {
+    "name": "删除本人凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重复删除",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Passkey 不存在"
+    }
+  },
+  {
+    "name": "他人的凭据仍在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "attachment": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "credentialId": "MTIzNDU2Nzg5",
+          "id": 11,
+          "lastUsedTime": null,
+          "nickname": null,
+          "transports": null
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除后列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "开始一次性登录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "localhost",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录无效响应",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 登录响应格式错误"
+    }
+  },
+  {
+    "name": "登录失败后不能重复使用请求",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 登录响应格式错误"
+    }
+  },
+  {
+    "name": "开始一次性注册",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "attestation": "none",
+            "authenticatorSelection": {
+              "requireResidentKey": false,
+              "residentKey": "preferred"
+            },
+            "challenge": "<challenge>",
+            "excludeCredentials": [],
+            "extensions": {
+              "credProps": true
+            },
+            "hints": [],
+            "pubKeyCredParams": [
+              {
+                "alg": -7,
+                "type": "public-key"
+              },
+              {
+                "alg": -8,
+                "type": "public-key"
+              },
+              {
+                "alg": -35,
+                "type": "public-key"
+              },
+              {
+                "alg": -36,
+                "type": "public-key"
+              },
+              {
+                "alg": -53,
+                "type": "public-key"
+              },
+              {
+                "alg": -257,
+                "type": "public-key"
+              },
+              {
+                "alg": -258,
+                "type": "public-key"
+              },
+              {
+                "alg": -259,
+                "type": "public-key"
+              }
+            ],
+            "rp": {
+              "id": "localhost",
+              "name": "Mars Printer Hub"
+            },
+            "timeout": 60000,
+            "user": {
+              "displayName": "测试管理员",
+              "id": "MQ",
+              "name": "admin"
+            }
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "他人不能使用注册挑战",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该 Passkey 注册请求"
+    }
+  },
+  {
+    "name": "注册无效响应",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 注册响应格式错误"
+    }
+  },
+  {
+    "name": "注册失败后不能重复使用请求",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Passkey 注册响应格式错误"
+    }
+  }
+]

@@ -9,10 +9,12 @@ import (
 	"path/filepath"
 
 	"github.com/Marsdlc/mars-printer-hub/server/internal/api"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/apikey"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/auth"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/device"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/passkey"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/secret"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
@@ -65,6 +67,8 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 		return api.Raw, nil
 	})
 	users.Register(router)
+	passkey.NewService(db, users, settingsStore).Register(router)
+	apikey.NewService(db, devices.Status).Register(router)
 	settingsStore.Register(router, users)
 	hub.Register(router)
 	devices.Register(router)

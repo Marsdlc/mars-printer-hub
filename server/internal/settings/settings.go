@@ -32,11 +32,15 @@ func (s *Store) Get(ctx context.Context, key string) (string, error) {
 
 // Set 保存配置值。
 func (s *Store) Set(ctx context.Context, key, value string) error {
+	return s.set(ctx, s.db, key, value)
+}
+
+func (s *Store) set(ctx context.Context, q database.Querier, key, value string) error {
 	query := "INSERT INTO sys_app_config (config_key, config_value) VALUES (?, ?) ON CONFLICT (config_key) DO UPDATE SET config_value = excluded.config_value"
 	if s.db.Type == config.MySQL {
 		query = "INSERT INTO sys_app_config (config_key, config_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)"
 	}
-	_, err := s.db.ExecContext(ctx, query, key, value)
+	_, err := q.ExecContext(ctx, query, key, value)
 	return err
 }
 
@@ -62,6 +66,8 @@ func (d *openRegistration) Validate() error {
 // Register 注册系统配置接口。
 func (s *Store) Register(router *api.Router, admin AdminChecker) {
 	s.registerDevice(router, admin)
+	s.registerUser(router)
+	s.registerAccess(router, admin)
 	router.Handle("GET /api/sys/config/open-registration", func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		if err := admin.RequireAdmin(r.Context()); err != nil {
 			return nil, err

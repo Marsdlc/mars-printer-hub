@@ -1,0 +1,481 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role) VALUES (1,'admin','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2','测试管理员','admin'), (2,'other','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2',NULL,'user')"
+    ]
+  },
+  {
+    "name": "未登录查询",
+    "client": "",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "未登录保存",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {}
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "首次读取初始化",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "下限之外",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {
+      "pageSize": 0
+    }
+  },
+  {
+    "name": "上限之外",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {
+      "pageSize": 101
+    }
+  },
+  {
+    "name": "错误类型",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {
+      "pageSize": "abc"
+    }
+  },
+  {
+    "name": "空请求体",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "配置为 null",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "rawBody": "null"
+  },
+  {
+    "name": "保存全部配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {
+      "powerWatt": 0,
+      "electricityPricePerKwh": "0.123456789",
+      "depreciationPerHour": 12.35,
+      "laborCostPerHour": -1,
+      "pageSize": "100",
+      "spoolDefaultStatus": "all",
+      "spoolRecordDefaultStatus": "0",
+      "orderDefaultStatus": "2",
+      "desktopTheme": "dark",
+      "mobileTheme": "light",
+      "font": "sans",
+      "desktopLayout": "wide",
+      "webBackgroundUrl": "https://example.org/a",
+      "mobileBackgroundUrl": "b",
+      "cornerStyle": "sharp",
+      "userId": 2
+    }
+  },
+  {
+    "name": "读取保存结果",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "其他用户直接保存部分配置",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {
+      "pageSize": 1,
+      "desktopTheme": " ",
+      "font": "serif",
+      "powerWatt": null,
+      "userId": 1
+    }
+  },
+  {
+    "name": "缺失及空白项补默认值",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "其他用户未覆盖管理员",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "空对象替换配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/config/current",
+    "body": {}
+  },
+  {
+    "name": "重置为默认配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/config/current"
+  },
+  {
+    "name": "未登录读取 public-access-url",
+    "client": "",
+    "method": "GET",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "未登录写入 public-access-url",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "body": {
+      "publicAccessUrl": "  https://Hub.example.org:8443/root/// "
+    }
+  },
+  {
+    "name": "普通用户读取 public-access-url",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "普通用户写入 public-access-url",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "body": {
+      "publicAccessUrl": "  https://Hub.example.org:8443/root/// "
+    }
+  },
+  {
+    "name": "默认 public-access-url",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "缺少请求体 public-access-url",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "null 请求体 public-access-url",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "rawBody": "null"
+  },
+  {
+    "name": "规范化 public-access-url",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "body": {
+      "publicAccessUrl": "  https://Hub.example.org:8443/root/// "
+    }
+  },
+  {
+    "name": "读取 public-access-url",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "尾部斜杠清空",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "body": {
+      "publicAccessUrl": " /// "
+    }
+  },
+  {
+    "name": "已清空",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/public-access-url"
+  },
+  {
+    "name": "不提供地址",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/public-access-url",
+    "body": {}
+  },
+  {
+    "name": "未登录读取 passkey",
+    "client": "",
+    "method": "GET",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "未登录写入 passkey",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": " Example.Org ",
+      "origins": [
+        "HTTPS://PRINT.Example.Org:8443/",
+        null,
+        " ",
+        "https://print.example.org:8443",
+        "https://EXAMPLE.ORG"
+      ]
+    }
+  },
+  {
+    "name": "普通用户读取 passkey",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "普通用户写入 passkey",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": " Example.Org ",
+      "origins": [
+        "HTTPS://PRINT.Example.Org:8443/",
+        null,
+        " ",
+        "https://print.example.org:8443",
+        "https://EXAMPLE.ORG"
+      ]
+    }
+  },
+  {
+    "name": "默认 passkey",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "缺少请求体 passkey",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "null 请求体 passkey",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "rawBody": "null"
+  },
+  {
+    "name": "规范化 passkey",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": " Example.Org ",
+      "origins": [
+        "HTTPS://PRINT.Example.Org:8443/",
+        null,
+        " ",
+        "https://print.example.org:8443",
+        "https://EXAMPLE.ORG"
+      ]
+    }
+  },
+  {
+    "name": "读取 passkey",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "空 RP ID",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": " ",
+      "origins": [
+        "a"
+      ]
+    }
+  },
+  {
+    "name": "含协议",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "http://x",
+      "origins": [
+        "a"
+      ]
+    }
+  },
+  {
+    "name": "含路径",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x/a",
+      "origins": [
+        "a"
+      ]
+    }
+  },
+  {
+    "name": "含端口",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x:80",
+      "origins": [
+        "a"
+      ]
+    }
+  },
+  {
+    "name": "空列表",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": []
+    }
+  },
+  {
+    "name": "空白来源",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        " "
+      ]
+    }
+  },
+  {
+    "name": "非法来源",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "https://a b"
+      ]
+    }
+  },
+  {
+    "name": "无协议",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "x"
+      ]
+    }
+  },
+  {
+    "name": "带路径",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "https://x/a"
+      ]
+    }
+  },
+  {
+    "name": "带查询",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "https://x?b"
+      ]
+    }
+  },
+  {
+    "name": "带片段",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "https://x#f"
+      ]
+    }
+  },
+  {
+    "name": "伪造后缀",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/passkey",
+    "body": {
+      "rpId": "x",
+      "origins": [
+        "https://badx"
+      ]
+    }
+  },
+  {
+    "name": "错误输入保持旧值",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/passkey"
+  },
+  {
+    "name": "自定义 RP 生效",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options"
+  }
+]

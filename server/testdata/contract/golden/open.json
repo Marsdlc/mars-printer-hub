@@ -1,0 +1,414 @@
+[
+  {
+    "name": "准备数据，Java 录制前在测试 Redis 写入 device:user:MOCKP1S 和 device:user:MOCKA1，值均为 1"
+  },
+  {
+    "name": "Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\""
+  },
+  {
+    "name": "匿名探活",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "pong",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "错误密钥不影响探活",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "pong",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未认证 whoami",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "缺少 API Key"
+    }
+  },
+  {
+    "name": "会话不能代替密钥 whoami",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "缺少 API Key"
+    }
+  },
+  {
+    "name": "错误密钥 whoami",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "API Key 无效"
+    }
+  },
+  {
+    "name": "未认证 device/MOCKP1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "缺少 API Key"
+    }
+  },
+  {
+    "name": "会话不能代替密钥 device/MOCKP1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "缺少 API Key"
+    }
+  },
+  {
+    "name": "错误密钥 device/MOCKP1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "API Key 无效"
+    }
+  },
+  {
+    "name": "密钥对应身份",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKeyId": 7,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "记录首个地址和时间",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 7,
+        "keyPrefix": "fixture-0",
+        "lastUsedIp": "192.0.2.10",
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "name": "合成密钥",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "另一个账号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKeyId": 8,
+        "userId": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "记录真实地址头",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 8,
+        "keyPrefix": "fixture-1",
+        "lastUsedIp": "192.0.2.25",
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "name": "合成密钥",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空白设备编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "设备 ID 不能为空"
+    }
+  },
+  {
+    "name": "没有该设备",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权访问该设备"
+    }
+  },
+  {
+    "name": "不能读取他人设备",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权访问该设备"
+    }
+  },
+  {
+    "name": "没有上报状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": null,
+        "bedTemp": null,
+        "chamberLight": null,
+        "chamberLight2": null,
+        "chamberTemp": null,
+        "deviceId": "MOCKA1",
+        "fans": null,
+        "hmsErrors": null,
+        "layerNum": null,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "model": "A1",
+        "name": "小机器",
+        "nozzleTemp": null,
+        "printProgress": null,
+        "printStatus": null,
+        "remainingTime": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "targetNozzleTemp": null,
+        "taskImage": null,
+        "totalLayerNum": null,
+        "trayType": null,
+        "workLight": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接 MOCKP1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "连接成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "P1S 完整状态"
+  },
+  {
+    "name": "合成打印机实时状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "bedTemp": 24,
+        "chamberLight": "on",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceId": "MOCKP1S",
+        "fans": {
+          "auxFanSpeedPercentage": 50,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [
+          {
+            "code": "HMS_0300_0100_0001_0007",
+            "message": "热床温控异常，温度传感器可能开路。",
+            "module": "mc",
+            "severity": "fatal"
+          }
+        ],
+        "layerNum": 0,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "model": "P1S",
+        "name": "一号机",
+        "nozzleTemp": 26,
+        "printProgress": 0,
+        "printStatus": "IDLE",
+        "remainingTime": 0,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "targetNozzleTemp": 0,
+        "taskImage": "cover.png",
+        "totalLayerNum": 0,
+        "trayType": "PETG",
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "禁用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不可用密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "API Key 不可用"
+    }
+  },
+  {
+    "name": "不可用密钥获取设备",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "API Key 不可用"
+    }
+  },
+  {
+    "name": "重新启用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "再次可用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKeyId": 7,
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "轮换",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "<apiKey>",
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 7,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": "127.0.0.1",
+        "lastUsedTime": "<时间 毫秒 +00:00>",
+        "name": "合成密钥",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "旧密钥失效",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "API Key 无效"
+    }
+  },
+  {
+    "name": "封禁第二个账号"
+  },
+  {
+    "name": "封禁后不能继续使用密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKeyId": 8,
+        "userId": 2
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "删除第二个账号"
+  },
+  {
+    "name": "删除的账号不能继续使用密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKeyId": 8,
+        "userId": 2
+      },
+      "message": "ok"
+    }
+  }
+]

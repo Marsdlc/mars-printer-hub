@@ -1,0 +1,460 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录 GET ",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 POST ",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 PUT ",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 PUT /enable",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 PUT /disable",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录 PUT /reset",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不存在 GET ",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": null,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不存在 PUT ",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "当前用户不存在可管理的 API Key"
+    }
+  },
+  {
+    "name": "不存在 PUT /enable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "当前用户不存在可管理的 API Key"
+    }
+  },
+  {
+    "name": "不存在 PUT /disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "当前用户不存在可管理的 API Key"
+    }
+  },
+  {
+    "name": "不存在 PUT /reset",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "当前用户不存在可重置的 API Key"
+    }
+  },
+  {
+    "name": "POST空白名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "名称不能为空"
+    }
+  },
+  {
+    "name": "POST缺少名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "名称不能为空"
+    }
+  },
+  {
+    "name": "POST没有请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "PUT空白名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "名称不能为空"
+    }
+  },
+  {
+    "name": "PUT缺少名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "名称不能为空"
+    }
+  },
+  {
+    "name": "PUT没有请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "创建并裁剪名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "<apiKey>",
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "测试",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不返回密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "测试",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重复创建",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50001,
+      "data": null,
+      "message": "当前用户已存在可管理的 API Key"
+    }
+  },
+  {
+    "name": "不读取他人的密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": null,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不能用 userId 修改他人",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "当前用户不存在可管理的 API Key"
+    }
+  },
+  {
+    "name": "修改名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 0,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 0,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 enable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 enable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 enable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 enable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 disable",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 0,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换 reset",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "apiKey": "<apiKey>",
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取状态 reset",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "createTime": "<时间 毫秒 +00:00>",
+        "id": 1,
+        "keyPrefix": "<keyPrefix>",
+        "lastUsedIp": null,
+        "lastUsedTime": null,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": 1,
+        "updateTime": "<时间 毫秒 +00:00>"
+      },
+      "message": "ok"
+    }
+  }
+]

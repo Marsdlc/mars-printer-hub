@@ -61,6 +61,7 @@ type Result struct {
 	ContentType string `json:"contentType,omitempty"`
 	SetCookie   string `json:"setCookie,omitempty"`
 	Body        any    `json:"body,omitempty"`
+	requestID   string // 仅供后续步骤引用，录制文件中不保存随机值
 }
 
 // Load 读取 JSON 文件。
@@ -88,7 +89,9 @@ const (
 func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 	clients := map[string]*http.Client{}
 	results := make([]Result, 0, len(steps))
+	var requestID string
 	for i, step := range steps {
+		step.Path = strings.ReplaceAll(step.Path, "{requestId}", requestID)
 		client := clients[step.Client]
 		if client == nil {
 			jar, _ := cookiejar.New(nil)
@@ -108,6 +111,9 @@ func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 		}
 		if golden == nil && step.Publish != nil {
 			time.Sleep(settle)
+		}
+		if result.requestID != "" {
+			requestID = result.requestID
 		}
 		results = append(results, result)
 	}
@@ -184,6 +190,12 @@ func request(client *http.Client, baseURL string, step Step) (Result, error) {
 		SetCookie:   cookies(response),
 	}
 	if len(data) > 0 {
+		if strings.HasPrefix(step.Path, "/api/user/passkey/") && strings.HasSuffix(step.Path, "/options") {
+			var start struct{ Data struct{ RequestID string } }
+			if json.Unmarshal(data, &start) == nil {
+				result.requestID = start.Data.RequestID
+			}
+		}
 		result.Body = parse(data)
 	}
 	return result, nil
@@ -211,6 +223,13 @@ func cookies(response *http.Response) string {
 	return strings.Join(parts, " | ")
 }
 
+// 只替换对应字段且格式正确的随机值，其他字段仍逐字比较。
+var randomFields = map[string]*regexp.Regexp{
+	"challenge": regexp.MustCompile(`^[A-Za-z0-9_-]{43}$`),
+	"apiKey":    regexp.MustCompile(`^mph_[0-9a-f]{64}$`),
+	"keyPrefix": regexp.MustCompile(`^mph_[0-9a-f]{8}$`),
+}
+
 // Normalize 递归替换易变内容。
 func Normalize(value any) any {
 	switch v := value.(type) {
@@ -232,6 +251,10 @@ func Normalize(value any) any {
 		return v
 	case map[string]any:
 		for key := range v {
+			if text, ok := v[key].(string); ok && randomFields[key] != nil && randomFields[key].MatchString(text) {
+				v[key] = "<" + key + ">"
+				continue
+			}
 			if number, ok := v[key].(json.Number); ok && key == "lastUpdateTime" && len(number) == 13 {
 				v[key] = "<毫秒时间戳>"
 				continue
