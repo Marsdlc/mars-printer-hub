@@ -57,6 +57,16 @@ func (s *Service) findOne(ctx context.Context, condition string, args ...any) (*
 	return &user, nil
 }
 
+// WithBambu 返回 30 天内登录过、并且拓竹令牌仍有效的用户，后台任务只为这些用户连接打印机。
+func (s *Service) WithBambu(ctx context.Context) ([]*User, error) {
+	var users []*User
+	now := types.Now()
+	err := s.db.SelectContext(ctx, &users, "SELECT "+columns+` FROM user WHERE is_delete = 0 AND bambu_token IS NOT NULL AND bambu_token <> ''
+		AND bambu_username IS NOT NULL AND bambu_username <> '' AND last_login_time >= ? AND bambu_token_expire_time >= ? ORDER BY id`,
+		types.Time{Time: now.AddDate(0, 0, -30)}, now)
+	return users, err
+}
+
 // Current 返回当前登录用户。
 func (s *Service) Current(ctx context.Context) (*User, error) {
 	id := api.UserID(ctx)

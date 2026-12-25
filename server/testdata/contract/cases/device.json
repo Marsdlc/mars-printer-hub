@@ -1,0 +1,2628 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', '10001', 'mock-token', '2099-01-01 00:00:00.000', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', '10002', 'mock-token', '2099-01-01 00:00:00.000', 'Other', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 'nobambu', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'nobambu', 'user', NULL, NULL, NULL, 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO printers (id, user_id, name, device_id, model, access_code, ip_address, sort, location, power_entity_id, create_time, update_time) VALUES (1, 1, '一号机', 'MOCKP1S', 'C12', '12345678', '127.0.0.1', 2, '1-2-3', NULL, '2026-01-01 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 1, '料架机', 'MOCKH3C', 'N10', '12345678', '127.0.0.1', 1, NULL, NULL, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, '小机器', 'MOCKA1', 'N2S', '12345678', '127.0.0.1', 3, NULL, NULL, '2026-01-03 03:04:05.678', '2026-01-02 03:04:05.678'), (4, 1, '双喷头', 'MOCKH2D', 'O1D', '12345678', '127.0.0.1', 3, NULL, NULL, '2026-01-04 03:04:05.678', '2026-01-02 03:04:05.678'), (5, 1, '未知型号', 'MOCKNEW', 'ZZ99', NULL, NULL, 9, NULL, NULL, '2026-01-05 03:04:05.678', '2026-01-02 03:04:05.678'), (6, 2, '别人的机器', 'MOCKOTHER', 'C11', '12345678', '127.0.0.1', 0, NULL, NULL, '2026-01-06 03:04:05.678', '2026-01-02 03:04:05.678'), (7, 3, '没有拓竹账号', 'MOCKNOBAMBU', NULL, '12345678', '127.0.0.1', 0, NULL, NULL, '2026-01-07 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO ams (id, printer_id, user_id, ams_no, temperature_entity_id) VALUES (11, 1, 1, 0, NULL), (12, 1, 1, 254, NULL), (13, 1, 1, 128, NULL), (21, 2, 1, 32, NULL), (25, 2, 1, 254, NULL), (26, 2, 1, 255, NULL), (31, 3, 1, 254, NULL), (41, 4, 1, 0, NULL), (42, 4, 1, 254, NULL), (43, 4, 1, 255, NULL), (61, 6, 2, 0, NULL)",
+      "INSERT INTO ams_slots (id, ams_id, user_id, slot_no, spool_id) VALUES (111, 11, 1, 0, 1), (112, 11, 1, 1, 2), (113, 11, 1, 2, NULL), (114, 11, 1, 3, NULL), (121, 12, 1, 254, NULL), (131, 13, 1, 0, NULL), (211, 21, 1, 0, NULL), (212, 21, 1, 1, NULL), (213, 21, 1, 2, NULL), (214, 21, 1, 3, NULL), (215, 21, 1, 4, NULL), (216, 21, 1, 5, NULL), (217, 21, 1, 6, NULL), (218, 21, 1, 7, NULL), (219, 21, 1, 8, NULL), (251, 25, 1, 254, NULL), (261, 26, 1, 255, NULL), (311, 31, 1, 254, NULL), (411, 41, 1, 0, NULL), (421, 42, 1, 254, 3), (431, 43, 1, 255, NULL), (611, 61, 2, 0, NULL)",
+      "INSERT INTO spools (id, user_id, name, material_type, color, brand, appearance, net_weight, spool_weight, used_weight, first_used_time, price, remark, is_delete, create_time, update_time) VALUES (1, 1, 'PLA Basic', 'PLA', '#0A1B2C', 'Bambu', 1, 1000, 250.5, 123.45, '2026-01-02 03:04:05.678', 59.9, '备注', 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 1, 'PETG', 'PETG', '#FFFFFF', 'Other', NULL, 750, NULL, 750.33, NULL, NULL, NULL, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, 'ABS', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (4, 1, '已删除', 'PLA', '#000000', NULL, NULL, 1000, NULL, 0, NULL, NULL, NULL, 1, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (5, 2, '别人的', 'PLA', '#000000', NULL, NULL, 1000, NULL, 0, NULL, NULL, NULL, 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (6, 1, '三分之一', 'PLA', '#123456', NULL, 0, 3, 0, 1, NULL, 0.1, '', 0, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "未登录",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 nobambu",
+    "client": "nobambu",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "nobambu",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "打印机列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "打印机列表：其他用户",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "分页：默认",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page"
+  },
+  {
+    "name": "分页：每页两台",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?current=2&size=2"
+  },
+  {
+    "name": "分页：按名称",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?name=%E6%9C%BA"
+  },
+  {
+    "name": "分页：按型号",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?model=C12"
+  },
+  {
+    "name": "分页：按设备和地址",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?deviceId=MOCKA1&ipAddress=127.0.0.1"
+  },
+  {
+    "name": "分页：没有结果",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?name=xyz"
+  },
+  {
+    "name": "分页：超出范围",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?current=9&size=10"
+  },
+  {
+    "name": "分页：参数错误",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/list/page?current=abc",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
+  },
+  {
+    "name": "打印机详情",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/1"
+  },
+  {
+    "name": "打印机详情：别人的",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/6"
+  },
+  {
+    "name": "打印机详情：不存在",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/999"
+  },
+  {
+    "name": "打印机详情：编号错误",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/abc",
+    "deviation": "Java 版返回框架的英文错误或系统错误",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "参数格式不正确"
+      }
+    }
+  },
+  {
+    "name": "完整信息：没有状态",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/1/complete"
+  },
+  {
+    "name": "完整信息：别人的",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/6/complete"
+  },
+  {
+    "name": "完整信息：不存在",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/999/complete"
+  },
+  {
+    "name": "完整信息：料架没有状态",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/2/complete"
+  },
+  {
+    "name": "完整信息：未知型号",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/5/complete"
+  },
+  {
+    "name": "没有状态：status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status"
+  },
+  {
+    "name": "没有状态：status/latest",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status/latest"
+  },
+  {
+    "name": "没有状态：print/progress",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/progress"
+  },
+  {
+    "name": "没有状态：print/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/status"
+  },
+  {
+    "name": "没有状态：ams/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/ams/status"
+  },
+  {
+    "name": "状态：别人的",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKOTHER/status"
+  },
+  {
+    "name": "状态：不存在",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/NONE/status"
+  },
+  {
+    "name": "没有状态时开灯",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/MOCKP1S/light/chamber",
+    "deviation": "Java 版没有状态时不发送指令却返回成功",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 50100,
+        "data": null,
+        "message": "打印机未连接"
+      }
+    }
+  },
+  {
+    "name": "连接：别人的",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKOTHER"
+  },
+  {
+    "name": "连接：不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/NONE"
+  },
+  {
+    "name": "连接：没有拓竹账号",
+    "client": "nobambu",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKNOBAMBU"
+  },
+  {
+    "name": "连接 MOCKP1S",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKP1S"
+  },
+  {
+    "name": "连接 MOCKH3C",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKH3C"
+  },
+  {
+    "name": "连接 MOCKA1",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKA1"
+  },
+  {
+    "name": "连接 MOCKH2D",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKH2D"
+  },
+  {
+    "name": "连接：无法连接",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKNEW"
+  },
+  {
+    "name": "P1S 完整状态",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "command": "push_status",
+            "gcode_state": "IDLE",
+            "mc_percent": 0,
+            "mc_remaining_time": 0,
+            "layer_num": 0,
+            "total_layer_num": 0,
+            "nozzle_temper": 25.6,
+            "nozzle_target_temper": 0,
+            "bed_temper": 24.4,
+            "chamber_temper": 5,
+            "cooling_fan_speed": "15",
+            "big_fan1_speed": "7",
+            "big_fan2_speed": "0",
+            "heatbreak_fan_speed": "3",
+            "lights_report": [
+              {
+                "node": "chamber_light",
+                "mode": "on"
+              },
+              {
+                "node": "work_light",
+                "mode": "flashing"
+              }
+            ],
+            "hms": [
+              {
+                "attr": 50331904,
+                "code": 65543
+              }
+            ],
+            "ams": {
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity": "4",
+                  "humidity_raw": "35",
+                  "temp": "26.5",
+                  "dry_time": 0,
+                  "info": "1001",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFA00",
+                      "tray_type": "PLA",
+                      "tray_color": "0A1B2CFF",
+                      "remain": 80
+                    },
+                    {
+                      "id": "1",
+                      "tray_info_idx": "GFG00",
+                      "tray_type": "PETG",
+                      "tray_color": "FFFFFFFF",
+                      "remain": 80
+                    },
+                    {
+                      "id": "2"
+                    },
+                    {
+                      "id": "3"
+                    }
+                  ]
+                },
+                {
+                  "id": "128",
+                  "humidity": "5",
+                  "humidity_raw": "20",
+                  "temp": "31.0",
+                  "dry_time": 120,
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFB00",
+                      "tray_type": "ABS",
+                      "tray_color": "FF0000FF",
+                      "remain": 80
+                    }
+                  ]
+                },
+                {
+                  "id": "3",
+                  "humidity": "5",
+                  "temp": "31.0",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFA00",
+                      "tray_type": "PLA",
+                      "tray_color": "0A1B2CFF",
+                      "remain": 80
+                    }
+                  ]
+                }
+              ],
+              "tray_now": "1",
+              "ams_exist_bits": "1",
+              "tray_exist_bits": "3"
+            },
+            "vt_tray": {
+              "id": "254",
+              "tray_info_idx": "",
+              "tray_type": "",
+              "tray_color": "00000000",
+              "remain": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "完整信息：P1S",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/1/complete"
+  },
+  {
+    "name": "有状态：status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status"
+  },
+  {
+    "name": "有状态：status/latest",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status/latest"
+  },
+  {
+    "name": "有状态：print/progress",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/progress"
+  },
+  {
+    "name": "有状态：print/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/status"
+  },
+  {
+    "name": "有状态：ams/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/ams/status"
+  },
+  {
+    "name": "P1S 增量",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "mc_percent": 5,
+            "nozzle_temper": 30.4
+          }
+        },
+        {
+          "print": {
+            "gcode_state": "RUNNING",
+            "mc_percent": 42,
+            "mc_remaining_time": 63,
+            "layer_num": 10,
+            "total_layer_num": 100
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "完整信息：打印中",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/1/complete"
+  },
+  {
+    "name": "打印中：status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status"
+  },
+  {
+    "name": "打印中：status/latest",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/status/latest"
+  },
+  {
+    "name": "打印中：print/progress",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/progress"
+  },
+  {
+    "name": "打印中：print/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/print/status"
+  },
+  {
+    "name": "打印中：ams/status",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKP1S/ams/status"
+  },
+  {
+    "name": "关灯",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/MOCKP1S/light/chamber"
+  },
+  {
+    "name": "开灯 2",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/MOCKP1S/light/chamber2"
+  },
+  {
+    "name": "开灯：不存在的打印机",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/NONE/light/chamber",
+    "deviation": "Java 版不检查打印机是否存在",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40400,
+        "data": null,
+        "message": "打印机不存在"
+      }
+    }
+  },
+  {
+    "name": "开灯：别人的",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/MOCKOTHER/light/chamber",
+    "deviation": "提示文字与其他接口统一",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40101,
+        "data": null,
+        "message": "无权操作该打印机"
+      }
+    }
+  },
+  {
+    "name": "灯的指令",
+    "client": "",
+    "commands": "MOCKP1S"
+  },
+  {
+    "name": "料架完整状态",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKH3C",
+      "messages": [
+        {
+          "info": {
+            "command": "get_version",
+            "module": [
+              {
+                "flag": 3,
+                "hw_ver": "N/A",
+                "id": 0,
+                "loader_ver": "00.00.00.00",
+                "module_name": "",
+                "name": "ota",
+                "product_name": "Bambu Lab H3C",
+                "sn": "MOCK-H3C",
+                "sw_ver": "01.01.03.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "N10A05",
+                "id": 32,
+                "loader_ver": "00.00.33.60",
+                "module_name": "N10A",
+                "name": "n10a",
+                "product_name": "AMS 3H",
+                "sn": "MOCK-H3C-AMS3H",
+                "sw_ver": "02.00.32.82",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he0",
+                "product_name": "Hotend (1)",
+                "sn": "HOTEND1",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he1",
+                "product_name": "Hotend (2)",
+                "sn": "HOTEND2",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he2",
+                "product_name": "Hotend (3)",
+                "sn": "HOTEND3",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he3",
+                "product_name": "Hotend (4)",
+                "sn": "HOTEND4",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he4",
+                "product_name": "Hotend (5)",
+                "sn": "HOTEND5",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he5",
+                "product_name": "Hotend (6)",
+                "sn": "HOTEND6",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he6",
+                "product_name": "Hotend (7)",
+                "sn": "HOTEND7",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he7",
+                "product_name": "Hotend (8)",
+                "sn": "HOTEND8",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HE06",
+                "id": 0,
+                "loader_ver": "00.00.33.64",
+                "module_name": "HE",
+                "name": "he8",
+                "product_name": "Hotend (9)",
+                "sn": "HOTEND9",
+                "sw_ver": "02.00.19.00",
+                "visible": true
+              },
+              {
+                "flag": 0,
+                "hw_ver": "HC09",
+                "id": 0,
+                "loader_ver": "00.00.33.66",
+                "module_name": "",
+                "name": "hc",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "02.00.21.91",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "TH07",
+                "id": 0,
+                "loader_ver": "00.00.33.49",
+                "module_name": "",
+                "name": "th",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "02.00.31.04",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "N/A",
+                "id": 0,
+                "loader_ver": "00.00.00.00",
+                "module_name": "",
+                "name": "ixmj",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "00.00.66.66",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "SMC07",
+                "id": 0,
+                "loader_ver": "00.00.33.45",
+                "module_name": "",
+                "name": "smc",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "02.00.22.34",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "TM07",
+                "id": 0,
+                "loader_ver": "00.00.33.63",
+                "module_name": "",
+                "name": "tm",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "02.00.21.46",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "MC08",
+                "id": 0,
+                "loader_ver": "00.01.33.49",
+                "module_name": "",
+                "name": "mc",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "02.00.23.30",
+                "visible": false
+              },
+              {
+                "flag": 0,
+                "hw_ver": "AP05",
+                "id": 0,
+                "loader_ver": "00.00.01.02",
+                "module_name": "",
+                "name": "ap2",
+                "product_name": "",
+                "sn": "**REDACTED**",
+                "sw_ver": "00.00.66.66",
+                "visible": false
+              }
+            ],
+            "sequence_id": "0"
+          }
+        },
+        {
+          "print": {
+            "2D": {
+              "bs": {
+                "bi": [
+                  {
+                    "clock_in": false,
+                    "est_time": 0,
+                    "idx": 0,
+                    "manual": true,
+                    "print_then": false,
+                    "proc_list": [],
+                    "step_type": 1,
+                    "tool_info": {
+                      "color": "",
+                      "diameter": 0.4000000059604645,
+                      "id": 8978432
+                    },
+                    "tool_pos": -1,
+                    "type": 137
+                  }
+                ],
+                "total_time": 0
+              },
+              "cond": 31,
+              "cur_stage": {
+                "clock_in_time": 0,
+                "idx": 0,
+                "left_time": 0,
+                "need_switch": [],
+                "process": 0,
+                "state": 0
+              },
+              "first_confirm": false,
+              "makeable": true,
+              "material": {
+                "cur_id_list": [],
+                "state": 0,
+                "tar_id": "",
+                "tar_name": ""
+              },
+              "offset_calib": {
+                "fail": []
+              },
+              "pm": 0,
+              "ptc_paper_notify": false
+            },
+            "3D": {
+              "enc_type": 0,
+              "layer_num": 133,
+              "print_cali_option": 142,
+              "total_layer_num": 133,
+              "uncalibrated_nozzles": [],
+              "ventobox": {
+                "enable": false,
+                "speed": 50,
+                "visable": false
+              }
+            },
+            "RefillInfo": [],
+            "ams": {
+              "ams": [
+                {
+                  "dry_info": "1",
+                  "id": "32",
+                  "info": "240002006",
+                  "tray": [
+                    {
+                      "bed_temp": "0",
+                      "bed_temp_type": "0",
+                      "cali_idx": -1,
+                      "cols": [
+                        "000000FF"
+                      ],
+                      "ctype": 2,
+                      "drying_temp": "55",
+                      "drying_time": "8",
+                      "id": "0",
+                      "ins_cyc": 1,
+                      "nozzle_temp_max": "230",
+                      "nozzle_temp_min": "190",
+                      "print_status": 0,
+                      "remain": 34,
+                      "remain_g": 340,
+                      "state": 283,
+                      "tag_uid": "0000000000000001",
+                      "total_len": 330000,
+                      "tray_color": "000000FF",
+                      "tray_diameter": "1.75",
+                      "tray_id_name": "A00-K00",
+                      "tray_info_idx": "GFA00",
+                      "tray_sub_brands": "PLA Basic",
+                      "tray_type": "PLA",
+                      "tray_uuid": "00000000000000000000000000000002",
+                      "tray_weight": "1000",
+                      "xcam_info": "**REDACTED**"
+                    },
+                    {
+                      "bed_temp": "0",
+                      "bed_temp_type": "0",
+                      "cali_idx": -1,
+                      "cols": [
+                        "FFFFFFFF"
+                      ],
+                      "ctype": 2,
+                      "drying_temp": "55",
+                      "drying_time": "8",
+                      "id": "1",
+                      "ins_cyc": 1,
+                      "nozzle_temp_max": "230",
+                      "nozzle_temp_min": "190",
+                      "print_status": 0,
+                      "remain": 66,
+                      "remain_g": 669,
+                      "state": 283,
+                      "tag_uid": "0000000000000003",
+                      "total_len": 330000,
+                      "tray_color": "FFFFFFFF",
+                      "tray_diameter": "1.75",
+                      "tray_id_name": "A00-W1",
+                      "tray_info_idx": "GFA00",
+                      "tray_sub_brands": "PLA Basic",
+                      "tray_type": "PLA",
+                      "tray_uuid": "00000000000000000000000000000004",
+                      "tray_weight": "1000",
+                      "xcam_info": "**REDACTED**"
+                    },
+                    {
+                      "id": "2",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "3",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "4",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "5",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "6",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "7",
+                      "print_status": 0,
+                      "state": 160
+                    },
+                    {
+                      "id": "8",
+                      "print_status": 0,
+                      "state": 160
+                    }
+                  ],
+                  "zone_info": [
+                    {
+                      "dry_setting": {
+                        "dry_duration": -1,
+                        "dry_filament": "",
+                        "dry_temperature": -1
+                      },
+                      "dry_sf_reason": [],
+                      "dry_time": 8,
+                      "humidity": "4",
+                      "humidity_raw": "27",
+                      "info": "240002006",
+                      "temp": "16.7",
+                      "zone_dry_info": "1",
+                      "zone_id": 0,
+                      "zone_slots": [
+                        5,
+                        7
+                      ]
+                    },
+                    {
+                      "dry_setting": {
+                        "dry_duration": -1,
+                        "dry_filament": "",
+                        "dry_temperature": -1
+                      },
+                      "dry_sf_reason": [],
+                      "dry_time": 8,
+                      "humidity": "2",
+                      "humidity_raw": "41",
+                      "info": "240002006",
+                      "temp": "16.2",
+                      "zone_dry_info": "0",
+                      "zone_id": 1,
+                      "zone_slots": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "ams_exist_bits": "2000",
+              "ams_exist_bits_raw": "2000",
+              "cali_id": 255,
+              "cali_stat": 0,
+              "cfs": [
+                2,
+                5,
+                7
+              ],
+              "cfs_m": [],
+              "csl": [
+                8192
+              ],
+              "insert_flag": true,
+              "power_on_flag": false,
+              "stat": 0,
+              "tray_exist_bits": "30000000",
+              "tray_hall_out_bits": "30000000",
+              "tray_is_bbl_bits": "30000000",
+              "tray_now": "255",
+              "tray_pre": "255",
+              "tray_read_done_bits": "30000000",
+              "tray_reading_bits": "0",
+              "tray_tar": "255",
+              "unbind_ams_stat": 0,
+              "version": 193936
+            },
+            "ams_rfid_status": 0,
+            "ams_status": 0,
+            "ap_err": 0,
+            "aux": "2801004",
+            "aux_part_fan": false,
+            "batch_id": 0,
+            "bed_target_temper": 0.0,
+            "bed_temper": 19.0,
+            "big_fan1_speed": "0",
+            "big_fan2_speed": "0",
+            "cali_version": 0,
+            "canvas_id": 0,
+            "care": [
+              {
+                "id": "ls",
+                "info": "25C191C"
+              },
+              {
+                "id": "lr",
+                "info": "25C191C"
+              },
+              {
+                "id": "hr",
+                "info": "641864"
+              }
+            ],
+            "cfg": "7403007DA19",
+            "command": "push_status",
+            "cooling_fan_speed": "0",
+            "design_id": "**REDACTED**",
+            "device": {
+              "airduct": {
+                "modeCur": 0,
+                "modeFunc": 0,
+                "modeList": [
+                  {
+                    "ctrl": [
+                      16,
+                      32,
+                      160,
+                      48,
+                      240
+                    ],
+                    "modeId": 0,
+                    "off": []
+                  },
+                  {
+                    "ctrl": [
+                      16,
+                      160,
+                      240
+                    ],
+                    "modeId": 1,
+                    "off": []
+                  }
+                ],
+                "modeVisable": 7,
+                "parts": [
+                  {
+                    "func": 0,
+                    "id": 16,
+                    "range": 6553600,
+                    "state": 0,
+                    "tar_state": 0
+                  },
+                  {
+                    "func": 6,
+                    "id": 32,
+                    "range": 6553600,
+                    "state": 0,
+                    "tar_state": 0
+                  },
+                  {
+                    "func": 5,
+                    "id": 160,
+                    "range": 6553600,
+                    "state": 0,
+                    "tar_state": 0
+                  },
+                  {
+                    "func": 2,
+                    "id": 48,
+                    "range": 6553600,
+                    "state": 0,
+                    "tar_state": 0
+                  },
+                  {
+                    "func": 10,
+                    "id": 240,
+                    "range": 6553600,
+                    "state": 0,
+                    "tar_state": 0
+                  }
+                ],
+                "subFunc": 0,
+                "subMode": 0,
+                "subVisable": 7,
+                "version": 1
+              },
+              "aps": {},
+              "bed": {
+                "info": {
+                  "temp": 19
+                },
+                "state": 0
+              },
+              "bed_temp": 19,
+              "cam": {
+                "laser": {
+                  "cond": 253,
+                  "state": 0
+                },
+                "timelapse_path": "**REDACTED**",
+                "tl_external_free_kb": 34673280,
+                "tl_external_total_kb": 120111296,
+                "tl_internal_free_kb": 956522,
+                "tl_internal_total_kb": 962560
+              },
+              "ctc": {
+                "info": {
+                  "temp": 16
+                },
+                "state": 0
+              },
+              "ext_tool": {
+                "calib": 0,
+                "low_prec": false,
+                "mount": 0,
+                "mount_3d": 0,
+                "th_temp": 0,
+                "type": ""
+              },
+              "extruder": {
+                "info": [
+                  {
+                    "hnow": 0,
+                    "hpre": 0,
+                    "htar": 0,
+                    "id": 0,
+                    "info": 1547,
+                    "snow": 8192,
+                    "spre": 8192,
+                    "star": 8192,
+                    "stat": 393984,
+                    "temp": 17,
+                    "z_bias": 0.0
+                  }
+                ],
+                "state": 1
+              },
+              "fan": 0,
+              "fila_switch": null,
+              "fourth_axis": {
+                "connect_flag": 0,
+                "theta_pitch": -1
+              },
+              "holder": {
+                "info": 1,
+                "info2": 16355,
+                "job": 0,
+                "pos": 2,
+                "stat": 0,
+                "step": [
+                  0
+                ]
+              },
+              "ht": null,
+              "laser": {
+                "power": 0
+              },
+              "nozzle": {
+                "exist": 33488896,
+                "hc": 511,
+                "info": [
+                  {
+                    "addr_id": 0,
+                    "base_type": 0,
+                    "bind_ams": [],
+                    "c_t": 28,
+                    "color_m": "000000FF",
+                    "diameter": 0.4,
+                    "fila_id": "GFA00",
+                    "id": 16,
+                    "p_t": 52131,
+                    "rfid": 0,
+                    "sn": "HOTEND1",
+                    "snow": 8192,
+                    "stat": 160,
+                    "temp": 17,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 1,
+                    "base_type": 0,
+                    "c_t": 26,
+                    "color_m": "FFFFFFFF",
+                    "diameter": 0.4,
+                    "fila_id": "GFA00",
+                    "id": 17,
+                    "p_t": 22287,
+                    "rfid": 0,
+                    "sn": "HOTEND2",
+                    "snow": 8193,
+                    "stat": 160,
+                    "temp": 17,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 2,
+                    "base_type": 0,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 18,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND3",
+                    "snow": 65023,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 3,
+                    "base_type": 0,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 19,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND4",
+                    "snow": 64767,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 4,
+                    "base_type": 0,
+                    "c_t": 2,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 20,
+                    "p_t": 4041,
+                    "rfid": 0,
+                    "sn": "HOTEND5",
+                    "snow": 64511,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 5,
+                    "base_type": 0,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 21,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND6",
+                    "snow": 64255,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 6,
+                    "base_type": 0,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 22,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND7",
+                    "snow": 63999,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 7,
+                    "base_type": 1,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 23,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND8",
+                    "snow": 63488,
+                    "stat": 1,
+                    "temp": 17,
+                    "tm": 350,
+                    "type": "HT01",
+                    "wear": 0.0
+                  },
+                  {
+                    "addr_id": 8,
+                    "base_type": 0,
+                    "c_t": 0,
+                    "color_m": "00000000",
+                    "diameter": 0.4,
+                    "fila_id": "",
+                    "id": 24,
+                    "p_t": 0,
+                    "rfid": 0,
+                    "sn": "HOTEND9",
+                    "snow": 63487,
+                    "stat": 1,
+                    "temp": 18,
+                    "tm": 350,
+                    "type": "HS01",
+                    "wear": 0.0
+                  }
+                ],
+                "refresh_list": [],
+                "src_id": 255,
+                "state": 2101248,
+                "tar_id": 255
+              },
+              "plate": {
+                "base": 13,
+                "cali2d_id": "",
+                "cur_id": "P0103",
+                "mat": 1,
+                "tar_id": ""
+              },
+              "screen": {
+                "backlight": -1
+              },
+              "storage": [
+                {
+                  "name": "usb",
+                  "total": "120111296",
+                  "used": "74952256"
+                }
+              ],
+              "type": 1
+            },
+            "err": "0",
+            "err2": {
+              "err_code": "0",
+              "img_id": "",
+              "remain_slot_info": [],
+              "run_out_slot_info": {
+                "color": {
+                  "col": [],
+                  "ctype": 2
+                },
+                "id": "",
+                "if_sup": false,
+                "pos": 65535,
+                "type": ""
+              }
+            },
+            "fail_reason": "0",
+            "fan_gear": 0,
+            "file": "**REDACTED**",
+            "force_upgrade": false,
+            "fun": "14021FD1BB0F9CB7",
+            "fun2": "19F833B7F",
+            "gcode_file": "**REDACTED**",
+            "gcode_file_prepare_percent": "100",
+            "gcode_state": "FINISH",
+            "heatbreak_fan_speed": "0",
+            "hms": [],
+            "home_flag": -1067104872,
+            "hw_switch_state": 3,
+            "info": {
+              "temp": 16
+            },
+            "ipcam": {
+              "agora_service": "disable",
+              "brtc_service": "enable",
+              "bs_state": 0,
+              "cam_present": [
+                1,
+                4
+              ],
+              "cap_pic_enable": "disable",
+              "current_liveview": 4,
+              "enable_record_cams": [
+                4
+              ],
+              "ipcam_dev": "1",
+              "ipcam_record": "enable",
+              "laser_preview_res": 7,
+              "liveview_preview": true,
+              "mode_bits": 2,
+              "resolution": "1080p",
+              "rtsp_url": "**REDACTED**",
+              "support_liveview_cams": [
+                4
+              ],
+              "support_record_cams": [
+                4
+              ],
+              "timelapse": "disable",
+              "tl_external_free_kb": 34673280,
+              "tl_external_total_kb": 120111296,
+              "tl_internal_free_kb": 956522,
+              "tl_internal_total_kb": 962560,
+              "tl_store_hpd_type": 2,
+              "tl_store_path_type": 2,
+              "tutk_server": "**REDACTED**"
+            },
+            "job": {
+              "cur_stage": {
+                "idx": 0,
+                "state": 0
+              },
+              "job_state": 8,
+              "stage": [
+                {
+                  "clock_in": false,
+                  "color": [
+                    ""
+                  ],
+                  "diameter": [
+                    0.4000000059604645
+                  ],
+                  "est_time": 0,
+                  "heigh": 0.0,
+                  "idx": 0,
+                  "platform": "",
+                  "print_then": false,
+                  "proc_list": [],
+                  "tool": [
+                    "HS00"
+                  ],
+                  "type": 2
+                }
+              ]
+            },
+            "job_attr": 17,
+            "job_id": "**REDACTED**",
+            "lan_task_id": "0",
+            "layer_num": 133,
+            "lights_report": [
+              {
+                "mode": "off",
+                "node": "chamber_light"
+              },
+              {
+                "mode": "flashing",
+                "node": "work_light"
+              }
+            ],
+            "mapping": [
+              65535,
+              65535,
+              65535,
+              65535,
+              65535,
+              8192
+            ],
+            "mc_action": 255,
+            "mc_err": 0,
+            "mc_percent": 100,
+            "mc_print_error_code": "0",
+            "mc_print_stage": "1",
+            "mc_print_sub_stage": 0,
+            "mc_remaining_time": 0,
+            "mc_stage": 1,
+            "mc_task": {
+              "id": 0,
+              "step": 0
+            },
+            "model_id": "**REDACTED**",
+            "msg": 0,
+            "net": {
+              "conf": {},
+              "info": []
+            },
+            "nozzle_diameter": "0.4",
+            "nozzle_target_temper": 0.0,
+            "nozzle_temper": 17.0,
+            "nozzle_type": "HS01-0.4",
+            "obj_num": 0,
+            "online": {
+              "version": 15
+            },
+            "percent": 100,
+            "plate_cnt": 2,
+            "plate_id": 2,
+            "plate_idx": 2,
+            "prepare_per": 100,
+            "print_error": 0,
+            "print_gcode_action": 255,
+            "print_nozzle_list": [],
+            "print_nozzle_list_cur_idx": -1,
+            "print_real_action": 0,
+            "print_type": "cloud",
+            "printer": {
+              "info": "4",
+              "print_time": 21
+            },
+            "profile_id": "**REDACTED**",
+            "project_id": "**REDACTED**",
+            "queue": 0,
+            "queue_est": 0,
+            "queue_number": 0,
+            "queue_sts": 0,
+            "queue_total": 0,
+            "remain_time": 0,
+            "s_obj": [],
+            "sdcard": true,
+            "sequence_id": "128010",
+            "spd_lvl": 2,
+            "spd_mag": 100,
+            "stat": "625A000",
+            "state": 6,
+            "stg": [
+              13,
+              74,
+              29,
+              2,
+              72,
+              4,
+              8,
+              14,
+              3,
+              82,
+              39,
+              1,
+              51
+            ],
+            "stg_cd": 0,
+            "stg_cur": -1,
+            "subtask_id": "**REDACTED**",
+            "subtask_name": "**REDACTED**",
+            "t_utc": 1794203958871,
+            "task_id": "**REDACTED**",
+            "total_layer_num": 133,
+            "tray_read_done_bits": "0",
+            "tray_reading_bits": "0",
+            "upgrade_state": {
+              "ahb_new_version_number": "",
+              "ams_new_version_number": "",
+              "consistency_request": false,
+              "dis_state": 0,
+              "err_code": 0,
+              "ext_new_version_number": "",
+              "force_upgrade": false,
+              "idx": 15,
+              "idx2": 817684322,
+              "lower_limit": "00.00.00.00",
+              "message": "",
+              "module": "",
+              "new_version_state": 2,
+              "ota_new_version_number": "",
+              "progress": "0",
+              "rate": "0B/s",
+              "sequence_id": 0,
+              "sn": "**REDACTED**",
+              "status": "IDLE"
+            },
+            "upload": {
+              "file_size": 0,
+              "finish_size": 0,
+              "message": "**REDACTED**",
+              "oss_url": "",
+              "progress": 0,
+              "sequence_id": "0903",
+              "speed": 0,
+              "status": "idle",
+              "task_id": "",
+              "time_remaining": 0,
+              "trouble_id": ""
+            },
+            "ver": "20018",
+            "vir_slot": [
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "247",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "248",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "249",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "250",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "251",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "252",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "253",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "254",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              },
+              {
+                "bed_temp": "0",
+                "bed_temp_type": "0",
+                "cali_idx": -1,
+                "cols": [
+                  "00000000"
+                ],
+                "ctype": 0,
+                "drying_temp": "0",
+                "drying_time": "0",
+                "id": "255",
+                "ins_cyc": 1,
+                "nozzle_temp_max": "0",
+                "nozzle_temp_min": "0",
+                "print_status": 0,
+                "remain": -1,
+                "remain_g": -1,
+                "state": 1,
+                "tag_uid": "0000000000000000",
+                "total_len": 330000,
+                "tray_color": "00000000",
+                "tray_diameter": "1.75",
+                "tray_id_name": "",
+                "tray_info_idx": "",
+                "tray_sub_brands": "",
+                "tray_type": "",
+                "tray_uuid": "00000000000000000000000000000000",
+                "tray_weight": "-1",
+                "xcam_info": "**REDACTED**"
+              }
+            ],
+            "wifi_signal": "-64dBm",
+            "xcam": {
+              "allow_skip_parts": false,
+              "buildplate_marker_detector": true,
+              "cfg": 3894711,
+              "first_layer_inspector": true,
+              "halt_print_sensitivity": "medium",
+              "print_halt": true,
+              "printing_monitor": true,
+              "spaghetti_detector": true
+            },
+            "xcam_status": "0"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "完整信息：料架",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/2/complete"
+  },
+  {
+    "name": "料架开灯",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/MOCKH3C/light/chamber"
+  },
+  {
+    "name": "A1 状态",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKA1",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "FINISH",
+            "mc_percent": 100,
+            "nozzle_temper": 24,
+            "vt_tray": {
+              "id": "254",
+              "tray_info_idx": "GFA00",
+              "tray_type": "PLA",
+              "tray_color": "0A1B2CFF",
+              "remain": 80
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "完整信息：A1",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/3/complete"
+  },
+  {
+    "name": "H2D 状态",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKH2D",
+      "messages": [
+        {
+          "print": {
+            "gcode_state": "PAUSE",
+            "mc_percent": 7,
+            "nozzle_temper": 100,
+            "device": {
+              "extruder": {
+                "state": 2,
+                "info": [
+                  {
+                    "id": 0,
+                    "temp": 14418140,
+                    "snow": 0
+                  },
+                  {
+                    "id": 1,
+                    "temp": 6553700,
+                    "snow": 1
+                  }
+                ]
+              }
+            },
+            "ams": {
+              "ams": [
+                {
+                  "id": "0",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFA00",
+                      "tray_type": "PLA",
+                      "tray_color": "0A1B2CFF",
+                      "remain": 80
+                    }
+                  ]
+                }
+              ],
+              "tray_now": "254"
+            },
+            "vir_slot": [
+              {
+                "id": "254",
+                "tray_info_idx": "GFB00",
+                "tray_type": "ABS",
+                "tray_color": "112233FF",
+                "remain": 80
+              },
+              {
+                "id": "255",
+                "tray_info_idx": "",
+                "tray_type": "",
+                "tray_color": "00000000",
+                "remain": 80
+              }
+            ],
+            "vt_tray": {
+              "id": "255",
+              "tray_info_idx": "GFA00",
+              "tray_type": "PLA",
+              "tray_color": "0A1B2CFF",
+              "remain": 80
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "完整信息：H2D",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/4/complete"
+  },
+  {
+    "name": "绑定：缺少参数",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "slotNo": 0,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：缺少槽位",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：缺少耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 0
+    }
+  },
+  {
+    "name": "绑定：槽位为负",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": -1,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：AMS 不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 999,
+      "slotNo": 0,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：别人的 AMS",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 61,
+      "slotNo": 0,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：槽位不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 9,
+      "spoolId": 1
+    }
+  },
+  {
+    "name": "绑定：耗材不存在",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 0,
+      "spoolId": 999
+    }
+  },
+  {
+    "name": "绑定：别人的耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 0,
+      "spoolId": 5
+    }
+  },
+  {
+    "name": "绑定：已删除的耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 0,
+      "spoolId": 4
+    }
+  },
+  {
+    "name": "绑定",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 3,
+      "spoolId": 6
+    }
+  },
+  {
+    "name": "清空",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 1,
+      "spoolId": 0
+    }
+  },
+  {
+    "name": "换到另一个槽位",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 13,
+      "slotNo": 0,
+      "spoolId": 6
+    }
+  },
+  {
+    "name": "绑定后的完整信息",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/1/complete"
+  },
+  {
+    "name": "绑定并写入打印机",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 1,
+      "spoolId": 1,
+      "syncUpdateDevice": true,
+      "trayInfoIdx": "GFA00"
+    }
+  },
+  {
+    "name": "写入：没有预设的耗材",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 2,
+      "spoolId": 2,
+      "syncUpdateDevice": true,
+      "trayInfoIdx": "NOPE"
+    }
+  },
+  {
+    "name": "写入：没有编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 11,
+      "slotNo": 2,
+      "spoolId": 2,
+      "syncUpdateDevice": true
+    }
+  },
+  {
+    "name": "写入 P1S 的指令",
+    "client": "",
+    "commands": "MOCKP1S"
+  },
+  {
+    "name": "写入 A1 外挂料盘",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 31,
+      "slotNo": 254,
+      "spoolId": 2,
+      "syncUpdateDevice": true,
+      "trayInfoIdx": "GFG00"
+    }
+  },
+  {
+    "name": "写入 A1 的指令",
+    "client": "",
+    "commands": "MOCKA1"
+  },
+  {
+    "name": "写入料架",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/device/bind",
+    "body": {
+      "amsId": 21,
+      "slotNo": 1,
+      "spoolId": 2,
+      "syncUpdateDevice": true,
+      "trayInfoIdx": "GFA00"
+    }
+  },
+  {
+    "name": "料架没有收到指令",
+    "client": "",
+    "commands": "MOCKH3C"
+  },
+  {
+    "name": "设置实体：缺少参数",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/ams/entity",
+    "body": {}
+  },
+  {
+    "name": "设置实体：不存在",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/ams/entity",
+    "body": {
+      "amsId": 999
+    }
+  },
+  {
+    "name": "设置实体：别人的",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/ams/entity",
+    "body": {
+      "amsId": 61
+    }
+  },
+  {
+    "name": "设置实体",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/ams/entity",
+    "body": {
+      "amsId": 13,
+      "temperatureEntityId": "sensor.t"
+    }
+  },
+  {
+    "name": "清除实体",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/ams/entity",
+    "body": {
+      "amsId": 13,
+      "temperatureEntityId": ""
+    }
+  },
+  {
+    "name": "实体保存结果",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/1/complete"
+  },
+  {
+    "name": "修改 location",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/location",
+    "body": {
+      "printerId": 3,
+      "location": " 值 "
+    }
+  },
+  {
+    "name": "修改 location：别人的",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/location",
+    "body": {
+      "printerId": 6,
+      "location": "x"
+    }
+  },
+  {
+    "name": "修改 location：缺少编号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/location",
+    "body": {
+      "location": "x"
+    }
+  },
+  {
+    "name": "修改 power-entity",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/power-entity",
+    "body": {
+      "printerId": 3,
+      "powerEntityId": " 值 "
+    }
+  },
+  {
+    "name": "修改 power-entity：别人的",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/power-entity",
+    "body": {
+      "printerId": 6,
+      "powerEntityId": "x"
+    }
+  },
+  {
+    "name": "修改 power-entity：缺少编号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/power-entity",
+    "body": {
+      "powerEntityId": "x"
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/chamber-temp-entity",
+    "body": {
+      "printerId": 3,
+      "chamberTempEntityId": " 值 "
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity：别人的",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/chamber-temp-entity",
+    "body": {
+      "printerId": 6,
+      "chamberTempEntityId": "x"
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity：缺少编号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/chamber-temp-entity",
+    "body": {
+      "chamberTempEntityId": "x"
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/custom-camera-rtsp-url",
+    "body": {
+      "printerId": 3,
+      "customCameraRtspUrl": " 值 "
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url：别人的",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/custom-camera-rtsp-url",
+    "body": {
+      "printerId": 6,
+      "customCameraRtspUrl": "x"
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url：缺少编号",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/custom-camera-rtsp-url",
+    "body": {
+      "customCameraRtspUrl": "x"
+    }
+  },
+  {
+    "name": "修改后的详情",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/3"
+  },
+  {
+    "name": "清除 location",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/location",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "清除 power-entity",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/power-entity",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "清除 chamber-temp-entity",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/chamber-temp-entity",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "清除 custom-camera-rtsp-url",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/printer/custom-camera-rtsp-url",
+    "body": {
+      "printerId": 3
+    }
+  },
+  {
+    "name": "清除后的详情",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/printer/3"
+  },
+  {
+    "name": "排序",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/sort",
+    "body": [
+      {
+        "id": 1,
+        "sort": 1
+      },
+      {
+        "id": 2,
+        "sort": 2
+      }
+    ]
+  },
+  {
+    "name": "排序：别人的",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/sort",
+    "body": [
+      {
+        "id": 1,
+        "sort": 5
+      },
+      {
+        "id": 6,
+        "sort": 2
+      }
+    ]
+  },
+  {
+    "name": "排序结果",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "设备配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/device"
+  },
+  {
+    "name": "修改设备配置：不是管理员",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/device/device",
+    "body": {
+      "AUTO_SNAPSHOT": false
+    }
+  },
+  {
+    "name": "修改设备配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/device",
+    "body": {
+      "AUTO_SNAPSHOT": false,
+      "UNKNOWN": true
+    }
+  },
+  {
+    "name": "修改后的设备配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/device"
+  },
+  {
+    "name": "远程配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/remote-config"
+  },
+  {
+    "name": "修改远程配置：不是管理员",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/device/remote-config",
+    "body": {
+      "colorUrl": "https://example.com/a"
+    }
+  },
+  {
+    "name": "修改远程配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/device/remote-config",
+    "body": {
+      "colorUrl": " https://example.com/a ",
+      "x": "y"
+    }
+  },
+  {
+    "name": "修改后的远程配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/remote-config"
+  },
+  {
+    "name": "清除缓存：别人的",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/bambu/devices/MOCKOTHER/cache"
+  },
+  {
+    "name": "清除缓存",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/bambu/devices/MOCKA1/cache"
+  },
+  {
+    "name": "清除后的状态",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKA1/status"
+  },
+  {
+    "name": "刷新：别人的",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/refresh/MOCKOTHER"
+  },
+  {
+    "name": "刷新",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/refresh/MOCKA1"
+  },
+  {
+    "name": "解绑：别人的",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/unbind",
+    "body": {
+      "printerId": 6
+    }
+  },
+  {
+    "name": "解绑：缺少编号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/unbind",
+    "body": {}
+  },
+  {
+    "name": "解绑",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/printer/unbind",
+    "body": {
+      "printerId": 4
+    }
+  },
+  {
+    "name": "解绑后的列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/device/list"
+  },
+  {
+    "name": "解绑后的状态",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/bambu/devices/MOCKH2D/status"
+  }
+]

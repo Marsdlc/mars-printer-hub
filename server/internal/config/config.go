@@ -44,6 +44,17 @@ type Config struct {
 	Intranet    bool
 	CORSOrigins []string
 
+	// LANConnect 表示优先通过局域网连接打印机，只在自部署模式生效。
+	LANConnect bool
+	// ConnectOnStart 表示启动后立即连接所有打印机。
+	ConnectOnStart bool
+	// ObserveOnly 用于和旧版同时试运行：只读取打印机状态，不发送任何控制指令。
+	ObserveOnly bool
+	// PrinterPort 是打印机的 MQTT 端口，为 0 时使用 8883。只供测试修改。
+	PrinterPort int
+	// CloudHost 是拓竹云的 MQTT 地址，为空时按用户的区域选择。只供测试修改。
+	CloudHost string
+
 	// Ignored 是已不再使用、但仍被设置的变量名，启动时提示用户。
 	Ignored []string
 }
@@ -68,6 +79,7 @@ func Load(getenv func(string) string) (Config, error) {
 		ConfigKey:     first("HUB_CONFIG_KEY"),
 		ConfigKeyFile: first("MPH_CONFIG_KEY_FILE"),
 		Intranet:      true,
+		LANConnect:    true,
 	}
 	if c.WebDir == "" {
 		c.WebDir = "/app/web"
@@ -79,12 +91,25 @@ func Load(getenv func(string) string) (Config, error) {
 		}
 		c.Port = port
 	}
-	if value := first("BAMBU_INTRANET"); value != "" {
-		intranet, err := parseBool(value)
-		if err != nil {
-			return c, startup.Fail("BAMBU_INTRANET 的值无效："+value, "请填写 true 或 false。", nil)
+	for _, option := range []struct {
+		target *bool
+		names  []string
+	}{
+		{&c.Intranet, []string{"BAMBU_INTRANET"}},
+		// Spring Boot 会忽略变量名中的连字符，两种写法都有人使用
+		{&c.LANConnect, []string{"BAMBU_LANCONNECT", "BAMBU_LAN_CONNECT"}},
+		{&c.ConnectOnStart, []string{"BAMBU_MQTT_INITALL", "BAMBU_MQTT_INIT_ALL"}},
+		{&c.ObserveOnly, []string{"MPH_OBSERVE_ONLY"}},
+	} {
+		value := first(option.names...)
+		if value == "" {
+			continue
 		}
-		c.Intranet = intranet
+		enabled, err := parseBool(value)
+		if err != nil {
+			return c, startup.Fail(option.names[0]+" 的值无效："+value, "请填写 true 或 false。", nil)
+		}
+		*option.target = enabled
 	}
 	for _, origin := range strings.Split(first("APP_CORS_ALLOWEDORIGINS", "APP_CORS_ALLOWED_ORIGINS"), ",") {
 		if origin = strings.TrimSpace(origin); origin != "" {

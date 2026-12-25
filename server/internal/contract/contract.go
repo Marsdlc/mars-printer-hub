@@ -6,6 +6,7 @@ package contract
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -15,27 +16,48 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 )
 
 // Step 是一次请求。Client 相同的步骤共用 Cookie，用来模拟多个浏览器。
 type Step struct {
 	Name    string            `json:"name"`
 	Client  string            `json:"client"`
-	Method  string            `json:"method"`
-	Path    string            `json:"path"`
+	Method  string            `json:"method,omitempty"`
+	Path    string            `json:"path,omitempty"`
 	Headers map[string]string `json:"headers,omitempty"`
 	Body    json.RawMessage   `json:"body,omitempty"`
 	// RawBody 用于发送不合法的 JSON。
 	RawBody string `json:"rawBody,omitempty"`
+	// SQL 直接写入测试数据，SQLite 和 MySQL 都要能执行。
+	SQL []string `json:"sql,omitempty"`
+	// Publish 让假打印机发送消息。
+	Publish *Publish `json:"publish,omitempty"`
+	// Commands 比较这台打印机到目前为止收到的控制指令。
+	Commands string `json:"commands,omitempty"`
 	// Deviation 说明 Go 版有意与 Java 版不同的原因，Expect 是 Go 版应返回的结果。
 	Deviation string  `json:"deviation,omitempty"`
 	Expect    *Result `json:"expect,omitempty"`
 }
 
+// Publish 是假打印机要发送的消息。
+type Publish struct {
+	DeviceID string            `json:"deviceId"`
+	Messages []json.RawMessage `json:"messages"`
+}
+
+// Target 是被测试的服务。DB 和 Printers 只在用例需要时提供。
+type Target struct {
+	BaseURL  string
+	DB       *sql.DB
+	Printers *fakeprinter.Printers
+}
+
 // Result 是去掉易变内容后的响应。
 type Result struct {
 	Name        string `json:"name"`
-	Status      int    `json:"status"`
+	Status      int    `json:"status,omitempty"`
 	ContentType string `json:"contentType,omitempty"`
 	SetCookie   string `json:"setCookie,omitempty"`
 	Body        any    `json:"body,omitempty"`
@@ -56,28 +78,79 @@ func Load[T any](path string) (T, error) {
 	return v, nil
 }
 
-// Run 按顺序执行所有步骤。
-func Run(baseURL string, steps []Step) ([]Result, error) {
+// 状态通过 MQTT 异步到达：录制时固定等待，比较时反复请求，直到一致或超时。
+const (
+	settle  = 1500 * time.Millisecond
+	timeout = 3 * time.Second
+)
+
+// Run 按顺序执行所有步骤。golden 为 nil 表示录制。
+func Run(target Target, steps []Step, golden []Result) ([]Result, error) {
 	clients := map[string]*http.Client{}
 	results := make([]Result, 0, len(steps))
-	for _, step := range steps {
+	for i, step := range steps {
 		client := clients[step.Client]
 		if client == nil {
 			jar, _ := cookiejar.New(nil)
-			client = &http.Client{Jar: jar, Timeout: 30 * time.Second,
+			client = &http.Client{Jar: jar, Timeout: 60 * time.Second,
 				CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 			clients[step.Client] = client
 		}
-		result, err := do(client, baseURL, step)
+		result, err := do(client, target, step)
+		if repeatable := step.Method == http.MethodGet || step.Commands != ""; target.Printers != nil && repeatable && i < len(golden) {
+			for deadline := time.Now().Add(timeout); err == nil && time.Now().Before(deadline) && !same(step, golden[i], result); {
+				time.Sleep(50 * time.Millisecond)
+				result, err = do(client, target, step)
+			}
+		}
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", step.Name, err)
+		}
+		if golden == nil && step.Publish != nil {
+			time.Sleep(settle)
 		}
 		results = append(results, result)
 	}
 	return results, nil
 }
 
-func do(client *http.Client, baseURL string, step Step) (Result, error) {
+func do(client *http.Client, target Target, step Step) (Result, error) {
+	switch {
+	case step.SQL != nil:
+		for _, statement := range step.SQL {
+			if _, err := target.DB.Exec(statement); err != nil {
+				return Result{}, fmt.Errorf("%s: %w", statement, err)
+			}
+		}
+		return Result{Name: step.Name}, nil
+	case step.Publish != nil:
+		for _, message := range step.Publish.Messages {
+			if err := target.Printers.Publish(step.Publish.DeviceID, message); err != nil {
+				return Result{}, err
+			}
+		}
+		return Result{Name: step.Name}, nil
+	case step.Commands != "":
+		data, err := json.Marshal(target.Printers.Commands(step.Commands))
+		if err != nil {
+			return Result{}, err
+		}
+		return Result{Name: step.Name, Body: parse(data)}, nil
+	}
+	return request(client, target.BaseURL, step)
+}
+
+func parse(data []byte) any {
+	var parsed any
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if decoder.Decode(&parsed) == nil {
+		return Normalize(parsed)
+	}
+	return Normalize(string(data))
+}
+
+func request(client *http.Client, baseURL string, step Step) (Result, error) {
 	var body io.Reader
 	switch {
 	case step.RawBody != "":
@@ -110,13 +183,8 @@ func do(client *http.Client, baseURL string, step Step) (Result, error) {
 		ContentType: strings.ReplaceAll(response.Header.Get("Content-Type"), " ", ""),
 		SetCookie:   cookies(response),
 	}
-	var parsed any
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if len(data) > 0 && decoder.Decode(&parsed) == nil {
-		result.Body = Normalize(parsed)
-	} else if len(data) > 0 {
-		result.Body = Normalize(string(data))
+	if len(data) > 0 {
+		result.Body = parse(data)
 	}
 	return result, nil
 }
@@ -126,6 +194,7 @@ var volatile = []struct {
 	replacement string
 }{
 	{regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}\+00:00`), "<时间 毫秒 +00:00>"},
+	{regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?$`), "<本地时间>"},
 	{regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`), "<uuid>"},
 }
 
@@ -163,6 +232,10 @@ func Normalize(value any) any {
 		return v
 	case map[string]any:
 		for key := range v {
+			if number, ok := v[key].(json.Number); ok && key == "lastUpdateTime" && len(number) == 13 {
+				v[key] = "<毫秒时间戳>"
+				continue
+			}
 			v[key] = Normalize(v[key])
 		}
 		return v
@@ -178,16 +251,29 @@ func Diff(steps []Step, golden, actual []Result) []string {
 		return []string{fmt.Sprintf("步骤数不一致：用例 %d，对照 %d，实际 %d，请重新录制对照数据", len(steps), len(golden), len(actual))}
 	}
 	for i, step := range steps {
-		want := golden[i]
-		if step.Expect != nil {
-			want = *step.Expect
-			want.Name = step.Name
+		if same(step, golden[i], actual[i]) {
+			continue
 		}
+		want := expected(step, golden[i])
 		wantJSON, _ := json.MarshalIndent(want, "", "  ")
 		actualJSON, _ := json.MarshalIndent(actual[i], "", "  ")
-		if !bytes.Equal(wantJSON, actualJSON) {
-			differences = append(differences, fmt.Sprintf("【%s】%s %s\n应为 %s\n实际 %s", step.Name, step.Method, step.Path, wantJSON, actualJSON))
-		}
+		differences = append(differences, fmt.Sprintf("【%s】%s %s\n应为 %s\n实际 %s", step.Name, step.Method, step.Path, wantJSON, actualJSON))
 	}
 	return differences
+}
+
+// expected 返回步骤的应有结果，有意不同时以用例中的 Expect 为准。
+func expected(step Step, golden Result) Result {
+	if step.Expect == nil {
+		return golden
+	}
+	want := *step.Expect
+	want.Name = step.Name
+	return want
+}
+
+func same(step Step, golden, actual Result) bool {
+	want, _ := json.Marshal(expected(step, golden))
+	got, _ := json.Marshal(actual)
+	return bytes.Equal(want, got)
 }

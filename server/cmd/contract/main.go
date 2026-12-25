@@ -2,17 +2,25 @@
 //
 //	go run ./cmd/contract -base http://127.0.0.1:8123 -suite user -record
 //	go run ./cmd/contract -base http://127.0.0.1:8123 -suite user
+//
+// 用例需要写入数据或模拟打印机时，用 -sqlite 指定服务正在使用的数据库文件，并在 127.0.0.1:8883 启动假打印机：
+//
+//	go run ./cmd/contract -base http://127.0.0.1:8123 -suite device -sqlite /path/hub.db -printers 127.0.0.1:8883 -record
 package main
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
 
+	_ "modernc.org/sqlite"
+
 	"github.com/Marsdlc/mars-printer-hub/server/internal/contract"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 )
 
 func main() {
@@ -20,24 +28,43 @@ func main() {
 	suite := flag.String("suite", "", "用例名，对应 testdata/contract/cases/<名称>.json")
 	dir := flag.String("dir", "testdata/contract", "对照数据目录")
 	record := flag.Bool("record", false, "把响应写入 golden，只能对 Java 版使用")
+	sqlite := flag.String("sqlite", "", "服务使用的 SQLite 文件，供 sql 步骤写入数据")
+	printers := flag.String("printers", "", "假打印机的监听地址")
 	flag.Parse()
-	if err := run(*base, *suite, *dir, *record); err != nil {
+	if err := run(*base, *suite, *dir, *sqlite, *printers, *record); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(base, suite, dir string, record bool) error {
-	steps, err := contract.Load[[]contract.Step](filepath.Join(dir, "cases", suite+".json"))
-	if err != nil {
-		return err
+func run(base, suite, dir, sqlite, printers string, record bool) error {
+	target := contract.Target{BaseURL: base}
+	if sqlite != "" {
+		db, err := sql.Open("sqlite", "file:"+sqlite+"?mode=rw&_pragma=busy_timeout(5000)")
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		target.DB = db
 	}
-	actual, err := contract.Run(base, steps)
+	if printers != "" {
+		started, err := fakeprinter.Start(printers)
+		if err != nil {
+			return err
+		}
+		defer started.Close()
+		target.Printers = started
+	}
+	steps, err := contract.Load[[]contract.Step](filepath.Join(dir, "cases", suite+".json"))
 	if err != nil {
 		return err
 	}
 	goldenPath := filepath.Join(dir, "golden", suite+".json")
 	if record {
+		actual, err := contract.Run(target, steps, nil)
+		if err != nil {
+			return err
+		}
 		var buffer bytes.Buffer
 		encoder := json.NewEncoder(&buffer)
 		encoder.SetEscapeHTML(false)
@@ -49,6 +76,10 @@ func run(base, suite, dir string, record bool) error {
 		return os.WriteFile(goldenPath, buffer.Bytes(), 0o644)
 	}
 	golden, err := contract.Load[[]contract.Result](goldenPath)
+	if err != nil {
+		return err
+	}
+	actual, err := contract.Run(target, steps, golden)
 	if err != nil {
 		return err
 	}

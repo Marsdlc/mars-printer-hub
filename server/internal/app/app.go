@@ -12,8 +12,11 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/auth"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/device"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/secret"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/sse"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/web"
 )
@@ -21,7 +24,8 @@ import (
 // App 是运行中的服务。
 type App struct {
 	http.Handler
-	db *database.DB
+	db      *database.DB
+	devices *device.Service
 	// Storage 用于启动日志。
 	Storage string
 }
@@ -47,6 +51,12 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	sessions := auth.NewSessions(db)
 	settingsStore := settings.NewStore(db)
 	users := user.NewService(db, sessions, settingsStore, c.Intranet)
+	hub := sse.NewHub(ctx)
+	devices, err := device.Start(ctx, device.Dependencies{Config: c, DB: db, Printers: printer.NewStore(db), Users: users, Settings: settingsStore, Hub: hub})
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
 
 	router := api.NewRouter(sessions, c.CORSOrigins, web.Handler(c.WebDir))
 	router.Public("GET /api/health/check", func(w http.ResponseWriter, _ *http.Request) (any, error) {
@@ -56,10 +66,15 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	})
 	users.Register(router)
 	settingsStore.Register(router, users)
+	hub.Register(router)
+	devices.Register(router)
 
 	go sessions.RunCleanup(ctx)
-	return &App{router, db, db.Description}, nil
+	return &App{router, db, devices, db.Description}, nil
 }
 
-// Close 关闭数据库，应在 HTTP 服务停止后调用。
-func (a *App) Close() error { return a.db.Close() }
+// Close 断开打印机并关闭数据库，应在 HTTP 服务停止后调用。
+func (a *App) Close() error {
+	a.devices.Close()
+	return a.db.Close()
+}

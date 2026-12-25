@@ -1,0 +1,3801 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 nobambu",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印机列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "deviceId": "MOCKH3C",
+          "id": 2,
+          "model": "H3C",
+          "name": "料架机",
+          "sort": 1
+        },
+        {
+          "deviceId": "MOCKP1S",
+          "id": 1,
+          "model": "P1S",
+          "name": "一号机",
+          "sort": 2
+        },
+        {
+          "deviceId": "MOCKA1",
+          "id": 3,
+          "model": "A1",
+          "name": "小机器",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKH2D",
+          "id": 4,
+          "model": "H2D",
+          "name": "双喷头",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKNEW",
+          "id": 5,
+          "model": "ZZ99",
+          "name": "未知型号",
+          "sort": 9
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印机列表：其他用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "deviceId": "MOCKOTHER",
+          "id": 6,
+          "model": "P1P",
+          "name": "别人的机器",
+          "sort": 0
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：默认",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKH3C",
+            "id": 2,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "H3C",
+            "name": "料架机",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKP1S",
+            "id": 1,
+            "ipAddress": "127.0.0.1",
+            "location": "1-2-3",
+            "model": "P1S",
+            "name": "一号机",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKH2D",
+            "id": 4,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "H2D",
+            "name": "双喷头",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKA1",
+            "id": 3,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "A1",
+            "name": "小机器",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": null,
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKNEW",
+            "id": 5,
+            "ipAddress": null,
+            "location": null,
+            "model": "ZZ99",
+            "name": "未知型号",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 5
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：每页两台",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 2,
+        "pages": 3,
+        "records": [
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKH2D",
+            "id": 4,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "H2D",
+            "name": "双喷头",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKA1",
+            "id": 3,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "A1",
+            "name": "小机器",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          }
+        ],
+        "size": 2,
+        "total": 5
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：按名称",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKH3C",
+            "id": 2,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "H3C",
+            "name": "料架机",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKP1S",
+            "id": 1,
+            "ipAddress": "127.0.0.1",
+            "location": "1-2-3",
+            "model": "P1S",
+            "name": "一号机",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          },
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKA1",
+            "id": 3,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "A1",
+            "name": "小机器",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 3
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：按型号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKP1S",
+            "id": 1,
+            "ipAddress": "127.0.0.1",
+            "location": "1-2-3",
+            "model": "P1S",
+            "name": "一号机",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：按设备和地址",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 1,
+        "records": [
+          {
+            "accessCode": "12345678",
+            "chamberTempEntityId": null,
+            "createTime": "<时间 毫秒 +00:00>",
+            "customCameraRtspUrl": null,
+            "deviceId": "MOCKA1",
+            "id": 3,
+            "ipAddress": "127.0.0.1",
+            "location": null,
+            "model": "A1",
+            "name": "小机器",
+            "powerEntityId": null,
+            "updateTime": "<时间 毫秒 +00:00>",
+            "userId": 1
+          }
+        ],
+        "size": 10,
+        "total": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：没有结果",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 1,
+        "pages": 0,
+        "records": [],
+        "size": 10,
+        "total": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：超出范围",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "current": 9,
+        "pages": 1,
+        "records": [],
+        "size": 10,
+        "total": 5
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "分页：参数错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Long' for property 'current'; For input string: \"abc\""
+    }
+  },
+  {
+    "name": "打印机详情",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accessCode": "12345678",
+        "chamberTempEntityId": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "customCameraRtspUrl": null,
+        "deviceId": "MOCKP1S",
+        "id": 1,
+        "ipAddress": "127.0.0.1",
+        "location": "1-2-3",
+        "model": "P1S",
+        "name": "一号机",
+        "powerEntityId": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印机详情：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "打印机详情：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "打印机详情：编号错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "完整信息：没有状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": null,
+        "amsList": null,
+        "bedTemp": null,
+        "chamberLight": null,
+        "chamberLight2": null,
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": null,
+        "hmsErrors": null,
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": null,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": null,
+        "nozzleTemp": null,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": null,
+        "targetNozzleTemp": null,
+        "totalLayerNum": null,
+        "workLight": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "完整信息：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "完整信息：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "完整信息：料架没有状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": null,
+        "amsList": null,
+        "bedTemp": null,
+        "chamberLight": null,
+        "chamberLight2": null,
+        "chamberTemp": 0,
+        "deviceWritesSupported": false,
+        "fans": null,
+        "hmsErrors": null,
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": null,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": null,
+        "nozzleTemp": null,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": null,
+        "targetNozzleTemp": null,
+        "totalLayerNum": null,
+        "workLight": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "完整信息：未知型号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": null,
+        "amsList": null,
+        "bedTemp": null,
+        "chamberLight": null,
+        "chamberLight2": null,
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": null,
+        "hmsErrors": null,
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": null,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": null,
+        "nozzleTemp": null,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": null,
+        "targetNozzleTemp": null,
+        "totalLayerNum": null,
+        "workLight": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "没有状态：status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备状态不存在或设备离线"
+    }
+  },
+  {
+    "name": "没有状态：status/latest",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备最新状态不存在"
+    }
+  },
+  {
+    "name": "没有状态：print/progress",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备状态不存在"
+    }
+  },
+  {
+    "name": "没有状态：print/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备状态不存在"
+    }
+  },
+  {
+    "name": "没有状态：ams/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备状态不存在"
+    }
+  },
+  {
+    "name": "状态：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该打印机"
+    }
+  },
+  {
+    "name": "状态：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "没有状态时开灯",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "主打印腔灯切换命令发送成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该打印机"
+    }
+  },
+  {
+    "name": "连接：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "连接：没有拓竹账号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50100,
+      "data": null,
+      "message": "认证失败"
+    }
+  },
+  {
+    "name": "连接 MOCKP1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "连接成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接 MOCKH3C",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "连接成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接 MOCKA1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "连接成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接 MOCKH2D",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "连接成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "连接：无法连接",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50100,
+      "data": null,
+      "message": "连接失败"
+    }
+  },
+  {
+    "name": "P1S 完整状态"
+  },
+  {
+    "name": "完整信息：P1S",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "AMS A",
+            "amsNo": 0,
+            "drySetting": null,
+            "dryTime": 0,
+            "humidity": "35",
+            "humidityEntityId": null,
+            "id": 11,
+            "slots": [
+              {
+                "amsId": 11,
+                "id": 111,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": {
+                  "appearance": 1,
+                  "brand": "Bambu",
+                  "color": "#0A1B2C",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": "<时间 毫秒 +00:00>",
+                  "id": 1,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "PLA Basic",
+                  "netWeight": 1000,
+                  "price": 59.9,
+                  "remainingPercentage": 87.66,
+                  "remainingWeight": 876.55,
+                  "remark": "备注",
+                  "spoolWeight": 250.5,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 123.45,
+                  "userId": 1
+                },
+                "spoolId": 1,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 11,
+                "id": 112,
+                "presence": "LOADED",
+                "slotNo": 1,
+                "spool": {
+                  "appearance": null,
+                  "brand": "Other",
+                  "color": "#FFFFFF",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": null,
+                  "id": 2,
+                  "lastUsedTime": null,
+                  "materialType": "PETG",
+                  "name": "PETG",
+                  "netWeight": 750,
+                  "price": null,
+                  "remainingPercentage": -0.04,
+                  "remainingWeight": -0.33,
+                  "remark": null,
+                  "spoolWeight": null,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 750.33,
+                  "userId": 1
+                },
+                "spoolId": 2,
+                "trayColor": "#FFFFFF",
+                "trayInfoIdx": "GFG00",
+                "trayType": "PETG"
+              },
+              {
+                "amsId": 11,
+                "id": 113,
+                "presence": "EMPTY",
+                "slotNo": 2,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 11,
+                "id": 114,
+                "presence": "EMPTY",
+                "slotNo": 3,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              }
+            ],
+            "temperature": "26.5",
+            "temperatureEntityId": null,
+            "trayNow": 1,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "HT A",
+            "amsNo": 128,
+            "drySetting": null,
+            "dryTime": 120,
+            "humidity": "20",
+            "humidityEntityId": null,
+            "id": 13,
+            "slots": [
+              {
+                "amsId": 13,
+                "id": 131,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#FF0000",
+                "trayInfoIdx": "GFB00",
+                "trayType": "ABS"
+              }
+            ],
+            "temperature": "31.0",
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 12,
+            "slots": [
+              {
+                "amsId": 12,
+                "id": 121,
+                "presence": "EMPTY",
+                "slotNo": 254,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 24,
+        "chamberLight": "on",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": 50,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [
+          {
+            "code": "HMS_0300_0100_0001_0007",
+            "message": "热床温控异常，温度传感器可能开路。",
+            "module": "mc",
+            "severity": "fatal"
+          }
+        ],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": 0,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 26,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKP1S",
+          "model": "P1S",
+          "name": "一号机",
+          "printProgress": 0,
+          "printStatus": "IDLE",
+          "remainingTime": 0,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 0,
+        "totalLayerNum": 0,
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "有状态：status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "deviceId": "MOCKP1S",
+        "message": {
+          "ams": {
+            "ams": [
+              {
+                "dry_setting": null,
+                "dry_time": 0,
+                "humidity": "4",
+                "humidity_raw": 35,
+                "id": "0",
+                "info": "1001",
+                "temp": "26.5",
+                "tray": [
+                  {
+                    "exists": true,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  },
+                  {
+                    "exists": true,
+                    "id": "1",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FFFFFFFF",
+                    "tray_info_idx": "GFG00",
+                    "tray_type": "PETG"
+                  },
+                  {
+                    "exists": false,
+                    "id": "2",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  },
+                  {
+                    "exists": false,
+                    "id": "3",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": 120,
+                "humidity": "5",
+                "humidity_raw": 20,
+                "id": "128",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": null,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FF0000FF",
+                    "tray_info_idx": "GFB00",
+                    "tray_type": "ABS"
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": null,
+                "humidity": "5",
+                "humidity_raw": null,
+                "id": "3",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": false,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  }
+                ],
+                "zone_info": null
+              }
+            ],
+            "power_on_flag": null,
+            "tray_exist_bits": "3",
+            "tray_now": 1,
+            "tray_tar": null
+          },
+          "auxFanSpeedPercentage": 50,
+          "bed_temper": 24,
+          "big_fan1_speed": 7,
+          "big_fan2_speed": 0,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "cooling_fan_speed": 15,
+          "device": null,
+          "empty": false,
+          "gcode_state": "IDLE",
+          "hms": [
+            {
+              "attr": 50331904,
+              "code": 65543
+            }
+          ],
+          "ipcam": null,
+          "layer_num": 0,
+          "lights_report": [
+            {
+              "mode": "on",
+              "node": "chamber_light"
+            },
+            {
+              "mode": "flashing",
+              "node": "work_light"
+            }
+          ],
+          "mc_percent": 0,
+          "mc_remaining_time": 0,
+          "net": null,
+          "nozzle_target_temper": 0,
+          "nozzle_temper": 25.6,
+          "secondaryAuxFanSpeedPercentage": null,
+          "total_layer_num": 0,
+          "versionInfo": null,
+          "vir_slot": null,
+          "vt_tray": {
+            "exists": null,
+            "id": "254",
+            "nozzle_temp_max": null,
+            "nozzle_temp_min": null,
+            "remain": 0,
+            "state": null,
+            "tray_color": "00000000",
+            "tray_info_idx": "",
+            "tray_type": ""
+          }
+        },
+        "timestamp": "<本地时间>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "有状态：status/latest",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备最新状态不存在"
+    }
+  },
+  {
+    "name": "有状态：print/progress",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "currentLayer": 0,
+        "deviceId": "MOCKP1S",
+        "printStatus": "状态: IDLE, 进度: 0%, 剩余: 0分钟, 层数: 0/0",
+        "progress": 0,
+        "remainingTime": 0,
+        "timestamp": "<本地时间>",
+        "totalLayers": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "有状态：print/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "currentLayer": 0,
+        "deviceId": "MOCKP1S",
+        "isPrintCompleted": false,
+        "isPrintFailed": false,
+        "isPrintPaused": false,
+        "isPrintStarted": false,
+        "printProgress": 0,
+        "remainingTime": 0,
+        "statusSummary": "状态: IDLE, 进度: 0%, 剩余: 0分钟, 层数: 0/0",
+        "timestamp": "<本地时间>",
+        "totalLayers": 0
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "有状态：ams/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "ams": [
+          {
+            "dry_setting": null,
+            "dry_time": 0,
+            "humidity": "4",
+            "humidity_raw": 35,
+            "id": "0",
+            "info": "1001",
+            "temp": "26.5",
+            "tray": [
+              {
+                "exists": true,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "0A1B2CFF",
+                "tray_info_idx": "GFA00",
+                "tray_type": "PLA"
+              },
+              {
+                "exists": true,
+                "id": "1",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "FFFFFFFF",
+                "tray_info_idx": "GFG00",
+                "tray_type": "PETG"
+              },
+              {
+                "exists": false,
+                "id": "2",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": null,
+                "state": null,
+                "tray_color": null,
+                "tray_info_idx": null,
+                "tray_type": null
+              },
+              {
+                "exists": false,
+                "id": "3",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": null,
+                "state": null,
+                "tray_color": null,
+                "tray_info_idx": null,
+                "tray_type": null
+              }
+            ],
+            "zone_info": null
+          },
+          {
+            "dry_setting": null,
+            "dry_time": 120,
+            "humidity": "5",
+            "humidity_raw": 20,
+            "id": "128",
+            "info": null,
+            "temp": "31.0",
+            "tray": [
+              {
+                "exists": null,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "FF0000FF",
+                "tray_info_idx": "GFB00",
+                "tray_type": "ABS"
+              }
+            ],
+            "zone_info": null
+          },
+          {
+            "dry_setting": null,
+            "dry_time": null,
+            "humidity": "5",
+            "humidity_raw": null,
+            "id": "3",
+            "info": null,
+            "temp": "31.0",
+            "tray": [
+              {
+                "exists": false,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "0A1B2CFF",
+                "tray_info_idx": "GFA00",
+                "tray_type": "PLA"
+              }
+            ],
+            "zone_info": null
+          }
+        ],
+        "power_on_flag": null,
+        "tray_exist_bits": "3",
+        "tray_now": 1,
+        "tray_tar": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "P1S 增量"
+  },
+  {
+    "name": "完整信息：打印中",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "AMS A",
+            "amsNo": 0,
+            "drySetting": null,
+            "dryTime": 0,
+            "humidity": "35",
+            "humidityEntityId": null,
+            "id": 11,
+            "slots": [
+              {
+                "amsId": 11,
+                "id": 111,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": {
+                  "appearance": 1,
+                  "brand": "Bambu",
+                  "color": "#0A1B2C",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": "<时间 毫秒 +00:00>",
+                  "id": 1,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "PLA Basic",
+                  "netWeight": 1000,
+                  "price": 59.9,
+                  "remainingPercentage": 87.66,
+                  "remainingWeight": 876.55,
+                  "remark": "备注",
+                  "spoolWeight": 250.5,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 123.45,
+                  "userId": 1
+                },
+                "spoolId": 1,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 11,
+                "id": 112,
+                "presence": "LOADED",
+                "slotNo": 1,
+                "spool": {
+                  "appearance": null,
+                  "brand": "Other",
+                  "color": "#FFFFFF",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": null,
+                  "id": 2,
+                  "lastUsedTime": null,
+                  "materialType": "PETG",
+                  "name": "PETG",
+                  "netWeight": 750,
+                  "price": null,
+                  "remainingPercentage": -0.04,
+                  "remainingWeight": -0.33,
+                  "remark": null,
+                  "spoolWeight": null,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 750.33,
+                  "userId": 1
+                },
+                "spoolId": 2,
+                "trayColor": "#FFFFFF",
+                "trayInfoIdx": "GFG00",
+                "trayType": "PETG"
+              },
+              {
+                "amsId": 11,
+                "id": 113,
+                "presence": "EMPTY",
+                "slotNo": 2,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 11,
+                "id": 114,
+                "presence": "EMPTY",
+                "slotNo": 3,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              }
+            ],
+            "temperature": "26.5",
+            "temperatureEntityId": null,
+            "trayNow": 1,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "HT A",
+            "amsNo": 128,
+            "drySetting": null,
+            "dryTime": 120,
+            "humidity": "20",
+            "humidityEntityId": null,
+            "id": 13,
+            "slots": [
+              {
+                "amsId": 13,
+                "id": 131,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#FF0000",
+                "trayInfoIdx": "GFB00",
+                "trayType": "ABS"
+              }
+            ],
+            "temperature": "31.0",
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 12,
+            "slots": [
+              {
+                "amsId": 12,
+                "id": 121,
+                "presence": "EMPTY",
+                "slotNo": 254,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 24,
+        "chamberLight": "on",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": 50,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [
+          {
+            "code": "HMS_0300_0100_0001_0007",
+            "message": "热床温控异常，温度传感器可能开路。",
+            "module": "mc",
+            "severity": "fatal"
+          }
+        ],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": 10,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 30,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKP1S",
+          "model": "P1S",
+          "name": "一号机",
+          "printProgress": 42,
+          "printStatus": "RUNNING",
+          "remainingTime": 63,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 0,
+        "totalLayerNum": 100,
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印中：status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "deviceId": "MOCKP1S",
+        "message": {
+          "ams": {
+            "ams": [
+              {
+                "dry_setting": null,
+                "dry_time": 0,
+                "humidity": "4",
+                "humidity_raw": 35,
+                "id": "0",
+                "info": "1001",
+                "temp": "26.5",
+                "tray": [
+                  {
+                    "exists": true,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  },
+                  {
+                    "exists": true,
+                    "id": "1",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FFFFFFFF",
+                    "tray_info_idx": "GFG00",
+                    "tray_type": "PETG"
+                  },
+                  {
+                    "exists": false,
+                    "id": "2",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  },
+                  {
+                    "exists": false,
+                    "id": "3",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": 120,
+                "humidity": "5",
+                "humidity_raw": 20,
+                "id": "128",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": null,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FF0000FF",
+                    "tray_info_idx": "GFB00",
+                    "tray_type": "ABS"
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": null,
+                "humidity": "5",
+                "humidity_raw": null,
+                "id": "3",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": false,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  }
+                ],
+                "zone_info": null
+              }
+            ],
+            "power_on_flag": null,
+            "tray_exist_bits": "3",
+            "tray_now": 1,
+            "tray_tar": null
+          },
+          "auxFanSpeedPercentage": 50,
+          "bed_temper": 24,
+          "big_fan1_speed": 7,
+          "big_fan2_speed": 0,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "cooling_fan_speed": 15,
+          "device": null,
+          "empty": false,
+          "gcode_state": "RUNNING",
+          "hms": [
+            {
+              "attr": 50331904,
+              "code": 65543
+            }
+          ],
+          "ipcam": null,
+          "layer_num": 10,
+          "lights_report": [
+            {
+              "mode": "on",
+              "node": "chamber_light"
+            },
+            {
+              "mode": "flashing",
+              "node": "work_light"
+            }
+          ],
+          "mc_percent": 42,
+          "mc_remaining_time": 63,
+          "net": null,
+          "nozzle_target_temper": 0,
+          "nozzle_temper": 30.4,
+          "secondaryAuxFanSpeedPercentage": null,
+          "total_layer_num": 100,
+          "versionInfo": null,
+          "vir_slot": null,
+          "vt_tray": {
+            "exists": null,
+            "id": "254",
+            "nozzle_temp_max": null,
+            "nozzle_temp_min": null,
+            "remain": 0,
+            "state": null,
+            "tray_color": "00000000",
+            "tray_info_idx": "",
+            "tray_type": ""
+          }
+        },
+        "timestamp": "<本地时间>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印中：status/latest",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "deviceId": "MOCKP1S",
+        "message": {
+          "ams": {
+            "ams": [
+              {
+                "dry_setting": null,
+                "dry_time": 0,
+                "humidity": "4",
+                "humidity_raw": 35,
+                "id": "0",
+                "info": "1001",
+                "temp": "26.5",
+                "tray": [
+                  {
+                    "exists": true,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  },
+                  {
+                    "exists": true,
+                    "id": "1",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FFFFFFFF",
+                    "tray_info_idx": "GFG00",
+                    "tray_type": "PETG"
+                  },
+                  {
+                    "exists": false,
+                    "id": "2",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  },
+                  {
+                    "exists": false,
+                    "id": "3",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": null,
+                    "state": null,
+                    "tray_color": null,
+                    "tray_info_idx": null,
+                    "tray_type": null
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": 120,
+                "humidity": "5",
+                "humidity_raw": 20,
+                "id": "128",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": null,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "FF0000FF",
+                    "tray_info_idx": "GFB00",
+                    "tray_type": "ABS"
+                  }
+                ],
+                "zone_info": null
+              },
+              {
+                "dry_setting": null,
+                "dry_time": null,
+                "humidity": "5",
+                "humidity_raw": null,
+                "id": "3",
+                "info": null,
+                "temp": "31.0",
+                "tray": [
+                  {
+                    "exists": false,
+                    "id": "0",
+                    "nozzle_temp_max": null,
+                    "nozzle_temp_min": null,
+                    "remain": 80,
+                    "state": null,
+                    "tray_color": "0A1B2CFF",
+                    "tray_info_idx": "GFA00",
+                    "tray_type": "PLA"
+                  }
+                ],
+                "zone_info": null
+              }
+            ],
+            "power_on_flag": null,
+            "tray_exist_bits": "3",
+            "tray_now": 1,
+            "tray_tar": null
+          },
+          "auxFanSpeedPercentage": 50,
+          "bed_temper": 24,
+          "big_fan1_speed": 7,
+          "big_fan2_speed": 0,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "cooling_fan_speed": 15,
+          "device": null,
+          "empty": false,
+          "gcode_state": "IDLE",
+          "hms": [
+            {
+              "attr": 50331904,
+              "code": 65543
+            }
+          ],
+          "ipcam": null,
+          "layer_num": 0,
+          "lights_report": [
+            {
+              "mode": "on",
+              "node": "chamber_light"
+            },
+            {
+              "mode": "flashing",
+              "node": "work_light"
+            }
+          ],
+          "mc_percent": 5,
+          "mc_remaining_time": 0,
+          "net": null,
+          "nozzle_target_temper": 0,
+          "nozzle_temper": 30.4,
+          "secondaryAuxFanSpeedPercentage": null,
+          "total_layer_num": 0,
+          "versionInfo": null,
+          "vir_slot": null,
+          "vt_tray": {
+            "exists": null,
+            "id": "254",
+            "nozzle_temp_max": null,
+            "nozzle_temp_min": null,
+            "remain": 0,
+            "state": null,
+            "tray_color": "00000000",
+            "tray_info_idx": "",
+            "tray_type": ""
+          }
+        },
+        "timestamp": "<本地时间>"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印中：print/progress",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "currentLayer": 10,
+        "deviceId": "MOCKP1S",
+        "printStatus": "状态: RUNNING, 进度: 42%, 剩余: 63分钟, 层数: 10/100",
+        "progress": 42,
+        "remainingTime": 63,
+        "timestamp": "<本地时间>",
+        "totalLayers": 100
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印中：print/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "currentLayer": 10,
+        "deviceId": "MOCKP1S",
+        "isPrintCompleted": false,
+        "isPrintFailed": false,
+        "isPrintPaused": false,
+        "isPrintStarted": true,
+        "printProgress": 42,
+        "remainingTime": 63,
+        "statusSummary": "状态: RUNNING, 进度: 42%, 剩余: 63分钟, 层数: 10/100",
+        "timestamp": "<本地时间>",
+        "totalLayers": 100
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "打印中：ams/status",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "ams": [
+          {
+            "dry_setting": null,
+            "dry_time": 0,
+            "humidity": "4",
+            "humidity_raw": 35,
+            "id": "0",
+            "info": "1001",
+            "temp": "26.5",
+            "tray": [
+              {
+                "exists": true,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "0A1B2CFF",
+                "tray_info_idx": "GFA00",
+                "tray_type": "PLA"
+              },
+              {
+                "exists": true,
+                "id": "1",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "FFFFFFFF",
+                "tray_info_idx": "GFG00",
+                "tray_type": "PETG"
+              },
+              {
+                "exists": false,
+                "id": "2",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": null,
+                "state": null,
+                "tray_color": null,
+                "tray_info_idx": null,
+                "tray_type": null
+              },
+              {
+                "exists": false,
+                "id": "3",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": null,
+                "state": null,
+                "tray_color": null,
+                "tray_info_idx": null,
+                "tray_type": null
+              }
+            ],
+            "zone_info": null
+          },
+          {
+            "dry_setting": null,
+            "dry_time": 120,
+            "humidity": "5",
+            "humidity_raw": 20,
+            "id": "128",
+            "info": null,
+            "temp": "31.0",
+            "tray": [
+              {
+                "exists": null,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "FF0000FF",
+                "tray_info_idx": "GFB00",
+                "tray_type": "ABS"
+              }
+            ],
+            "zone_info": null
+          },
+          {
+            "dry_setting": null,
+            "dry_time": null,
+            "humidity": "5",
+            "humidity_raw": null,
+            "id": "3",
+            "info": null,
+            "temp": "31.0",
+            "tray": [
+              {
+                "exists": false,
+                "id": "0",
+                "nozzle_temp_max": null,
+                "nozzle_temp_min": null,
+                "remain": 80,
+                "state": null,
+                "tray_color": "0A1B2CFF",
+                "tray_info_idx": "GFA00",
+                "tray_type": "PLA"
+              }
+            ],
+            "zone_info": null
+          }
+        ],
+        "power_on_flag": null,
+        "tray_exist_bits": "3",
+        "tray_now": 1,
+        "tray_tar": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "关灯",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "主打印腔灯切换命令发送成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "开灯 2",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "主打印腔灯切换命令发送成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "开灯：不存在的打印机",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "主打印腔灯切换命令发送成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "开灯：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无操作权限"
+    }
+  },
+  {
+    "name": "灯的指令",
+    "body": [
+      {
+        "system": {
+          "command": "ledctrl",
+          "interval_time": 0,
+          "led_mode": "off",
+          "led_node": "chamber_light",
+          "led_off_time": 500,
+          "led_on_time": 500,
+          "loop_times": 0,
+          "sequence_id": "0"
+        }
+      },
+      {
+        "system": {
+          "command": "ledctrl",
+          "interval_time": 0,
+          "led_mode": "on",
+          "led_node": "chamber_light2",
+          "led_off_time": 500,
+          "led_on_time": 500,
+          "loop_times": 0,
+          "sequence_id": "0"
+        }
+      }
+    ]
+  },
+  {
+    "name": "料架完整状态"
+  },
+  {
+    "name": "完整信息：料架",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": "AMS 3H",
+            "amsName": "AMS 3H",
+            "amsNo": 32,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 21,
+            "slots": [
+              {
+                "amsId": 21,
+                "id": 211,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 21,
+                "id": 212,
+                "presence": "LOADED",
+                "slotNo": 1,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#FFFFFF",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 21,
+                "id": 213,
+                "presence": "EMPTY",
+                "slotNo": 2,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 214,
+                "presence": "EMPTY",
+                "slotNo": 3,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 215,
+                "presence": "EMPTY",
+                "slotNo": 4,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 216,
+                "presence": "EMPTY",
+                "slotNo": 5,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 217,
+                "presence": "EMPTY",
+                "slotNo": 6,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 218,
+                "presence": "EMPTY",
+                "slotNo": 7,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 21,
+                "id": 219,
+                "presence": "EMPTY",
+                "slotNo": 8,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 0,
+            "zones": [
+              {
+                "drySetting": {
+                  "dryDuration": -1,
+                  "dryFilament": "",
+                  "dryTemperature": -1
+                },
+                "dryTime": 8,
+                "humidityRaw": 27,
+                "temp": "16.7",
+                "zoneId": 0,
+                "zoneSlots": [
+                  5,
+                  7
+                ]
+              },
+              {
+                "drySetting": {
+                  "dryDuration": -1,
+                  "dryFilament": "",
+                  "dryTemperature": -1
+                },
+                "dryTime": 8,
+                "humidityRaw": 41,
+                "temp": "16.2",
+                "zoneId": 1,
+                "zoneSlots": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  6,
+                  8
+                ]
+              }
+            ]
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 255,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 26,
+            "slots": [
+              {
+                "amsId": 26,
+                "id": 261,
+                "presence": "READING",
+                "slotNo": 255,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 19,
+        "chamberLight": "off",
+        "chamberLight2": "off",
+        "chamberTemp": 16,
+        "deviceWritesSupported": false,
+        "fans": {
+          "auxFanSpeedPercentage": 0,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 0,
+          "secondaryAuxFanSpeedPercentage": 0
+        },
+        "hmsErrors": [],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": 133,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 17,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKH3C",
+          "model": "H3C",
+          "name": "料架机",
+          "printProgress": 100,
+          "printStatus": "FINISH",
+          "remainingTime": 0,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 0,
+        "totalLayerNum": 133,
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "料架开灯",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "该机型的设备写入待真机验证"
+    }
+  },
+  {
+    "name": "A1 状态"
+  },
+  {
+    "name": "完整信息：A1",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 31,
+            "slots": [
+              {
+                "amsId": 31,
+                "id": 311,
+                "presence": "LOADED",
+                "slotNo": 254,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 0,
+        "chamberLight": "off",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": null,
+          "chamberFanSpeedPercentage": null,
+          "coolingFanSpeedPercentage": null,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": null,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 24,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKA1",
+          "model": "A1",
+          "name": "小机器",
+          "printProgress": 100,
+          "printStatus": "FINISH",
+          "remainingTime": null,
+          "taskImage": null
+        },
+        "targetNozzleTemp": null,
+        "totalLayerNum": null,
+        "workLight": "off"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "H2D 状态"
+  },
+  {
+    "name": "完整信息：H2D",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "right",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "AMS A",
+            "amsNo": 0,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 41,
+            "slots": [
+              {
+                "amsId": 41,
+                "id": 411,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 0,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘（左）",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 42,
+            "slots": [
+              {
+                "amsId": 42,
+                "id": 421,
+                "presence": "LOADED",
+                "slotNo": 254,
+                "spool": {
+                  "appearance": null,
+                  "brand": null,
+                  "color": null,
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": null,
+                  "id": 3,
+                  "lastUsedTime": null,
+                  "materialType": null,
+                  "name": "ABS",
+                  "netWeight": null,
+                  "price": null,
+                  "remainingPercentage": 0,
+                  "remainingWeight": 0,
+                  "remark": null,
+                  "spoolWeight": null,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 0,
+                  "userId": 1
+                },
+                "spoolId": 3,
+                "trayColor": "#112233",
+                "trayInfoIdx": "GFB00",
+                "trayType": "ABS"
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘（右）",
+            "amsNo": 255,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 43,
+            "slots": [
+              {
+                "amsId": 43,
+                "id": 431,
+                "presence": "EMPTY",
+                "slotNo": 255,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 0,
+        "chamberLight": "off",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": null,
+          "chamberFanSpeedPercentage": null,
+          "coolingFanSpeedPercentage": null,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": null,
+        "leftNozzleTemp": 100,
+        "leftTargetNozzleTemp": 100,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 220,
+        "power": null,
+        "rightNozzleTemp": 220,
+        "rightTargetNozzleTemp": 220,
+        "status": {
+          "deviceId": "MOCKH2D",
+          "model": "H2D",
+          "name": "双喷头",
+          "printProgress": 7,
+          "printStatus": "PAUSE",
+          "remainingTime": null,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 220,
+        "totalLayerNum": null,
+        "workLight": "off"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "绑定：缺少参数",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "AMS ID不能为空"
+    }
+  },
+  {
+    "name": "绑定：缺少槽位",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "槽位编号不能为空"
+    }
+  },
+  {
+    "name": "绑定：缺少耗材",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "耗材ID不能为空"
+    }
+  },
+  {
+    "name": "绑定：槽位为负",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "槽位编号最小为0"
+    }
+  },
+  {
+    "name": "绑定：AMS 不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "AMS 不存在"
+    }
+  },
+  {
+    "name": "绑定：别人的 AMS",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限操作该 AMS"
+    }
+  },
+  {
+    "name": "绑定：槽位不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "AMS 槽位不存在"
+    }
+  },
+  {
+    "name": "绑定：耗材不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "耗材不存在"
+    }
+  },
+  {
+    "name": "绑定：别人的耗材",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限查看此耗材"
+    }
+  },
+  {
+    "name": "绑定：已删除的耗材",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "耗材不存在"
+    }
+  },
+  {
+    "name": "绑定",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "换到另一个槽位",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "绑定后的完整信息",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "AMS A",
+            "amsNo": 0,
+            "drySetting": null,
+            "dryTime": 0,
+            "humidity": "35",
+            "humidityEntityId": null,
+            "id": 11,
+            "slots": [
+              {
+                "amsId": 11,
+                "id": 111,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": {
+                  "appearance": 1,
+                  "brand": "Bambu",
+                  "color": "#0A1B2C",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": "<时间 毫秒 +00:00>",
+                  "id": 1,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "PLA Basic",
+                  "netWeight": 1000,
+                  "price": 59.9,
+                  "remainingPercentage": 87.66,
+                  "remainingWeight": 876.55,
+                  "remark": "备注",
+                  "spoolWeight": 250.5,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 123.45,
+                  "userId": 1
+                },
+                "spoolId": 1,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 11,
+                "id": 112,
+                "presence": "LOADED",
+                "slotNo": 1,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#FFFFFF",
+                "trayInfoIdx": "GFG00",
+                "trayType": "PETG"
+              },
+              {
+                "amsId": 11,
+                "id": 113,
+                "presence": "EMPTY",
+                "slotNo": 2,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 11,
+                "id": 114,
+                "presence": "EMPTY",
+                "slotNo": 3,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              }
+            ],
+            "temperature": "26.5",
+            "temperatureEntityId": null,
+            "trayNow": 1,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "HT A",
+            "amsNo": 128,
+            "drySetting": null,
+            "dryTime": 120,
+            "humidity": "20",
+            "humidityEntityId": null,
+            "id": 13,
+            "slots": [
+              {
+                "amsId": 13,
+                "id": 131,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": {
+                  "appearance": 0,
+                  "brand": null,
+                  "color": "#123456",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": null,
+                  "id": 6,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "三分之一",
+                  "netWeight": 3,
+                  "price": 0.1,
+                  "remainingPercentage": 66.67,
+                  "remainingWeight": 2,
+                  "remark": "",
+                  "spoolWeight": 0,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 1,
+                  "userId": 1
+                },
+                "spoolId": 6,
+                "trayColor": "#FF0000",
+                "trayInfoIdx": "GFB00",
+                "trayType": "ABS"
+              }
+            ],
+            "temperature": "31.0",
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 12,
+            "slots": [
+              {
+                "amsId": 12,
+                "id": 121,
+                "presence": "EMPTY",
+                "slotNo": 254,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 24,
+        "chamberLight": "on",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": 50,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [
+          {
+            "code": "HMS_0300_0100_0001_0007",
+            "message": "热床温控异常，温度传感器可能开路。",
+            "module": "mc",
+            "severity": "fatal"
+          }
+        ],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": 10,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 30,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKP1S",
+          "model": "P1S",
+          "name": "一号机",
+          "printProgress": 42,
+          "printStatus": "RUNNING",
+          "remainingTime": 63,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 0,
+        "totalLayerNum": 100,
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "绑定并写入打印机",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "写入：没有预设的耗材",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "写入：没有编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "写入 P1S 的指令",
+    "body": [
+      {
+        "system": {
+          "command": "ledctrl",
+          "interval_time": 0,
+          "led_mode": "off",
+          "led_node": "chamber_light",
+          "led_off_time": 500,
+          "led_on_time": 500,
+          "loop_times": 0,
+          "sequence_id": "0"
+        }
+      },
+      {
+        "system": {
+          "command": "ledctrl",
+          "interval_time": 0,
+          "led_mode": "on",
+          "led_node": "chamber_light2",
+          "led_off_time": 500,
+          "led_on_time": 500,
+          "loop_times": 0,
+          "sequence_id": "0"
+        }
+      },
+      {
+        "print": {
+          "ams_id": 0,
+          "command": "ams_filament_setting",
+          "nozzle_temp_max": 240,
+          "nozzle_temp_min": 190,
+          "sequence_id": 0,
+          "tray_color": "0A1B2CFF",
+          "tray_id": 1,
+          "tray_info_idx": "GFA00",
+          "tray_type": "PLA"
+        }
+      }
+    ]
+  },
+  {
+    "name": "写入 A1 外挂料盘",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "写入 A1 的指令",
+    "body": [
+      {
+        "print": {
+          "ams_id": 255,
+          "command": "ams_filament_setting",
+          "nozzle_temp_max": 270,
+          "nozzle_temp_min": 230,
+          "sequence_id": 0,
+          "tray_color": "FFFFFFFF",
+          "tray_id": 254,
+          "tray_info_idx": "GFG00",
+          "tray_type": "PETG"
+        }
+      }
+    ]
+  },
+  {
+    "name": "写入料架",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "料架没有收到指令",
+    "body": []
+  },
+  {
+    "name": "设置实体：缺少参数",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "AMS ID不能为空"
+    }
+  },
+  {
+    "name": "设置实体：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "AMS 不存在"
+    }
+  },
+  {
+    "name": "设置实体：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "设置实体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除实体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "实体保存结果",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "activeNozzle": "single",
+        "amsList": [
+          {
+            "amsModel": null,
+            "amsName": "AMS A",
+            "amsNo": 0,
+            "drySetting": null,
+            "dryTime": 0,
+            "humidity": "35",
+            "humidityEntityId": null,
+            "id": 11,
+            "slots": [
+              {
+                "amsId": 11,
+                "id": 111,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#0A1B2C",
+                "trayInfoIdx": "GFA00",
+                "trayType": "PLA"
+              },
+              {
+                "amsId": 11,
+                "id": 112,
+                "presence": "LOADED",
+                "slotNo": 1,
+                "spool": {
+                  "appearance": 1,
+                  "brand": "Bambu",
+                  "color": "#0A1B2C",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": "<时间 毫秒 +00:00>",
+                  "id": 1,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "PLA Basic",
+                  "netWeight": 1000,
+                  "price": 59.9,
+                  "remainingPercentage": 87.66,
+                  "remainingWeight": 876.55,
+                  "remark": "备注",
+                  "spoolWeight": 250.5,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 123.45,
+                  "userId": 1
+                },
+                "spoolId": 1,
+                "trayColor": "#FFFFFF",
+                "trayInfoIdx": "GFG00",
+                "trayType": "PETG"
+              },
+              {
+                "amsId": 11,
+                "id": 113,
+                "presence": "EMPTY",
+                "slotNo": 2,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              },
+              {
+                "amsId": 11,
+                "id": 114,
+                "presence": "EMPTY",
+                "slotNo": 3,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": null,
+                "trayInfoIdx": null,
+                "trayType": null
+              }
+            ],
+            "temperature": "26.5",
+            "temperatureEntityId": null,
+            "trayNow": 1,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "HT A",
+            "amsNo": 128,
+            "drySetting": null,
+            "dryTime": 120,
+            "humidity": "20",
+            "humidityEntityId": null,
+            "id": 13,
+            "slots": [
+              {
+                "amsId": 13,
+                "id": 131,
+                "presence": "LOADED",
+                "slotNo": 0,
+                "spool": {
+                  "appearance": 0,
+                  "brand": null,
+                  "color": "#123456",
+                  "createTime": "<时间 毫秒 +00:00>",
+                  "firstUsedTime": null,
+                  "id": 6,
+                  "lastUsedTime": null,
+                  "materialType": "PLA",
+                  "name": "三分之一",
+                  "netWeight": 3,
+                  "price": 0.1,
+                  "remainingPercentage": 66.67,
+                  "remainingWeight": 2,
+                  "remark": "",
+                  "spoolWeight": 0,
+                  "updateTime": "<时间 毫秒 +00:00>",
+                  "usedWeight": 1,
+                  "userId": 1
+                },
+                "spoolId": 6,
+                "trayColor": "#FF0000",
+                "trayInfoIdx": "GFB00",
+                "trayType": "ABS"
+              }
+            ],
+            "temperature": "31.0",
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          },
+          {
+            "amsModel": null,
+            "amsName": "外挂料盘",
+            "amsNo": 254,
+            "drySetting": null,
+            "dryTime": null,
+            "humidity": null,
+            "humidityEntityId": null,
+            "id": 12,
+            "slots": [
+              {
+                "amsId": 12,
+                "id": 121,
+                "presence": "EMPTY",
+                "slotNo": 254,
+                "spool": null,
+                "spoolId": null,
+                "trayColor": "#000000",
+                "trayInfoIdx": "",
+                "trayType": ""
+              }
+            ],
+            "temperature": null,
+            "temperatureEntityId": null,
+            "trayNow": 255,
+            "zones": null
+          }
+        ],
+        "bedTemp": 24,
+        "chamberLight": "on",
+        "chamberLight2": "off",
+        "chamberTemp": 0,
+        "deviceWritesSupported": true,
+        "fans": {
+          "auxFanSpeedPercentage": 50,
+          "chamberFanSpeedPercentage": 0,
+          "coolingFanSpeedPercentage": 100,
+          "secondaryAuxFanSpeedPercentage": null
+        },
+        "hmsErrors": [
+          {
+            "code": "HMS_0300_0100_0001_0007",
+            "message": "热床温控异常，温度传感器可能开路。",
+            "module": "mc",
+            "severity": "fatal"
+          }
+        ],
+        "lastUpdateTime": "<毫秒时间戳>",
+        "layerNum": 10,
+        "leftNozzleTemp": null,
+        "leftTargetNozzleTemp": null,
+        "mqttConnectStatus": 1,
+        "nozzleTemp": 30,
+        "power": null,
+        "rightNozzleTemp": null,
+        "rightTargetNozzleTemp": null,
+        "status": {
+          "deviceId": "MOCKP1S",
+          "model": "P1S",
+          "name": "一号机",
+          "printProgress": 42,
+          "printStatus": "RUNNING",
+          "remainingTime": 63,
+          "taskImage": null
+        },
+        "targetNozzleTemp": 0,
+        "totalLayerNum": 100,
+        "workLight": "flashing"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改 location",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改 location：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "修改 location：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机 ID 不能为空"
+    }
+  },
+  {
+    "name": "修改 power-entity",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改 power-entity：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "修改 power-entity：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机 ID 不能为空"
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "修改 chamber-temp-entity：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机 ID 不能为空"
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "修改 custom-camera-rtsp-url：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机 ID 不能为空"
+    }
+  },
+  {
+    "name": "修改后的详情",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accessCode": "12345678",
+        "chamberTempEntityId": "值",
+        "createTime": "<时间 毫秒 +00:00>",
+        "customCameraRtspUrl": "值",
+        "deviceId": "MOCKA1",
+        "id": 3,
+        "ipAddress": "127.0.0.1",
+        "location": " 值 ",
+        "model": "A1",
+        "name": "小机器",
+        "powerEntityId": "值",
+        "updateTime": "<时间 毫秒 +00:00>",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除 location",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除 power-entity",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除 chamber-temp-entity",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除 custom-camera-rtsp-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除后的详情",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accessCode": "12345678",
+        "chamberTempEntityId": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "customCameraRtspUrl": null,
+        "deviceId": "MOCKA1",
+        "id": 3,
+        "ipAddress": "127.0.0.1",
+        "location": " 值 ",
+        "model": "A1",
+        "name": "小机器",
+        "powerEntityId": null,
+        "updateTime": "<时间 毫秒 +00:00>",
+        "userId": 1
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "排序",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "排序：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该打印机"
+    }
+  },
+  {
+    "name": "排序结果",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "deviceId": "MOCKP1S",
+          "id": 1,
+          "model": "P1S",
+          "name": "一号机",
+          "sort": 1
+        },
+        {
+          "deviceId": "MOCKH3C",
+          "id": 2,
+          "model": "H3C",
+          "name": "料架机",
+          "sort": 2
+        },
+        {
+          "deviceId": "MOCKA1",
+          "id": 3,
+          "model": "A1",
+          "name": "小机器",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKH2D",
+          "id": 4,
+          "model": "H2D",
+          "name": "双喷头",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKNEW",
+          "id": 5,
+          "model": "ZZ99",
+          "name": "未知型号",
+          "sort": 9
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "设备配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "enabled": true,
+          "key": "AUTO_SNAPSHOT",
+          "name": "自动保存快照"
+        },
+        {
+          "enabled": false,
+          "key": "AUTO_REPLENISH_SPLIT_DEDUCTION",
+          "name": "自动续料拆分扣重"
+        },
+        {
+          "enabled": false,
+          "key": "AMS_SLOT_AUTO_UNBIND",
+          "name": "AMS 槽位自动解绑"
+        },
+        {
+          "enabled": false,
+          "key": "P1S_AUTO_OFF_LIGHT",
+          "name": "P1S 开始打印时自动关灯"
+        },
+        {
+          "enabled": true,
+          "key": "MQTT_AUTO_RECONNECT",
+          "name": "MQTT 自动重连"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改设备配置：不是管理员",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "修改设备配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改后的设备配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "enabled": false,
+          "key": "AUTO_SNAPSHOT",
+          "name": "自动保存快照"
+        },
+        {
+          "enabled": false,
+          "key": "AUTO_REPLENISH_SPLIT_DEDUCTION",
+          "name": "自动续料拆分扣重"
+        },
+        {
+          "enabled": false,
+          "key": "AMS_SLOT_AUTO_UNBIND",
+          "name": "AMS 槽位自动解绑"
+        },
+        {
+          "enabled": false,
+          "key": "P1S_AUTO_OFF_LIGHT",
+          "name": "P1S 开始打印时自动关灯"
+        },
+        {
+          "enabled": true,
+          "key": "MQTT_AUTO_RECONNECT",
+          "name": "MQTT 自动重连"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "远程配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "colorUrl": "/color.json",
+        "filamentsUrl": "/filaments.json",
+        "spoolUrl": "/spoolConfig.json"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改远程配置：不是管理员",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "修改远程配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "修改后的远程配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "colorUrl": " https://example.com/a ",
+        "filamentsUrl": "/filaments.json",
+        "spoolUrl": "/spoolConfig.json",
+        "x": "y"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除缓存：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该打印机"
+    }
+  },
+  {
+    "name": "清除缓存",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "设备缓存清除成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清除后的状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "设备状态不存在或设备离线"
+    }
+  },
+  {
+    "name": "刷新：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权操作该打印机"
+    }
+  },
+  {
+    "name": "刷新",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": "刷新成功",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无权限"
+    }
+  },
+  {
+    "name": "解绑：缺少编号",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "打印机id不能为空"
+    }
+  },
+  {
+    "name": "解绑",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑后的列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "deviceId": "MOCKP1S",
+          "id": 1,
+          "model": "P1S",
+          "name": "一号机",
+          "sort": 1
+        },
+        {
+          "deviceId": "MOCKH3C",
+          "id": 2,
+          "model": "H3C",
+          "name": "料架机",
+          "sort": 2
+        },
+        {
+          "deviceId": "MOCKA1",
+          "id": 3,
+          "model": "A1",
+          "name": "小机器",
+          "sort": 3
+        },
+        {
+          "deviceId": "MOCKNEW",
+          "id": 5,
+          "model": "ZZ99",
+          "name": "未知型号",
+          "sort": 9
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解绑后的状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  }
+]

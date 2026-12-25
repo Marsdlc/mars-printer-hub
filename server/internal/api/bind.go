@@ -34,10 +34,15 @@ func QueryID(r *http.Request, name string) (types.ID, error) { return parseID(r.
 // PathID 读取路径中的 ID。
 func PathID(r *http.Request, name string) (types.ID, error) { return parseID(r.PathValue(name)) }
 
+var errFormat = Fail(CodeParams, "参数格式不正确")
+
 func parseID(text string) (types.ID, error) {
+	if text == "" {
+		return 0, StatusError(http.StatusBadRequest)
+	}
 	value, err := strconv.ParseInt(text, 10, 64)
 	if err != nil {
-		return 0, StatusError(http.StatusBadRequest)
+		return 0, errFormat
 	}
 	return types.ID(value), nil
 }

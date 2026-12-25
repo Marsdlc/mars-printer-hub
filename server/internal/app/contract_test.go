@@ -12,12 +12,16 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/app"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/contract"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/fakeprinter"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/testdb"
 )
 
 func start(t *testing.T, c config.Config) *httptest.Server {
 	t.Helper()
-	c.ConfigKey, c.WebDir = testdb.JavaFixtureKey, t.TempDir()
+	c.ConfigKey = testdb.JavaFixtureKey
+	if c.WebDir == "" {
+		c.WebDir = t.TempDir()
+	}
 	a, err := app.New(t.Context(), c)
 	if err != nil {
 		t.Fatal(err)
@@ -46,7 +50,17 @@ func TestContract(t *testing.T) {
 				t.Fatal(err)
 			}
 			testdb.Each(t, func(t *testing.T, c config.Config) {
-				actual, err := contract.Run(start(t, c).URL, steps)
+				printers, err := fakeprinter.Start("127.0.0.1:0")
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(printers.Close)
+				// 假打印机的证书不可信，所以走云端的连接一定失败
+				c.LANConnect, c.PrinterPort, c.CloudHost = true, printers.Port, "127.0.0.1"
+				c.WebDir = "../../../backend/src/main/resources/static"
+				server := start(t, c)
+				target := contract.Target{BaseURL: server.URL, DB: testdb.Open(t, c, false).DB.DB, Printers: printers}
+				actual, err := contract.Run(target, steps, golden)
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -31,7 +31,7 @@ func TestMigrateEmptyDatabaseTwice(t *testing.T) {
 		if err := db.Migrate(ctx); err != nil {
 			t.Fatal("再次启动不应报错：", err)
 		}
-		if versions := historyVersions(t, db); len(versions) != 2 {
+		if versions := historyVersions(t, db); len(versions) != 3 {
 			t.Fatalf("迁移记录不对：%v", versions)
 		}
 		var channels int
@@ -45,7 +45,7 @@ func TestUpgradeJavaDatabaseKeepsData(t *testing.T) {
 	testdb.Each(t, func(t *testing.T, c config.Config) {
 		testdb.LoadJavaFixture(t, c)
 		db := testdb.Open(t, c, true)
-		if versions := historyVersions(t, db); len(versions) != 2 {
+		if versions := historyVersions(t, db); len(versions) != 3 {
 			t.Fatalf("迁移记录不对：%v", versions)
 		}
 		var created types.Time

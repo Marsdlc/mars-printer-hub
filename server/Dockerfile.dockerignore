@@ -1,0 +1,26 @@
+# 只允许构建需要的文件，避免把凭据和本地数据带进镜像
+**
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/src/**
+!frontend/public/**
+!server/go.mod
+!server/go.sum
+!server/cmd/**
+!server/internal/**
+!server/entrypoint.sh
+!backend/src/main/resources/static/filaments.json
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+**/.DS_Store
+**/.env*
+**/*_test.go
+**/*.local
+**/*.log
+**/*.key
+**/*.pem
+**/*.db
+**/node_modules

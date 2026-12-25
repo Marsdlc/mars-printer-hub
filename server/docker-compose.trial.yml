@@ -1,0 +1,23 @@
+# Go 版试运行，与正在使用的 Java 版同时运行。步骤见 docs/plans/go-trial.md。
+services:
+  app:
+    image: mars-printer-hub:go-trial
+    container_name: printer-hub-go-trial
+    restart: unless-stopped
+    ports:
+      - "5174:8123"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: Asia/Shanghai
+      # 只读取打印机状态，不发送任何控制指令。试运行期间不要关闭
+      MPH_OBSERVE_ONLY: "true"
+      BAMBU_INTRANET: "true"
+      BAMBU_MQTT_INITALL: "true"
+      # 必须是复制出来的数据库，不要填正在使用的那个
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/mars_printer_hub_trial?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: printer_hub
+      SPRING_DATASOURCE_PASSWORD: change-me
+    volumes:
+      # 必须是新目录
+      - ./data:/data

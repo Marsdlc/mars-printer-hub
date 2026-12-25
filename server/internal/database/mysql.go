@@ -40,6 +40,8 @@ func mysqlConfig(jdbcURL, username, password string) (*mysql.Config, *time.Locat
 	}
 
 	c := mysql.NewConfig()
+	// UPDATE 返回匹配的行数而不是实际改变的行数，与 SQLite 一致
+	c.ClientFoundRows = true
 	c.Net, c.Addr, c.DBName = "tcp", net.JoinHostPort(host, port), database
 	c.User, c.Passwd = username, password
 	c.Timeout = 10 * time.Second

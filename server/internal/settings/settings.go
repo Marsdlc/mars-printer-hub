@@ -61,6 +61,7 @@ func (d *openRegistration) Validate() error {
 
 // Register 注册系统配置接口。
 func (s *Store) Register(router *api.Router, admin AdminChecker) {
+	s.registerDevice(router, admin)
 	router.Handle("GET /api/sys/config/open-registration", func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		if err := admin.RequireAdmin(r.Context()); err != nil {
 			return nil, err
