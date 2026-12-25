@@ -28,6 +28,21 @@ func Bind[T any](w http.ResponseWriter, r *http.Request) (T, error) {
 	return value, nil
 }
 
+// BindRequired 与 Bind 相同，但必填的请求体不能是 JSON null。
+func BindRequired[T any](w http.ResponseWriter, r *http.Request) (*T, error) {
+	body, err := Bind[*T](w, r)
+	if err != nil {
+		return nil, err
+	}
+	if body == nil {
+		return nil, errSystem
+	}
+	if validator, ok := any(body).(interface{ Validate() error }); ok {
+		return body, validator.Validate()
+	}
+	return body, nil
+}
+
 // QueryID 读取必填的 ID 查询参数，缺少或格式错误时返回 HTTP 400。
 func QueryID(r *http.Request, name string) (types.ID, error) { return parseID(r.URL.Query().Get(name)) }
 

@@ -1,0 +1,407 @@
+[
+  {
+    "name": "准备数据，Java 录制前在测试 Redis 写入 device:user:MOCKP1S 和 device:user:MOCKA1，值均为 1",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_user_id, bambu_token, bambu_token_expire_time, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', '10001', 'mock-token', '2099-01-01 00:00:00.000', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', '10002', 'mock-token', '2099-01-01 00:00:00.000', 'Other', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 'nobambu', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'nobambu', 'user', NULL, NULL, NULL, 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO printers (id, user_id, name, device_id, model, access_code, ip_address, sort, location, power_entity_id, create_time, update_time) VALUES (1, 1, '一号机', 'MOCKP1S', 'C12', '12345678', '127.0.0.1', 2, '1-2-3', NULL, '2026-01-01 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 1, '料架机', 'MOCKH3C', 'N10', '12345678', '127.0.0.1', 1, NULL, NULL, '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (3, 1, '小机器', 'MOCKA1', 'N2S', '12345678', '127.0.0.1', 3, NULL, NULL, '2026-01-03 03:04:05.678', '2026-01-02 03:04:05.678'), (4, 1, '双喷头', 'MOCKH2D', 'O1D', '12345678', '127.0.0.1', 3, NULL, NULL, '2026-01-04 03:04:05.678', '2026-01-02 03:04:05.678'), (5, 1, '未知型号', 'MOCKNEW', 'ZZ99', NULL, NULL, 9, NULL, NULL, '2026-01-05 03:04:05.678', '2026-01-02 03:04:05.678'), (6, 2, '别人的机器', 'MOCKOTHER', 'C11', '12345678', '127.0.0.1', 0, NULL, NULL, '2026-01-06 03:04:05.678', '2026-01-02 03:04:05.678'), (7, 3, '没有拓竹账号', 'MOCKNOBAMBU', NULL, '12345678', '127.0.0.1', 0, NULL, NULL, '2026-01-07 03:04:05.678', '2026-01-02 03:04:05.678')",
+      "INSERT INTO user_api_key (id,user_id,name,key_prefix,secret_hash) VALUES (7,1,'合成密钥','fixture-0','def2dd87a30b295b9facc753b4db48f3ab875dacf752a32b2a9dbe1f43119c41'),(8,2,'合成密钥','fixture-1','d409fc6fc5a1ace8849a15dde0beb46370765eb703d154dc88512b515daf4590')"
+    ]
+  },
+  {
+    "name": "Java 录制前在测试 Redis 写入 device:task:MOCKP1S，值为 JSON 字符串 \"cover.png\"",
+    "client": "",
+    "sql": [
+      "INSERT INTO spool_used_records (user_id,device_id,cover_url,status,start_time,is_delete) VALUES (1,'MOCKP1S','old.png',2,'2026-01-01 00:00:00',0),(1,'MOCKP1S','cover.png',2,'2026-01-02 00:00:00',0),(2,'MOCKP1S','other.png',2,'2026-01-03 00:00:00',0),(1,'MOCKP1S','deleted.png',2,'2026-01-04 00:00:00',1)"
+    ]
+  },
+  {
+    "name": "匿名探活",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/ping",
+    "headers": {}
+  },
+  {
+    "name": "错误密钥不影响探活",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/ping",
+    "headers": {
+      "X-API-Key": "bad"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "未认证 whoami",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {}
+  },
+  {
+    "name": "会话不能代替密钥 whoami",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {}
+  },
+  {
+    "name": "错误密钥 whoami",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "bad"
+    }
+  },
+  {
+    "name": "未认证 device/MOCKP1S",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {}
+  },
+  {
+    "name": "会话不能代替密钥 device/MOCKP1S",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {}
+  },
+  {
+    "name": "错误密钥 device/MOCKP1S",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {
+      "X-API-Key": "bad"
+    }
+  },
+  {
+    "name": "密钥对应身份",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-Forwarded-For": "192.0.2.10, 192.0.2.11",
+      "X-Real-IP": "192.0.2.12",
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "记录首个地址和时间",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "另一个账号",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-Real-IP": "192.0.2.25",
+      "X-API-Key": "fixture-other-key"
+    }
+  },
+  {
+    "name": "记录真实地址头",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "空白设备编号",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/%20",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "没有该设备",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/NONE",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "不能读取他人设备",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {
+      "X-API-Key": "fixture-other-key"
+    }
+  },
+  {
+    "name": "没有上报状态",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKA1",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "连接 MOCKP1S",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/bambu/mqtt/connect/MOCKP1S"
+  },
+  {
+    "name": "P1S 完整状态",
+    "client": "",
+    "publish": {
+      "deviceId": "MOCKP1S",
+      "messages": [
+        {
+          "print": {
+            "command": "push_status",
+            "gcode_state": "IDLE",
+            "mc_percent": 0,
+            "mc_remaining_time": 0,
+            "layer_num": 0,
+            "total_layer_num": 0,
+            "nozzle_temper": 25.6,
+            "nozzle_target_temper": 0,
+            "bed_temper": 24.4,
+            "chamber_temper": 5,
+            "cooling_fan_speed": "15",
+            "big_fan1_speed": "7",
+            "big_fan2_speed": "0",
+            "heatbreak_fan_speed": "3",
+            "lights_report": [
+              {
+                "node": "chamber_light",
+                "mode": "on"
+              },
+              {
+                "node": "work_light",
+                "mode": "flashing"
+              }
+            ],
+            "hms": [
+              {
+                "attr": 50331904,
+                "code": 65543
+              }
+            ],
+            "ams": {
+              "ams": [
+                {
+                  "id": "0",
+                  "humidity": "4",
+                  "humidity_raw": "35",
+                  "temp": "26.5",
+                  "dry_time": 0,
+                  "info": "1001",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFA00",
+                      "tray_type": "PLA",
+                      "tray_color": "0A1B2CFF",
+                      "remain": 80
+                    },
+                    {
+                      "id": "1",
+                      "tray_info_idx": "GFG00",
+                      "tray_type": "PETG",
+                      "tray_color": "FFFFFFFF",
+                      "remain": 80
+                    },
+                    {
+                      "id": "2"
+                    },
+                    {
+                      "id": "3"
+                    }
+                  ]
+                },
+                {
+                  "id": "128",
+                  "humidity": "5",
+                  "humidity_raw": "20",
+                  "temp": "31.0",
+                  "dry_time": 120,
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFB00",
+                      "tray_type": "ABS",
+                      "tray_color": "FF0000FF",
+                      "remain": 80
+                    }
+                  ]
+                },
+                {
+                  "id": "3",
+                  "humidity": "5",
+                  "temp": "31.0",
+                  "tray": [
+                    {
+                      "id": "0",
+                      "tray_info_idx": "GFA00",
+                      "tray_type": "PLA",
+                      "tray_color": "0A1B2CFF",
+                      "remain": 80
+                    }
+                  ]
+                }
+              ],
+              "tray_now": "1",
+              "ams_exist_bits": "1",
+              "tray_exist_bits": "3"
+            },
+            "vt_tray": {
+              "id": "254",
+              "tray_info_idx": "",
+              "tray_type": "",
+              "tray_color": "00000000",
+              "remain": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "合成打印机实时状态",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "禁用",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable"
+  },
+  {
+    "name": "不可用密钥",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "不可用密钥获取设备",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/device/MOCKP1S",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "重新启用",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/enable"
+  },
+  {
+    "name": "再次可用",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "轮换",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/reset"
+  },
+  {
+    "name": "旧密钥失效",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "fixture-admin-key"
+    }
+  },
+  {
+    "name": "封禁第二个账号",
+    "client": "",
+    "sql": [
+      "UPDATE user SET is_banned=1 WHERE id=2"
+    ]
+  },
+  {
+    "name": "封禁后不能继续使用密钥",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "fixture-other-key"
+    },
+    "deviation": "Java 只校验密钥状态，封禁后仍可访问开放接口。Go 同时校验所属账号。",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40300,
+        "message": "API Key 不可用",
+        "data": null
+      }
+    }
+  },
+  {
+    "name": "删除第二个账号",
+    "client": "",
+    "sql": [
+      "UPDATE user SET is_banned=0,is_delete=1 WHERE id=2"
+    ]
+  },
+  {
+    "name": "删除的账号不能继续使用密钥",
+    "client": "",
+    "method": "GET",
+    "path": "/api/open/whoami",
+    "headers": {
+      "X-API-Key": "fixture-other-key"
+    },
+    "deviation": "Java 未检查密钥所属用户是否已删除。Go 拒绝已删除账号的密钥。",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40300,
+        "message": "API Key 不可用",
+        "data": null
+      }
+    }
+  }
+]

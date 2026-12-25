@@ -1,0 +1,643 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录查询",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录保存",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录 other",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "首次读取初始化",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "cornerStyle": "rounded",
+        "depreciationPerHour": 0,
+        "desktopLayout": "centered",
+        "desktopTheme": "system",
+        "electricityPricePerKwh": 0.5,
+        "font": "system",
+        "laborCostPerHour": 0,
+        "mobileBackgroundUrl": "",
+        "mobileTheme": "system",
+        "orderDefaultStatus": "1",
+        "pageSize": 10,
+        "powerWatt": 300,
+        "spoolDefaultStatus": "1",
+        "spoolRecordDefaultStatus": "all",
+        "webBackgroundUrl": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "下限之外",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "分页大小最小为1"
+    }
+  },
+  {
+    "name": "上限之外",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "分页大小最大为100"
+    }
+  },
+  {
+    "name": "错误类型",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "空请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "配置为 null",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "保存全部配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取保存结果",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "cornerStyle": "sharp",
+        "depreciationPerHour": 12.35,
+        "desktopLayout": "wide",
+        "desktopTheme": "dark",
+        "electricityPricePerKwh": 0.123456789,
+        "font": "sans",
+        "laborCostPerHour": -1,
+        "mobileBackgroundUrl": "b",
+        "mobileTheme": "light",
+        "orderDefaultStatus": "2",
+        "pageSize": 100,
+        "powerWatt": 0,
+        "spoolDefaultStatus": "all",
+        "spoolRecordDefaultStatus": "0",
+        "webBackgroundUrl": "https://example.org/a"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "其他用户直接保存部分配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺失及空白项补默认值",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "cornerStyle": "rounded",
+        "depreciationPerHour": 0,
+        "desktopLayout": "centered",
+        "desktopTheme": "system",
+        "electricityPricePerKwh": 0.5,
+        "font": "serif",
+        "laborCostPerHour": 0,
+        "mobileBackgroundUrl": "",
+        "mobileTheme": "system",
+        "orderDefaultStatus": "1",
+        "pageSize": 1,
+        "powerWatt": 300,
+        "spoolDefaultStatus": "1",
+        "spoolRecordDefaultStatus": "all",
+        "webBackgroundUrl": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "其他用户未覆盖管理员",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "cornerStyle": "sharp",
+        "depreciationPerHour": 12.35,
+        "desktopLayout": "wide",
+        "desktopTheme": "dark",
+        "electricityPricePerKwh": 0.123456789,
+        "font": "sans",
+        "laborCostPerHour": -1,
+        "mobileBackgroundUrl": "b",
+        "mobileTheme": "light",
+        "orderDefaultStatus": "2",
+        "pageSize": 100,
+        "powerWatt": 0,
+        "spoolDefaultStatus": "all",
+        "spoolRecordDefaultStatus": "0",
+        "webBackgroundUrl": "https://example.org/a"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空对象替换配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重置为默认配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "cornerStyle": "rounded",
+        "depreciationPerHour": 0,
+        "desktopLayout": "centered",
+        "desktopTheme": "system",
+        "electricityPricePerKwh": 0.5,
+        "font": "system",
+        "laborCostPerHour": 0,
+        "mobileBackgroundUrl": "",
+        "mobileTheme": "system",
+        "orderDefaultStatus": "1",
+        "pageSize": 10,
+        "powerWatt": 300,
+        "spoolDefaultStatus": "1",
+        "spoolRecordDefaultStatus": "all",
+        "webBackgroundUrl": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未登录读取 public-access-url",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录写入 public-access-url",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "普通用户读取 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "普通用户写入 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "默认 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "publicAccessUrl": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺少请求体 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "null 请求体 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "规范化 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取 public-access-url",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "publicAccessUrl": "https://Hub.example.org:8443/root"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "尾部斜杠清空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "已清空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "publicAccessUrl": null
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "不提供地址",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未登录读取 passkey",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录写入 passkey",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "普通用户读取 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "普通用户写入 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "默认 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "origins": [
+          "http://localhost:5173",
+          "http://localhost:8123"
+        ],
+        "rpId": "localhost"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺少请求体 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "null 请求体 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "规范化 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取 passkey",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "origins": [
+          "https://print.example.org:8443",
+          "https://example.org"
+        ],
+        "rpId": "example.org"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "空 RP ID",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "RP ID 不能为空"
+    }
+  },
+  {
+    "name": "含协议",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "RP ID 不能包含协议"
+    }
+  },
+  {
+    "name": "含路径",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "RP ID 不能包含路径"
+    }
+  },
+  {
+    "name": "含端口",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "RP ID 不能包含端口"
+    }
+  },
+  {
+    "name": "空列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 不能为空"
+    }
+  },
+  {
+    "name": "空白来源",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 不能为空"
+    }
+  },
+  {
+    "name": "非法来源",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 中包含非法 URL"
+    }
+  },
+  {
+    "name": "无协议",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 必须包含协议和主机"
+    }
+  },
+  {
+    "name": "带路径",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 不能包含路径"
+    }
+  },
+  {
+    "name": "带查询",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 不能包含查询参数或片段"
+    }
+  },
+  {
+    "name": "带片段",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 不能包含查询参数或片段"
+    }
+  },
+  {
+    "name": "伪造后缀",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "Allowed Origins 必须与 RP ID 匹配"
+    }
+  },
+  {
+    "name": "错误输入保持旧值",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "origins": [
+          "https://print.example.org:8443",
+          "https://example.org"
+        ],
+        "rpId": "example.org"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "自定义 RP 生效",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "options": {
+          "publicKey": {
+            "challenge": "<challenge>",
+            "extensions": {},
+            "hints": [],
+            "rpId": "example.org",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        },
+        "requestId": "<uuid>"
+      },
+      "message": "ok"
+    }
+  }
+]

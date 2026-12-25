@@ -1,0 +1,363 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role) VALUES (1,'admin','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2','测试管理员','admin'), (2,'other','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2',NULL,'user')"
+    ]
+  },
+  {
+    "name": "未登录 list",
+    "client": "",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "未登录 1",
+    "client": "",
+    "method": "DELETE",
+    "path": "/api/user/passkey/1"
+  },
+  {
+    "name": "未登录 register/options",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options"
+  },
+  {
+    "name": "未登录 register/verify?requestId=a",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId=a"
+  },
+  {
+    "name": "无用户名",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options"
+  },
+  {
+    "name": "空白用户名",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {
+      "username": " "
+    }
+  },
+  {
+    "name": "未知用户",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {
+      "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "name": "用户名过长",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {
+      "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "name": "账号暂无凭据",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {
+      "username": " admin "
+    }
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "无凭据",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "注册无昵称",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options"
+  },
+  {
+    "name": "注册名称过长",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options",
+    "body": {
+      "nickname": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+    }
+  },
+  {
+    "name": "无昵称的用户",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options",
+    "body": {}
+  },
+  {
+    "name": "login无请求号",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "login空凭据",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify?requestId=a",
+    "body": {
+      "credential": "  "
+    }
+  },
+  {
+    "name": "login不存在的请求",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify?requestId=expired",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "login空请求体",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify?requestId=a"
+  },
+  {
+    "name": "register无请求号",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "register空凭据",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId=a",
+    "body": {
+      "credential": "  "
+    }
+  },
+  {
+    "name": "register不存在的请求",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId=expired",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "register空请求体",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId=a"
+  },
+  {
+    "name": "完成注册名称过长",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId=a",
+    "body": {
+      "credential": "{}",
+      "nickname": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+    }
+  },
+  {
+    "name": "准备两人的凭据和已删除凭据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user_passkey_credential (id,user_id,credential_id,public_key_cose,user_handle,nickname,attachment,transports,create_time,last_used_time,is_delete) VALUES (10,1,'AAECAwQFBgcICQoLDA0ODw','AQID','MQ','电脑','PLATFORM','internal,usb','2026-01-01 00:00:00','2026-01-02 01:00:00',0),(11,2,'MTIzNDU2Nzg5','AQID','Mg',NULL,NULL,NULL,'2026-01-01 00:00:00',NULL,0),(12,1,'CQgH','AQID','MQ','旧凭据',NULL,NULL,'2026-01-03 00:00:00',NULL,1)"
+    ]
+  },
+  {
+    "name": "仅列出本人的有效凭据并脱敏",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "恰好十二位不掩码",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "注册排除已有凭据",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options",
+    "body": {
+      "nickname": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+    }
+  },
+  {
+    "name": "指定用户名允许已有凭据",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {
+      "username": " admin "
+    }
+  },
+  {
+    "name": "非法编号",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/abc"
+  },
+  {
+    "name": "不存在",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/0"
+  },
+  {
+    "name": "已删除",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/12"
+  },
+  {
+    "name": "他人的凭据",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/11"
+  },
+  {
+    "name": "删除本人凭据",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/10"
+  },
+  {
+    "name": "重复删除",
+    "client": "admin",
+    "method": "DELETE",
+    "path": "/api/user/passkey/10"
+  },
+  {
+    "name": "他人的凭据仍在",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "删除后列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "name": "开始一次性登录",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/options",
+    "body": {}
+  },
+  {
+    "name": "登录无效响应",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify?requestId={requestId}",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "登录失败后不能重复使用请求",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/passkey/login/verify?requestId={requestId}",
+    "deviation": "Java 只在成功后删除挑战。Go 校验时原子取出，失败后也不能重放。",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40400,
+        "message": "Passkey 登录请求不存在或已过期",
+        "data": null
+      }
+    },
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "开始一次性注册",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/options",
+    "body": {}
+  },
+  {
+    "name": "他人不能使用注册挑战",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "注册无效响应",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "body": {
+      "credential": "{}"
+    }
+  },
+  {
+    "name": "注册失败后不能重复使用请求",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify?requestId={requestId}",
+    "deviation": "Java 只在成功后删除挑战。Go 校验时原子取出，失败后也不能重放。",
+    "expect": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40400,
+        "message": "Passkey 注册请求不存在或已过期",
+        "data": null
+      }
+    },
+    "body": {
+      "credential": "{}"
+    }
+  }
+]

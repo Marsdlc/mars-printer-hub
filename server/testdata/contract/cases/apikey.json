@@ -1,0 +1,288 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role) VALUES (1,'admin','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2','测试管理员','admin'), (2,'other','$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2',NULL,'user')"
+    ]
+  },
+  {
+    "name": "未登录 GET ",
+    "client": "",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "未登录 POST ",
+    "client": "",
+    "method": "POST",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "未登录 PUT ",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "未登录 PUT /enable",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/enable",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "未登录 PUT /disable",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "未登录 PUT /reset",
+    "client": "",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/reset",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录 other",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "不存在 GET ",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "不存在 PUT ",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "不存在 PUT /enable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/enable",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "不存在 PUT /disable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "不存在 PUT /reset",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/reset",
+    "body": {
+      "name": "test"
+    }
+  },
+  {
+    "name": "POST空白名称",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "  "
+    }
+  },
+  {
+    "name": "POST缺少名称",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/api-key/current",
+    "body": {}
+  },
+  {
+    "name": "POST没有请求体",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "PUT空白名称",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "  "
+    }
+  },
+  {
+    "name": "PUT缺少名称",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {}
+  },
+  {
+    "name": "PUT没有请求体",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "创建并裁剪名称",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "  测试  ",
+      "userId": 2
+    }
+  },
+  {
+    "name": "不返回密钥",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "重复创建",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "重复"
+    }
+  },
+  {
+    "name": "不读取他人的密钥",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "不能用 userId 修改他人",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "userId": 1,
+      "name": "尝试"
+    }
+  },
+  {
+    "name": "修改名称",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current",
+    "body": {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "切换 disable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable"
+  },
+  {
+    "name": "读取状态 disable",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "切换 disable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable"
+  },
+  {
+    "name": "读取状态 disable",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "切换 enable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/enable"
+  },
+  {
+    "name": "读取状态 enable",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "切换 enable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/enable"
+  },
+  {
+    "name": "读取状态 enable",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "切换 disable",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/disable"
+  },
+  {
+    "name": "读取状态 disable",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  },
+  {
+    "name": "切换 reset",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/api-key/current/reset"
+  },
+  {
+    "name": "读取状态 reset",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/api-key/current"
+  }
+]
