@@ -1,0 +1,776 @@
+[
+  {
+    "name": "健康检查",
+    "status": 200,
+    "contentType": "text/plain;charset=UTF-8",
+    "body": "ok"
+  },
+  {
+    "name": "未初始化",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": false,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "未登录访问",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录访问 SSE 类请求",
+    "status": 401
+  },
+  {
+    "name": "未登录访问不存在的接口",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "初始化：用户名太短",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户名长度必须在4-16位之间"
+    }
+  },
+  {
+    "name": "初始化：密码为空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "密码不能为空"
+    }
+  },
+  {
+    "name": "初始化管理员",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重复初始化",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "系统已初始化，无法重复创建管理员"
+    }
+  },
+  {
+    "name": "已初始化",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "当前用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": "Admin",
+        "phone": null,
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录后访问不存在的接口",
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "error": "Not Found",
+      "path": "/api/no-such-path",
+      "status": 404,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "方法不支持",
+    "status": 405,
+    "contentType": "application/json",
+    "body": {
+      "error": "Method Not Allowed",
+      "path": "/api/user/login",
+      "status": 405,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "未开放注册",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "当前未开放注册，请联系管理员"
+    }
+  },
+  {
+    "name": "登录：用户不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户不存在"
+    }
+  },
+  {
+    "name": "登录：密码错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "密码错误"
+    }
+  },
+  {
+    "name": "登录：缺少用户名",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户名不能为空"
+    }
+  },
+  {
+    "name": "登录：空白密码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "密码不能为空"
+    }
+  },
+  {
+    "name": "登录：JSON 不合法",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "登录：没有请求体",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "登录：忽略大小写",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "第二个会话可用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": "Admin",
+        "phone": null,
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "第一个会话仍可用",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": "Admin",
+        "phone": null,
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新资料",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": "https://example.com/a.png",
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": "a@example.com",
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": "小明",
+        "phone": "13800138000",
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新资料：邮箱错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "邮箱格式不正确"
+    }
+  },
+  {
+    "name": "更新资料：手机号错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "手机号格式不正确"
+    }
+  },
+  {
+    "name": "更新后当前用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": "https://example.com/a.png",
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": "a@example.com",
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": "小明",
+        "phone": "13800138000",
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "清空资料",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "CHINA",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": null,
+        "phone": null,
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换拓竹区域",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "bambuRegion": "OTHER"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换相同区域",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "bambuRegion": "OTHER"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "区域值不合法",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50000,
+      "data": null,
+      "message": "系统错误"
+    }
+  },
+  {
+    "name": "区域为空",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "拓竹区域不能为空"
+    }
+  },
+  {
+    "name": "用户列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "banReason": null,
+          "banTime": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "id": 1,
+          "isBanned": false,
+          "lastLoginTime": "<时间 毫秒 +00:00>",
+          "nickname": null,
+          "username": "Admin"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "退出第二个会话",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "删除 Authorization; Path=/",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "退出后不可用",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "其他会话不受影响",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "OTHER",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 1,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": "<时间 毫秒 +00:00>",
+        "nickname": null,
+        "phone": null,
+        "role": "admin",
+        "username": "Admin"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "开放注册",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "注册用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "avatar": null,
+        "bambuRegion": "OTHER",
+        "bambuTokenExpireTime": null,
+        "bambuUsername": null,
+        "banReason": null,
+        "banTime": null,
+        "createTime": "<时间 毫秒 +00:00>",
+        "email": null,
+        "id": 2,
+        "isBanned": false,
+        "isIntranet": true,
+        "lastLoginTime": null,
+        "nickname": "用户一",
+        "phone": null,
+        "role": "user",
+        "username": "user1"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "注册：重名（大小写不同）",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户名已存在"
+    }
+  },
+  {
+    "name": "注册：密码太长",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "密码长度必须在8-16位之间"
+    }
+  },
+  {
+    "name": "普通用户登录",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "普通用户访问管理接口",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "改密码：两次不一致",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/user/change-password",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "改密码：旧密码错误",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "旧密码错误"
+    }
+  },
+  {
+    "name": "改密码",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "删除 Authorization; Path=/",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "改密码后需重新登录",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "新密码登录",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "管理员重置密码",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "重置后被踢下线",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "重置不存在的用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "用户不存在"
+    }
+  },
+  {
+    "name": "重置后登录",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "封禁管理员",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "管理员账号不允许封禁"
+    }
+  },
+  {
+    "name": "封禁用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "封禁后不可用",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "封禁后不能登录",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40300,
+      "data": null,
+      "message": "账号已被封禁，无法登录"
+    }
+  },
+  {
+    "name": "封禁后列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "banReason": null,
+          "banTime": null,
+          "createTime": "<时间 毫秒 +00:00>",
+          "id": 1,
+          "isBanned": false,
+          "lastLoginTime": "<时间 毫秒 +00:00>",
+          "nickname": null,
+          "username": "Admin"
+        },
+        {
+          "banReason": "测试",
+          "banTime": "<时间 毫秒 +00:00>",
+          "createTime": "<时间 毫秒 +00:00>",
+          "id": 2,
+          "isBanned": true,
+          "lastLoginTime": "<时间 毫秒 +00:00>",
+          "nickname": "用户一",
+          "username": "user1"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解封用户",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "解封：缺少参数",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/user/admin/unban",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "解封后登录",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "请求头带令牌无效",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  }
+]

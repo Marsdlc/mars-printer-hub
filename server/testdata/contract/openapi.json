@@ -1,0 +1,8555 @@
+{
+ "components": {
+  "schemas": {
+   "AdminBanUserDTO": {
+    "properties": {
+     "reason": {
+      "maxLength": 255,
+      "minLength": 0,
+      "type": "string"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "userId"
+    ],
+    "type": "object"
+   },
+   "AdminResetPasswordDTO": {
+    "properties": {
+     "confirmPassword": {
+      "type": "string"
+     },
+     "newPassword": {
+      "maxLength": 16,
+      "minLength": 8,
+      "type": "string"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "confirmPassword",
+     "newPassword",
+     "userId"
+    ],
+    "type": "object"
+   },
+   "Airduct": {
+    "properties": {
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/AirductPart"
+      },
+      "type": "array"
+     },
+     "state": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "AirductPart": {
+    "properties": {
+     "id": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "state": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "AmsBindRequest": {
+    "properties": {
+     "amsId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "slotNo": {
+      "format": "int32",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "spoolId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "syncUpdateDevice": {
+      "type": "boolean"
+     },
+     "trayInfoIdx": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "amsId",
+     "slotNo",
+     "spoolId"
+    ],
+    "type": "object"
+   },
+   "AmsDetailMappingDTO": {
+    "properties": {
+     "ams": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "filamentId": {
+      "type": "string"
+     },
+     "filamentType": {
+      "type": "string"
+     },
+     "sourceColor": {
+      "type": "string"
+     },
+     "targetColor": {
+      "type": "string"
+     },
+     "targetFilamentType": {
+      "type": "string"
+     },
+     "weight": {
+      "format": "double",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "AmsEntityUpdateDTO": {
+    "properties": {
+     "amsId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "humidityEntityId": {
+      "type": "string"
+     },
+     "temperatureEntityId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "amsId"
+    ],
+    "type": "object"
+   },
+   "AmsInstance": {
+    "properties": {
+     "dry_setting": {
+      "$ref": "#/components/schemas/DrySetting"
+     },
+     "dry_time": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "humidity": {
+      "type": "string"
+     },
+     "humidity_raw": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "id": {
+      "type": "string"
+     },
+     "info": {
+      "type": "object"
+     },
+     "temp": {
+      "type": "string"
+     },
+     "tray": {
+      "items": {
+       "$ref": "#/components/schemas/AmsTray"
+      },
+      "type": "array"
+     },
+     "zone_info": {
+      "items": {
+       "$ref": "#/components/schemas/AmsZone"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "AmsSlotsVO": {
+    "properties": {
+     "amsId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "presence": {
+      "enum": [
+       "EMPTY",
+       "READING",
+       "LOADED",
+       "UNKNOWN"
+      ],
+      "type": "string"
+     },
+     "slotNo": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "spool": {
+      "$ref": "#/components/schemas/SpoolVO"
+     },
+     "spoolId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "trayColor": {
+      "type": "string"
+     },
+     "trayInfoIdx": {
+      "type": "string"
+     },
+     "trayType": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "AmsStatus": {
+    "properties": {
+     "ams": {
+      "items": {
+       "$ref": "#/components/schemas/AmsInstance"
+      },
+      "type": "array"
+     },
+     "power_on_flag": {
+      "type": "boolean"
+     },
+     "tray_exist_bits": {
+      "type": "string"
+     },
+     "tray_now": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "tray_tar": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "AmsTray": {
+    "properties": {
+     "exists": {
+      "type": "boolean"
+     },
+     "id": {
+      "type": "string"
+     },
+     "nozzle_temp_max": {
+      "type": "string"
+     },
+     "nozzle_temp_min": {
+      "type": "string"
+     },
+     "remain": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "state": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "tray_color": {
+      "type": "string"
+     },
+     "tray_info_idx": {
+      "type": "string"
+     },
+     "tray_type": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "AmsVO": {
+    "properties": {
+     "amsModel": {
+      "type": "string"
+     },
+     "amsName": {
+      "type": "string"
+     },
+     "amsNo": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "drySetting": {
+      "$ref": "#/components/schemas/DrySetting"
+     },
+     "dryTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "humidity": {
+      "type": "string"
+     },
+     "humidityEntityId": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "slots": {
+      "items": {
+       "$ref": "#/components/schemas/AmsSlotsVO"
+      },
+      "type": "array"
+     },
+     "temperature": {
+      "type": "string"
+     },
+     "temperatureEntityId": {
+      "type": "string"
+     },
+     "trayNow": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/AmsZone"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "AmsZone": {
+    "properties": {
+     "drySetting": {
+      "$ref": "#/components/schemas/DrySetting"
+     },
+     "dryTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "humidityRaw": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "temp": {
+      "type": "string"
+     },
+     "zoneId": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "zoneSlots": {
+      "items": {
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "BambuDeviceDTO": {
+    "properties": {
+     "dev_access_code": {
+      "type": "string"
+     },
+     "dev_id": {
+      "type": "string"
+     },
+     "dev_model_name": {
+      "type": "string"
+     },
+     "dev_product_name": {
+      "type": "string"
+     },
+     "dev_structure": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "nozzle_diameter": {
+      "format": "double",
+      "type": "number"
+     },
+     "online": {
+      "type": "boolean"
+     },
+     "print_status": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BambuLoginDTO": {
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "type": "object"
+   },
+   "BambuLoginWithCodeDTO": {
+    "properties": {
+     "account": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "account",
+     "code"
+    ],
+    "type": "object"
+   },
+   "BambuMqttMessage": {
+    "properties": {
+     "ams": {
+      "$ref": "#/components/schemas/AmsStatus"
+     },
+     "auxFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "bed_temper": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "big_fan1_speed": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "big_fan2_speed": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "chamberFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "coolingFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "cooling_fan_speed": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "device": {
+      "$ref": "#/components/schemas/DeviceStatus"
+     },
+     "empty": {
+      "type": "boolean"
+     },
+     "gcode_state": {
+      "type": "string"
+     },
+     "hms": {
+      "items": {
+       "$ref": "#/components/schemas/HmsError"
+      },
+      "type": "array"
+     },
+     "ipcam": {
+      "$ref": "#/components/schemas/IpcamInfo"
+     },
+     "layer_num": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "lights_report": {
+      "items": {
+       "$ref": "#/components/schemas/LightInfo"
+      },
+      "type": "array"
+     },
+     "mc_percent": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "mc_remaining_time": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "net": {
+      "$ref": "#/components/schemas/NetworkInfo"
+     },
+     "nozzle_target_temper": {
+      "format": "double",
+      "type": "number"
+     },
+     "nozzle_temper": {
+      "format": "double",
+      "type": "number"
+     },
+     "secondaryAuxFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "total_layer_num": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "versionInfo": {
+      "$ref": "#/components/schemas/BambuVersionInfo"
+     },
+     "vir_slot": {
+      "items": {
+       "$ref": "#/components/schemas/AmsTray"
+      },
+      "type": "array"
+     },
+     "vt_tray": {
+      "$ref": "#/components/schemas/AmsTray"
+     }
+    },
+    "type": "object"
+   },
+   "BambuSmsSendDTO": {
+    "properties": {
+     "account": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BambuTaskDTO": {
+    "description": "任务信息",
+    "properties": {
+     "amsDetailMapping": {
+      "items": {
+       "$ref": "#/components/schemas/AmsDetailMappingDTO"
+      },
+      "type": "array"
+     },
+     "bedType": {
+      "type": "string"
+     },
+     "costTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "cover": {
+      "type": "string"
+     },
+     "designId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "designTitle": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string"
+     },
+     "deviceModel": {
+      "type": "string"
+     },
+     "deviceName": {
+      "type": "string"
+     },
+     "endTime": {
+      "type": "string"
+     },
+     "feedbackStatus": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "instanceId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "isPrintable": {
+      "type": "boolean"
+     },
+     "isPublicProfile": {
+      "type": "boolean"
+     },
+     "length": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "modelId": {
+      "type": "string"
+     },
+     "plateIndex": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "plateName": {
+      "type": "string"
+     },
+     "profileId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "startTime": {
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "weight": {
+      "format": "double",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "BambuTaskListResponseDTO": {
+    "properties": {
+     "hits": {
+      "items": {
+       "$ref": "#/components/schemas/BambuTaskDTO"
+      },
+      "type": "array"
+     },
+     "total": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "BambuVersionInfo": {
+    "properties": {
+     "modules": {
+      "items": {
+       "$ref": "#/components/schemas/Module"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseAmsStatus": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/AmsStatus"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseBambuDeviceDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/BambuDeviceDTO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseBambuTaskDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/BambuTaskDTO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseBambuTaskListResponseDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/BambuTaskListResponseDTO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseBoolean": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "type": "boolean"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseDatabaseInfoVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/DatabaseInfoVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseDeviceCompleteVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/DeviceCompleteVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseDeviceStatusCache": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/DeviceStatusCache"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseDeviceStreamVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/DeviceStreamVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseDouble": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "format": "double",
+      "type": "number"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseHomeAssistantConfigVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/HomeAssistantConfigVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseHomeAssistantEntityStateVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/HomeAssistantEntityStateVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseHomeVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/HomeVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseIPageOrderVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/IPageOrderVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseIPageSpoolUsedRecordVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/IPageSpoolUsedRecordVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseIPageSpoolVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/IPageSpoolVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListBambuDeviceDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/BambuDeviceDTO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListConfigItemVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/ConfigItemVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListDeviceSimpleVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/DeviceSimpleVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListNotificationConfigDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationConfigDTO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListOrderQuoteDraftDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/OrderQuoteDraftDTO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListOrderVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/OrderVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListSpoolUsedRecordVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolUsedRecordVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListSpoolUsedSnapshots": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolUsedSnapshots"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListSpoolVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListUserListItemVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/UserListItemVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseListUserPasskeyCredentialVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/UserPasskeyCredentialVO"
+      },
+      "type": "array"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseMapStringObject": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "additionalProperties": {
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseMapStringString": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseNotificationResult": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/NotificationResult"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseObjectStorageConfigVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/ObjectStorageConfigVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseOpenDeviceInfoVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/OpenDeviceInfoVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseOpenRegistrationConfigVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/OpenRegistrationConfigVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseOrderSummaryDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/OrderSummaryDTO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseOrderVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/OrderVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePagePrinterVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PagePrinterVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePasskeyAssertionStartVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PasskeyAssertionStartVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePasskeyConfigVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PasskeyConfigVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePasskeyRegisterResultVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PasskeyRegisterResultVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePasskeyRegistrationStartVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PasskeyRegistrationStartVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePrinterVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PrinterVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponsePublicAccessUrlVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/PublicAccessUrlVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseSpoolQueryOptionsVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/SpoolQueryOptionsVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseSpoolSummaryVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/SpoolSummaryVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseSpoolUsedRecordVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/SpoolUsedRecordVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseSpoolVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/SpoolVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseString": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseUserApiKeyCreateVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/UserApiKeyCreateVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseUserApiKeyVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/UserApiKeyVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseUserBambuRegionVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/UserBambuRegionVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseUserConfigDTO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/UserConfigDTO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BaseResponseUserVO": {
+    "properties": {
+     "code": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "data": {
+      "$ref": "#/components/schemas/UserVO"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "ConfigItemVO": {
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "key": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Consumable": {
+    "properties": {
+     "material": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "price": {
+      "format": "double",
+      "type": "number"
+     },
+     "weight": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "Ctc": {
+    "properties": {
+     "info": {
+      "$ref": "#/components/schemas/CtcInfo"
+     },
+     "state": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "CtcInfo": {
+    "properties": {
+     "temp": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "DailyInboundStats": {
+    "properties": {
+     "amount": {
+      "type": "number"
+     },
+     "count": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "date": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DatabaseInfoVO": {
+    "properties": {
+     "backupDownloadSupported": {
+      "type": "boolean"
+     },
+     "type": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DeviceCompleteVO": {
+    "properties": {
+     "activeNozzle": {
+      "type": "string"
+     },
+     "amsList": {
+      "items": {
+       "$ref": "#/components/schemas/AmsVO"
+      },
+      "type": "array"
+     },
+     "bedTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "chamberLight": {
+      "type": "string"
+     },
+     "chamberLight2": {
+      "type": "string"
+     },
+     "chamberTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "deviceWritesSupported": {
+      "type": "boolean"
+     },
+     "fans": {
+      "$ref": "#/components/schemas/FanStatusVO"
+     },
+     "hmsErrors": {
+      "items": {
+       "$ref": "#/components/schemas/HmsErrorVO"
+      },
+      "type": "array"
+     },
+     "lastUpdateTime": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "layerNum": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "leftNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "leftTargetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "mqttConnectStatus": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "nozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "power": {
+      "$ref": "#/components/schemas/HomeAssistantEntityStateVO"
+     },
+     "rightNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "rightTargetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "status": {
+      "$ref": "#/components/schemas/PrinterStatusVO"
+     },
+     "targetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "totalLayerNum": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "workLight": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DeviceSimpleVO": {
+    "properties": {
+     "deviceId": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "sort": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "DeviceStatus": {
+    "properties": {
+     "airduct": {
+      "$ref": "#/components/schemas/Airduct"
+     },
+     "ctc": {
+      "$ref": "#/components/schemas/Ctc"
+     },
+     "extruder": {
+      "$ref": "#/components/schemas/Extruder"
+     }
+    },
+    "type": "object"
+   },
+   "DeviceStatusCache": {
+    "properties": {
+     "deviceId": {
+      "type": "string"
+     },
+     "message": {
+      "$ref": "#/components/schemas/BambuMqttMessage"
+     },
+     "timestamp": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DeviceStreamVO": {
+    "properties": {
+     "fps": {
+      "format": "double",
+      "type": "number"
+     },
+     "latencyHint": {
+      "type": "string"
+     },
+     "liveviewCamera": {
+      "type": "string"
+     },
+     "liveviewCameras": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "streamType": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DrySetting": {
+    "properties": {
+     "dryDuration": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "dryFilament": {
+      "type": "string"
+     },
+     "dryTemperature": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "Extruder": {
+    "properties": {
+     "info": {
+      "items": {
+       "$ref": "#/components/schemas/ExtruderInfo"
+      },
+      "type": "array"
+     },
+     "state": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "ExtruderInfo": {
+    "properties": {
+     "id": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "snow": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "temp": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "FanStatusVO": {
+    "properties": {
+     "auxFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "chamberFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "coolingFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "secondaryAuxFanSpeedPercentage": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "FinalQuote": {
+    "properties": {
+     "design": {
+      "format": "double",
+      "type": "number"
+     },
+     "logistics": {
+      "format": "double",
+      "type": "number"
+     },
+     "other": {
+      "format": "double",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "HmsError": {
+    "properties": {
+     "attr": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "code": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "HmsErrorVO": {
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "module": {
+      "type": "string"
+     },
+     "severity": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "HomeAssistantConfigSaveDTO": {
+    "properties": {
+     "apiKey": {
+      "type": "string"
+     },
+     "baseUrl": {
+      "type": "string"
+     },
+     "scaleEntityId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "baseUrl"
+    ],
+    "type": "object"
+   },
+   "HomeAssistantConfigVO": {
+    "properties": {
+     "apiKey": {
+      "type": "string"
+     },
+     "baseUrl": {
+      "type": "string"
+     },
+     "scaleEntityId": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "HomeAssistantEntityStateVO": {
+    "properties": {
+     "entityId": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "unit": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "HomeVO": {
+    "properties": {
+     "last10UsedRecords": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolUsedRecordHomeSummaryVO"
+      },
+      "type": "array"
+     },
+     "lowStock": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolHomeSummaryVO"
+      },
+      "type": "array"
+     },
+     "printers": {
+      "items": {
+       "$ref": "#/components/schemas/PrinterHomeSummaryVO"
+      },
+      "type": "array"
+     },
+     "recentlyAdded": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolHomeSummaryVO"
+      },
+      "type": "array"
+     },
+     "successfulPrints": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "totalUsedSpoolsWeight": {
+      "type": "number"
+     },
+     "weeklyUsedTime": {
+      "format": "double",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "IPageOrderVO": {
+    "properties": {
+     "current": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "pages": {
+      "deprecated": true,
+      "format": "int64",
+      "type": "integer"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/OrderVO"
+      },
+      "type": "array"
+     },
+     "size": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "total": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "IPageSpoolUsedRecordVO": {
+    "properties": {
+     "current": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "pages": {
+      "deprecated": true,
+      "format": "int64",
+      "type": "integer"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolUsedRecordVO"
+      },
+      "type": "array"
+     },
+     "size": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "total": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "IPageSpoolVO": {
+    "properties": {
+     "current": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "pages": {
+      "deprecated": true,
+      "format": "int64",
+      "type": "integer"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/SpoolVO"
+      },
+      "type": "array"
+     },
+     "size": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "total": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "IpcamInfo": {
+    "properties": {
+     "current_liveview": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "rtsp_url": {
+      "type": "string"
+     },
+     "support_liveview_cams": {
+      "items": {
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "JsonNode": {
+    "type": "object"
+   },
+   "LightInfo": {
+    "properties": {
+     "mode": {
+      "type": "string"
+     },
+     "node": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Module": {
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "productName": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "NetworkInfo": {
+    "properties": {
+     "conf": {
+      "type": "object"
+     },
+     "info": {
+      "items": {
+       "$ref": "#/components/schemas/NetworkInterface"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "NetworkInterface": {
+    "properties": {
+     "ip": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "mask": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "NotificationConfigDTO": {
+    "properties": {
+     "channel": {
+      "type": "string"
+     },
+     "config": {
+      "type": "object"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "sort": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "NotificationResult": {
+    "properties": {
+     "channel": {
+      "type": "string"
+     },
+     "errorMessage": {
+      "type": "string"
+     },
+     "messageId": {
+      "type": "string"
+     },
+     "responseData": {
+      "type": "object"
+     },
+     "sendTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "success": {
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "ObjectStorageConfigSaveDTO": {
+    "properties": {
+     "accessKey": {
+      "type": "string"
+     },
+     "accountId": {
+      "type": "string"
+     },
+     "bucket": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "endpoint": {
+      "type": "string"
+     },
+     "provider": {
+      "enum": [
+       "COS",
+       "R2",
+       "RUSTFS"
+      ],
+      "type": "string"
+     },
+     "publicUrl": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "secretKey": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "enabled"
+    ],
+    "type": "object"
+   },
+   "ObjectStorageConfigVO": {
+    "properties": {
+     "accountId": {
+      "type": "string"
+     },
+     "bucket": {
+      "type": "string"
+     },
+     "credentialsConfigured": {
+      "type": "boolean"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "endpoint": {
+      "type": "string"
+     },
+     "loadFailed": {
+      "type": "boolean"
+     },
+     "provider": {
+      "type": "string"
+     },
+     "publicUrl": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "OpenDeviceInfoVO": {
+    "properties": {
+     "activeNozzle": {
+      "type": "string"
+     },
+     "bedTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "chamberLight": {
+      "type": "string"
+     },
+     "chamberLight2": {
+      "type": "string"
+     },
+     "chamberTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "deviceId": {
+      "type": "string"
+     },
+     "fans": {
+      "$ref": "#/components/schemas/FanStatusVO"
+     },
+     "hmsErrors": {
+      "items": {
+       "$ref": "#/components/schemas/HmsErrorVO"
+      },
+      "type": "array"
+     },
+     "layerNum": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "leftNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "leftTargetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "nozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "printProgress": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "printStatus": {
+      "type": "string"
+     },
+     "remainingTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "rightNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "rightTargetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "targetNozzleTemp": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "taskImage": {
+      "type": "string"
+     },
+     "totalLayerNum": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "trayType": {
+      "type": "string"
+     },
+     "workLight": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "OpenRegistrationConfigSaveDTO": {
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "enabled"
+    ],
+    "type": "object"
+   },
+   "OpenRegistrationConfigVO": {
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "OrderAssetsUpdateDTO": {
+    "properties": {
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "images": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "models": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "OrderBindRecordsDTO": {
+    "properties": {
+     "orderId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "recordIds": {
+      "items": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "OrderCreateDTO": {
+    "properties": {
+     "customerName": {
+      "type": "string"
+     },
+     "customerSource": {
+      "type": "string"
+     },
+     "designCost": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "electricityCost": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "laborCost": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "logisticsCost": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "orderName": {
+      "type": "string"
+     },
+     "otherCost": {
+      "minimum": 0,
+      "type": "number"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "totalIncome": {
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "customerName",
+     "orderName",
+     "totalIncome"
+    ],
+    "type": "object"
+   },
+   "OrderItem": {
+    "properties": {
+     "asc": {
+      "type": "boolean"
+     },
+     "column": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "OrderOtherCostUpdateDTO": {
+    "properties": {
+     "designCost": {
+      "type": "number"
+     },
+     "electricityCost": {
+      "type": "number"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "laborCost": {
+      "type": "number"
+     },
+     "logisticsCost": {
+      "type": "number"
+     },
+     "otherCost": {
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "OrderQuantityAdjustDTO": {
+    "properties": {
+     "operation": {
+      "enum": [
+       "INBOUND",
+       "OUTBOUND"
+      ],
+      "type": "string"
+     },
+     "orderId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "quantity": {
+      "format": "int32",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "unitPrice": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "operation",
+     "orderId",
+     "quantity"
+    ],
+    "type": "object"
+   },
+   "OrderQuoteDraftDTO": {
+    "properties": {
+     "consumables": {
+      "items": {
+       "$ref": "#/components/schemas/Consumable"
+      },
+      "type": "array"
+     },
+     "customerName": {
+      "type": "string"
+     },
+     "electricityPrice": {
+      "format": "double",
+      "type": "number"
+     },
+     "finalQuote": {
+      "$ref": "#/components/schemas/FinalQuote"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "laborHourlyRate": {
+      "format": "double",
+      "type": "number"
+     },
+     "orderName": {
+      "type": "string"
+     },
+     "power": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "printDuration": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "timestamp": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "totalIncome": {
+      "format": "double",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "OrderStatusUpdateDTO": {
+    "properties": {
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "OrderSummaryDTO": {
+    "properties": {
+     "totalCost": {
+      "type": "number"
+     },
+     "totalIncome": {
+      "type": "number"
+     },
+     "totalProfit": {
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "OrderUnbindRecordDTO": {
+    "properties": {
+     "orderId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "recordId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "OrderUpdateDTO": {
+    "properties": {
+     "customerName": {
+      "type": "string"
+     },
+     "customerSource": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "orderName": {
+      "type": "string"
+     },
+     "otherCost": {
+      "type": "number"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "totalIncome": {
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "OrderVO": {
+    "properties": {
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "customerName": {
+      "type": "string"
+     },
+     "customerSource": {
+      "type": "string"
+     },
+     "designCost": {
+      "type": "number"
+     },
+     "electricityCost": {
+      "type": "number"
+     },
+     "endTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "images": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "laborCost": {
+      "type": "number"
+     },
+     "logisticsCost": {
+      "type": "number"
+     },
+     "materialCost": {
+      "type": "number"
+     },
+     "models": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "orderName": {
+      "type": "string"
+     },
+     "otherCost": {
+      "type": "number"
+     },
+     "profit": {
+      "type": "number"
+     },
+     "quantity": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "startTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "totalIncome": {
+      "type": "number"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "PagePrinterVO": {
+    "properties": {
+     "countId": {
+      "type": "string",
+      "writeOnly": true
+     },
+     "current": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "maxLimit": {
+      "format": "int64",
+      "type": "integer",
+      "writeOnly": true
+     },
+     "optimizeCountSql": {
+      "$ref": "#/components/schemas/PagePrinterVO"
+     },
+     "optimizeJoinOfCountSql": {
+      "type": "boolean",
+      "writeOnly": true
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/OrderItem"
+      },
+      "type": "array",
+      "writeOnly": true
+     },
+     "pages": {
+      "deprecated": true,
+      "format": "int64",
+      "type": "integer"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/PrinterVO"
+      },
+      "type": "array"
+     },
+     "searchCount": {
+      "$ref": "#/components/schemas/PagePrinterVO"
+     },
+     "size": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "total": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "PasskeyAssertionStartVO": {
+    "properties": {
+     "options": {
+      "$ref": "#/components/schemas/JsonNode"
+     },
+     "requestId": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PasskeyConfigSaveDTO": {
+    "properties": {
+     "origins": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "rpId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "origins",
+     "rpId"
+    ],
+    "type": "object"
+   },
+   "PasskeyConfigVO": {
+    "properties": {
+     "origins": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+     },
+     "rpId": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PasskeyRegisterResultVO": {
+    "properties": {
+     "credentialId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "nickname": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PasskeyRegistrationStartVO": {
+    "properties": {
+     "options": {
+      "$ref": "#/components/schemas/JsonNode"
+     },
+     "requestId": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PriceRangeDistribution": {
+    "properties": {
+     "count": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "maxPrice": {
+      "type": "number"
+     },
+     "minPrice": {
+      "type": "number"
+     },
+     "priceRange": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PrinterChamberTempEntityUpdateDTO": {
+    "properties": {
+     "chamberTempEntityId": {
+      "type": "string"
+     },
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterCustomCameraRtspUrlUpdateDTO": {
+    "properties": {
+     "customCameraRtspUrl": {
+      "type": "string"
+     },
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterHomeSummaryVO": {
+    "properties": {
+     "deviceId": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "mcPercent": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "remainingTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "sort": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PrinterLocationUpdateDTO": {
+    "properties": {
+     "location": {
+      "type": "string"
+     },
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterPowerEntityUpdateDTO": {
+    "properties": {
+     "powerEntityId": {
+      "type": "string"
+     },
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterRefreshDTO": {
+    "properties": {
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterSortUpdateDTO": {
+    "properties": {
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "sort": {
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "PrinterStatusVO": {
+    "properties": {
+     "deviceId": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "printProgress": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "printStatus": {
+      "type": "string"
+     },
+     "remainingTime": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "taskImage": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PrinterUnbindDTO": {
+    "properties": {
+     "printerId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "printerId"
+    ],
+    "type": "object"
+   },
+   "PrinterVO": {
+    "properties": {
+     "accessCode": {
+      "type": "string"
+     },
+     "chamberTempEntityId": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "customCameraRtspUrl": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "ipAddress": {
+      "type": "string"
+     },
+     "location": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "powerEntityId": {
+      "type": "string"
+     },
+     "updateTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "PublicAccessUrlSaveDTO": {
+    "properties": {
+     "publicAccessUrl": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PublicAccessUrlVO": {
+    "properties": {
+     "publicAccessUrl": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolCheckDTO": {
+    "description": "耗材校准DTO",
+    "properties": {
+     "spoolId": {
+      "description": "耗材ID",
+      "format": "int64",
+      "type": "integer"
+     },
+     "usedWeight": {
+      "description": "使用重量(克)",
+      "type": "number"
+     }
+    },
+    "required": [
+     "spoolId",
+     "usedWeight"
+    ],
+    "type": "object"
+   },
+   "SpoolCreateDTO": {
+    "properties": {
+     "appearance": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "materialType": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "netWeight": {
+      "type": "number"
+     },
+     "num": {
+      "format": "int32",
+      "maximum": 10,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "price": {
+      "type": "number"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "spoolWeight": {
+      "type": "number"
+     },
+     "usedWeight": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "materialType",
+     "name",
+     "netWeight",
+     "num",
+     "spoolWeight"
+    ],
+    "type": "object"
+   },
+   "SpoolHomeSummaryVO": {
+    "properties": {
+     "appearance": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "materialType": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "remainingPercentage": {
+      "type": "number"
+     },
+     "remainingWeight": {
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolQueryOptionsVO": {
+    "properties": {
+     "appearance": {
+      "items": {
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "brand": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "materialTypes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolSummaryVO": {
+    "properties": {
+     "appearanceDistribution": {
+      "additionalProperties": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "brandDistribution": {
+      "additionalProperties": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "colorDistribution": {
+      "additionalProperties": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "materialTypeDistribution": {
+      "additionalProperties": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "priceRangeDistribution": {
+      "items": {
+       "$ref": "#/components/schemas/PriceRangeDistribution"
+      },
+      "type": "array"
+     },
+     "recent30DaysInboundStats": {
+      "items": {
+       "$ref": "#/components/schemas/DailyInboundStats"
+      },
+      "type": "array"
+     },
+     "totalCost": {
+      "type": "number"
+     },
+     "totalCount": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "totalDepreciationCost": {
+      "type": "number"
+     },
+     "totalElectricityCost": {
+      "type": "number"
+     },
+     "totalNetWeight": {
+      "type": "number"
+     },
+     "totalPrice": {
+      "type": "number"
+     },
+     "totalRemainingWeight": {
+      "type": "number"
+     },
+     "totalUsedWeight": {
+      "type": "number"
+     },
+     "usageStatusDistribution": {
+      "$ref": "#/components/schemas/UsageStatusDistribution"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolUpdateDTO": {
+    "properties": {
+     "appearance": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "firstUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "lastUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "materialType": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "netWeight": {
+      "type": "number"
+     },
+     "price": {
+      "type": "number"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "spoolWeight": {
+      "type": "number"
+     },
+     "usedWeight": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "SpoolUseDTO": {
+    "description": "耗材使用DTO",
+    "properties": {
+     "spoolId": {
+      "description": "耗材ID",
+      "format": "int64",
+      "type": "integer"
+     },
+     "usedWeight": {
+      "description": "使用重量(克)",
+      "type": "number"
+     }
+    },
+    "required": [
+     "spoolId",
+     "usedWeight"
+    ],
+    "type": "object"
+   },
+   "SpoolUsedRecordHomeSummaryVO": {
+    "properties": {
+     "actualWeight": {
+      "type": "number"
+     },
+     "cost": {
+      "type": "number"
+     },
+     "coverUrl": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "depreciationCost": {
+      "type": "number"
+     },
+     "electricityCost": {
+      "type": "number"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "spoolId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "spoolName": {
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "statusText": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolUsedRecordVO": {
+    "properties": {
+     "actualWeight": {
+      "type": "number"
+     },
+     "cost": {
+      "type": "number"
+     },
+     "coverUrl": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "depreciationCost": {
+      "type": "number"
+     },
+     "deviceName": {
+      "type": "string"
+     },
+     "electricityCost": {
+      "type": "number"
+     },
+     "endTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "orderId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "printProgress": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "spoolId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "spoolVO": {
+      "$ref": "#/components/schemas/SpoolVO"
+     },
+     "startTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "statusText": {
+      "type": "string"
+     },
+     "taskId": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "taskWeight": {
+      "type": "number"
+     },
+     "title": {
+      "type": "string"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolUsedSnapshots": {
+    "properties": {
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "imageUrl": {
+      "type": "string"
+     },
+     "percent": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "recordId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "SpoolVO": {
+    "properties": {
+     "appearance": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "firstUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "lastUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "materialType": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "netWeight": {
+      "type": "number"
+     },
+     "price": {
+      "type": "number"
+     },
+     "remainingPercentage": {
+      "type": "number"
+     },
+     "remainingWeight": {
+      "type": "number"
+     },
+     "remark": {
+      "type": "string"
+     },
+     "spoolWeight": {
+      "type": "number"
+     },
+     "updateTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "usedWeight": {
+      "type": "number"
+     },
+     "userId": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "SseEmitter": {
+    "properties": {
+     "timeout": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "StreamingResponseBody": {
+    "type": "object"
+   },
+   "UsageStatusDistribution": {
+    "properties": {
+     "finished": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "inUse": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "unused": {
+      "format": "int64",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "UserApiKeyCreateDTO": {
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "UserApiKeyCreateVO": {
+    "properties": {
+     "apiKey": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "keyPrefix": {
+      "type": "string"
+     },
+     "lastUsedIp": {
+      "type": "string"
+     },
+     "lastUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "updateTime": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserApiKeyUpdateDTO": {
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "UserApiKeyVO": {
+    "properties": {
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "keyPrefix": {
+      "type": "string"
+     },
+     "lastUsedIp": {
+      "type": "string"
+     },
+     "lastUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "format": "int32",
+      "type": "integer"
+     },
+     "updateTime": {
+      "format": "date-time",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserBambuRegionUpdateDTO": {
+    "properties": {
+     "bambuRegion": {
+      "enum": [
+       "CHINA",
+       "OTHER"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "bambuRegion"
+    ],
+    "type": "object"
+   },
+   "UserBambuRegionVO": {
+    "properties": {
+     "bambuRegion": {
+      "enum": [
+       "CHINA",
+       "OTHER"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserChangePasswordDTO": {
+    "properties": {
+     "confirmPassword": {
+      "type": "string"
+     },
+     "newPassword": {
+      "maxLength": 16,
+      "minLength": 8,
+      "type": "string"
+     },
+     "oldPassword": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "confirmPassword",
+     "newPassword",
+     "oldPassword"
+    ],
+    "type": "object"
+   },
+   "UserConfigDTO": {
+    "properties": {
+     "cornerStyle": {
+      "type": "string"
+     },
+     "depreciationPerHour": {
+      "type": "number"
+     },
+     "desktopLayout": {
+      "type": "string"
+     },
+     "desktopTheme": {
+      "type": "string"
+     },
+     "electricityPricePerKwh": {
+      "type": "number"
+     },
+     "font": {
+      "type": "string"
+     },
+     "laborCostPerHour": {
+      "type": "number"
+     },
+     "mobileBackgroundUrl": {
+      "type": "string"
+     },
+     "mobileTheme": {
+      "type": "string"
+     },
+     "orderDefaultStatus": {
+      "type": "string"
+     },
+     "pageSize": {
+      "format": "int64",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "powerWatt": {
+      "type": "number"
+     },
+     "spoolDefaultStatus": {
+      "type": "string"
+     },
+     "spoolRecordDefaultStatus": {
+      "type": "string"
+     },
+     "webBackgroundUrl": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserListItemVO": {
+    "properties": {
+     "banReason": {
+      "type": "string"
+     },
+     "banTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "isBanned": {
+      "type": "boolean"
+     },
+     "lastLoginTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "nickname": {
+      "type": "string"
+     },
+     "username": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserLoginDTO": {
+    "properties": {
+     "password": {
+      "type": "string"
+     },
+     "username": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "password",
+     "username"
+    ],
+    "type": "object"
+   },
+   "UserPasskeyCredentialVO": {
+    "properties": {
+     "attachment": {
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "credentialId": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "lastUsedTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "nickname": {
+      "type": "string"
+     },
+     "transports": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserPasskeyLoginFinishDTO": {
+    "properties": {
+     "credential": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "credential"
+    ],
+    "type": "object"
+   },
+   "UserPasskeyLoginStartDTO": {
+    "properties": {
+     "username": {
+      "maxLength": 50,
+      "minLength": 0,
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserPasskeyRegisterFinishDTO": {
+    "properties": {
+     "credential": {
+      "type": "string"
+     },
+     "nickname": {
+      "maxLength": 100,
+      "minLength": 0,
+      "type": "string"
+     }
+    },
+    "required": [
+     "credential"
+    ],
+    "type": "object"
+   },
+   "UserPasskeyRegisterStartDTO": {
+    "properties": {
+     "nickname": {
+      "maxLength": 100,
+      "minLength": 0,
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserRegisterDTO": {
+    "properties": {
+     "bambuRegion": {
+      "enum": [
+       "CHINA",
+       "OTHER"
+      ],
+      "type": "string"
+     },
+     "nickname": {
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 16,
+      "minLength": 8,
+      "type": "string"
+     },
+     "username": {
+      "maxLength": 16,
+      "minLength": 4,
+      "type": "string"
+     }
+    },
+    "required": [
+     "password",
+     "username"
+    ],
+    "type": "object"
+   },
+   "UserUpdateDTO": {
+    "properties": {
+     "avatar": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "nickname": {
+      "type": "string"
+     },
+     "phone": {
+      "pattern": "^$|^1[3-9]\\d{9}$",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "UserVO": {
+    "properties": {
+     "avatar": {
+      "type": "string"
+     },
+     "bambuRegion": {
+      "enum": [
+       "CHINA",
+       "OTHER"
+      ],
+      "type": "string"
+     },
+     "bambuTokenExpireTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "bambuUsername": {
+      "type": "string"
+     },
+     "banReason": {
+      "type": "string"
+     },
+     "banTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "createTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "id": {
+      "format": "int64",
+      "type": "integer"
+     },
+     "isBanned": {
+      "type": "boolean"
+     },
+     "isIntranet": {
+      "type": "boolean"
+     },
+     "lastLoginTime": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "nickname": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "username": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "OpenAPI definition",
+  "version": "v0"
+ },
+ "openapi": "3.0.1",
+ "paths": {
+  "/api/bambu/auth/status": {
+   "get": {
+    "description": "获取当前用户的登录状态",
+    "operationId": "getAuthStatus",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取登录状态",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/bambu/devices/list": {
+   "get": {
+    "description": "获取当前用户的所有拓竹打印机设备",
+    "operationId": "getDevices",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListBambuDeviceDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备列表",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/online": {
+   "get": {
+    "description": "获取当前在线的拓竹打印机设备",
+    "operationId": "getOnlineDevices",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListBambuDeviceDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取在线设备",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/printing": {
+   "get": {
+    "description": "获取正在打印的拓竹打印机设备",
+    "operationId": "getPrintingDevices",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListBambuDeviceDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取打印中设备",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}": {
+   "get": {
+    "description": "根据设备ID获取特定设备的详细信息",
+    "operationId": "getDevice",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBambuDeviceDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备详情",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/access-code": {
+   "get": {
+    "description": "根据设备ID获取设备的访问码，用于本地MQTT连接",
+    "operationId": "getDeviceAccessCode",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备访问码",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/ams/status": {
+   "get": {
+    "description": "获取指定设备的AMS状态信息",
+    "operationId": "getAmsStatus",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseAmsStatus"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取AMS状态",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/cache": {
+   "delete": {
+    "description": "清除指定设备的缓存数据",
+    "operationId": "clearDeviceCache",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "清除设备缓存",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/online": {
+   "get": {
+    "description": "检查指定设备是否在线",
+    "operationId": "isDeviceOnline",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "检查设备在线状态",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/print/progress": {
+   "get": {
+    "description": "获取指定设备的打印进度信息",
+    "operationId": "getPrintProgress",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取打印进度",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/print/status": {
+   "get": {
+    "description": "获取指定设备的详细打印状态",
+    "operationId": "getPrintStatus",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取打印状态详情",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/status": {
+   "get": {
+    "description": "获取指定设备的当前状态信息",
+    "operationId": "getDeviceStatus",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDeviceStatusCache"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备当前状态",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/devices/{deviceId}/status/latest": {
+   "get": {
+    "description": "获取指定设备的最新状态信息",
+    "operationId": "getLatestDeviceStatus",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDeviceStatusCache"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备最新状态",
+    "tags": [
+     "BambuDevice"
+    ]
+   }
+  },
+  "/api/bambu/login": {
+   "post": {
+    "operationId": "bambuCloudLogin",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BambuLoginDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "拓竹云登录",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/bambu/login-with-code": {
+   "post": {
+    "description": "使用验证码完成拓竹云登录",
+    "operationId": "loginWithCode",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BambuLoginWithCodeDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "拓竹云验证码登录",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/bambu/mqtt/connect/{deviceId}": {
+   "post": {
+    "description": "使用云服务信息连接指定的打印机设备",
+    "operationId": "connect",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "连接指定设备",
+    "tags": [
+     "BambuMqtt"
+    ]
+   }
+  },
+  "/api/bambu/mqtt/refresh/{deviceId}": {
+   "post": {
+    "description": "发送refresh命令强制刷新设备状态",
+    "operationId": "refresh",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "强制刷新",
+    "tags": [
+     "BambuMqtt"
+    ]
+   }
+  },
+  "/api/bambu/send-sms-code": {
+   "post": {
+    "description": "向指定账号发送验证码",
+    "operationId": "sendSmsCode",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BambuSmsSendDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "发送验证码",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/bambu/tasks": {
+   "get": {
+    "description": "获取当前用户的拓竹云任务列表",
+    "operationId": "getTaskList",
+    "parameters": [
+     {
+      "description": "偏移量，从第几条开始",
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "每页数量",
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "开始时间戳（秒），0表示不限制",
+      "in": "query",
+      "name": "startTime",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "结束时间戳（秒），0表示不限制",
+      "in": "query",
+      "name": "endTime",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "状态列表",
+      "in": "query",
+      "name": "statusList",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "搜索关键字",
+      "in": "query",
+      "name": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBambuTaskListResponseDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取任务列表",
+    "tags": [
+     "BambuTask"
+    ]
+   }
+  },
+  "/api/bambu/tasks/handle/{deviceId}": {
+   "post": {
+    "description": "手动记录指定设备的打印任务",
+    "operationId": "handleTask",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BambuTaskDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "手动处理任务",
+    "tags": [
+     "BambuTask"
+    ]
+   }
+  },
+  "/api/bambu/tasks/latest/{deviceId}": {
+   "get": {
+    "description": "获取指定设备的最新打印任务",
+    "operationId": "getLatest",
+    "parameters": [
+     {
+      "description": "设备ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBambuTaskDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备最新任务",
+    "tags": [
+     "BambuTask"
+    ]
+   }
+  },
+  "/api/bambu/uid": {
+   "get": {
+    "description": "获取当前用户ID",
+    "operationId": "getUid",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前用户ID",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/bambu/unbind": {
+   "post": {
+    "description": "解绑当前用户绑定的拓竹云账户",
+    "operationId": "unbind",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "解绑拓竹云账户",
+    "tags": [
+     "BambuCloud"
+    ]
+   }
+  },
+  "/api/device/ams/entity": {
+   "put": {
+    "operationId": "updateAmsEntities",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AmsEntityUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新 AMS 温湿度实体ID",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/bind": {
+   "post": {
+    "operationId": "bindSlotSpool",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AmsBindRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "绑定槽位和耗材",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/device": {
+   "get": {
+    "operationId": "listDeviceConfigs",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListConfigItemVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有设备配置",
+    "tags": [
+     "Device"
+    ]
+   },
+   "put": {
+    "operationId": "updateDeviceSettings",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新设备配置",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/home-assistant/entity": {
+   "get": {
+    "description": "根据实体 ID 调试查询 Home Assistant 状态，用于配置实体 ID 时测试连通性",
+    "operationId": "getHomeAssistantEntityState",
+    "parameters": [
+     {
+      "description": "Home Assistant 实体 ID",
+      "in": "query",
+      "name": "entityId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseHomeAssistantEntityStateVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "调试获取 Home Assistant 实体状态",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/list": {
+   "get": {
+    "operationId": "listPrinters",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListDeviceSimpleVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有打印机",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/power/printer": {
+   "get": {
+    "description": "根据打印机 ID 查询已绑定的功耗实体状态",
+    "operationId": "getPrinterPower",
+    "parameters": [
+     {
+      "description": "打印机 ID",
+      "in": "query",
+      "name": "printerId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseHomeAssistantEntityStateVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "根据打印机获取功率信息",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/remote-config": {
+   "get": {
+    "description": "返回 colorUrl, filamentsUrl, spoolUrl",
+    "operationId": "getRemoteConfigUrls",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取远程配置 URL",
+    "tags": [
+     "Device"
+    ]
+   },
+   "put": {
+    "operationId": "updateRemoteConfigUrls",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新远程配置 URL",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/stream": {
+   "get": {
+    "description": "按设备能力返回 HLS 或 MJPEG 播放地址",
+    "operationId": "getStreamInfo",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDeviceStreamVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备统一流信息",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/stream/camera/{deviceId}": {
+   "post": {
+    "description": "支持 main/birdseye，打印机确认切换后重启推流，前端需重新获取流信息",
+    "operationId": "switchLiveviewCamera",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "摄像头：main/birdseye",
+      "in": "query",
+      "name": "camera",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "切换实时画面摄像头",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/stream/content": {
+   "get": {
+    "description": "统一流内容入口，当前用于 MJPEG 输出",
+    "operationId": "getStreamContent",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "query",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/StreamingResponseBody"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取设备流内容",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/stream/disconnect/{deviceId}": {
+   "post": {
+    "description": "支持 auto/hls/mjpeg/all，默认 auto",
+    "operationId": "disconnectStream",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "断流类型：auto/hls/mjpeg/all",
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "default": "auto",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "断开设备统一流",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/{deviceId}/complete": {
+   "get": {
+    "description": "一次性获取打印机基本信息、状态信息和AMS信息",
+    "operationId": "getCompleteInfo",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDeviceCompleteVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取打印机完整信息",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/{deviceId}/light/chamber": {
+   "post": {
+    "description": "通过 MQTT 命令切换设备的主打印腔灯",
+    "operationId": "switchChamberLight",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "切换主打印腔灯",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/device/{deviceId}/light/chamber2": {
+   "post": {
+    "description": "通过MQTT命令切换设备的主打印腔灯2",
+    "operationId": "switchChamberLight2",
+    "parameters": [
+     {
+      "description": "设备 ID",
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "切换主打印腔灯2",
+    "tags": [
+     "Device"
+    ]
+   }
+  },
+  "/api/health/check": {
+   "get": {
+    "operationId": "check",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "健康检查",
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/api/home/summary": {
+   "get": {
+    "operationId": "getHomeSummary",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseHomeVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取首页汇总信息",
+    "tags": [
+     "Home"
+    ]
+   }
+  },
+  "/api/notification/config/list": {
+   "get": {
+    "operationId": "listConfigs",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListNotificationConfigDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有通知配置",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/notification/config/sort": {
+   "put": {
+    "operationId": "updateSort",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新渠道排序",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/notification/config/templates": {
+   "get": {
+    "operationId": "listTemplateConfigs",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListConfigItemVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有通知模板配置",
+    "tags": [
+     "NotificationConfig"
+    ]
+   },
+   "put": {
+    "operationId": "updateTemplateSettings",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新通知模板开关设置",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/notification/config/{channel}": {
+   "put": {
+    "operationId": "updateConfig",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "channel",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新指定渠道配置",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/notification/config/{channel}/status": {
+   "patch": {
+    "operationId": "setEnabled",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "channel",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "enabled",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "设置渠道启用状态",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/notification/config/{channel}/test": {
+   "post": {
+    "operationId": "testConfig",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "channel",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseNotificationResult"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "测试配置",
+    "tags": [
+     "NotificationConfig"
+    ]
+   }
+  },
+  "/api/open/device/{deviceId}": {
+   "get": {
+    "operationId": "getDeviceInfo",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "deviceId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOpenDeviceInfoVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取开放接口设备信息",
+    "tags": [
+     "Open"
+    ]
+   }
+  },
+  "/api/open/ping": {
+   "get": {
+    "operationId": "ping",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "开放接口健康检查",
+    "tags": [
+     "Open"
+    ]
+   }
+  },
+  "/api/open/whoami": {
+   "get": {
+    "operationId": "whoami",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseMapStringObject"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前 Open API 调用身份",
+    "tags": [
+     "Open"
+    ]
+   }
+  },
+  "/api/order/add": {
+   "post": {
+    "operationId": "addOrder",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderCreateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "创建订单",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/bind": {
+   "post": {
+    "operationId": "bindRecords",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderBindRecordsDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "订单绑定打印记录",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/delete/{id}": {
+   "delete": {
+    "operationId": "deleteOrder",
+    "parameters": [
+     {
+      "description": "订单 ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "删除订单",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/draft/add": {
+   "post": {
+    "operationId": "addDraft",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderQuoteDraftDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "新增 / 保存草稿",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/draft/list": {
+   "get": {
+    "operationId": "listDraft",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListOrderQuoteDraftDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取草稿列表",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/draft/{id}": {
+   "delete": {
+    "operationId": "deleteDraft",
+    "parameters": [
+     {
+      "description": "草稿 ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "删除草稿",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/list/page": {
+   "get": {
+    "operationId": "listOrders",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "current",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "maximum": 100,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "orderName",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "customerName",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "customerSource",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sortField",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sortOrder",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseIPageOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "分页获取订单列表",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/list/processing": {
+   "get": {
+    "operationId": "getAllProcessingOrders",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有订单列表（进行中）",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/summary": {
+   "get": {
+    "operationId": "getOrderSummary",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderSummaryDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取订单汇总信息",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/unbind": {
+   "post": {
+    "operationId": "unbindRecord",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderUnbindRecordDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "订单解绑打印记录",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/update": {
+   "put": {
+    "operationId": "updateOrder",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新订单",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/update/assets": {
+   "put": {
+    "operationId": "updateOrderAssets",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderAssetsUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新订单图片和模型资源",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/update/other-cost": {
+   "put": {
+    "operationId": "updateOrderOtherCost",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderOtherCostUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新订单其他成本",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/update/quantity": {
+   "put": {
+    "operationId": "adjustQuantity",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderQuantityAdjustDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "调整订单数量",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/{id}": {
+   "get": {
+    "operationId": "getOrder",
+    "parameters": [
+     {
+      "description": "订单 ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取订单",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/{id}/print-duration": {
+   "get": {
+    "operationId": "getOrderPrintDuration",
+    "parameters": [
+     {
+      "description": "订单 ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDouble"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取订单打印时长",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/order/{id}/status": {
+   "post": {
+    "operationId": "updateStatus",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderStatusUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOrderVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新订单状态",
+    "tags": [
+     "OrderInfo"
+    ]
+   }
+  },
+  "/api/printer/chamber-temp-entity": {
+   "put": {
+    "operationId": "updatePrinterChamberTempEntity",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterChamberTempEntityUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新打印机仓温实体 ID",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/custom-camera-rtsp-url": {
+   "put": {
+    "operationId": "updatePrinterCustomCameraRtspUrl",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterCustomCameraRtspUrlUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新打印机自定义摄像头 RTSP 路径",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/list/page": {
+   "get": {
+    "operationId": "listPagePrinters",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "current",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "maximum": 100,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "deviceId",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "model",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "ipAddress",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePagePrinterVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "分页获取打印机列表",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/location": {
+   "put": {
+    "operationId": "updatePrinterLocation",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterLocationUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新打印机位置",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/power-entity": {
+   "put": {
+    "operationId": "updatePrinterPowerEntity",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterPowerEntityUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新打印机功耗实体 ID",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/refresh": {
+   "post": {
+    "operationId": "refreshPrinters",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterRefreshDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "刷新打印机",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/sort": {
+   "post": {
+    "operationId": "updatePrinterSort",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/PrinterSortUpdateDTO"
+        },
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "批量更新打印机排序",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/sync": {
+   "post": {
+    "operationId": "syncPrinters",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "从拓竹 API 同步所有打印机",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/unbind": {
+   "post": {
+    "operationId": "unbindPrinters",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrinterUnbindDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "解绑打印机",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/printer/{id}": {
+   "get": {
+    "operationId": "getPrinter",
+    "parameters": [
+     {
+      "description": "打印机 ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePrinterVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取打印机详细信息",
+    "tags": [
+     "Printer"
+    ]
+   }
+  },
+  "/api/record/delete/{id}": {
+   "delete": {
+    "operationId": "deleteSpoolUsedRecord",
+    "parameters": [
+     {
+      "description": "耗材使用记录ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "耗材使用记录删除",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/list/by-order/{orderId}": {
+   "get": {
+    "operationId": "listSpoolUsedRecordByOrderId",
+    "parameters": [
+     {
+      "description": "耗材 ID",
+      "in": "path",
+      "name": "orderId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolUsedRecordVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "根据订单 ID获取耗材使用记录",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/list/by-spool/{spoolId}": {
+   "get": {
+    "operationId": "listSpoolUsedRecordBySpoolId",
+    "parameters": [
+     {
+      "description": "耗材ID",
+      "in": "path",
+      "name": "spoolId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolUsedRecordVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取耗材使用记录",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/list/page": {
+   "get": {
+    "operationId": "listSpoolUsedRecordPage",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "current",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "maximum": 100,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "title",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "spoolId",
+      "required": false,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "deviceId",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "orderId",
+      "required": false,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "isBindOrder",
+      "required": false,
+      "schema": {
+       "format": "int32",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseIPageSpoolUsedRecordVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "分页获取耗材使用记录",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/list/snapshot/{recordId}": {
+   "get": {
+    "operationId": "listSpoolUsedSnapshot",
+    "parameters": [
+     {
+      "description": "记录id",
+      "in": "path",
+      "name": "recordId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolUsedSnapshots"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取耗材使用记录快照列表",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/transfer/{id}/{newSpoolId}": {
+   "put": {
+    "operationId": "transferSpoolUsedRecord",
+    "parameters": [
+     {
+      "description": "耗材使用记录ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "新耗材ID",
+      "in": "path",
+      "name": "newSpoolId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "耗材使用记录转移",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/record/{id}": {
+   "get": {
+    "operationId": "getSpoolUsedRecord",
+    "parameters": [
+     {
+      "description": "耗材使用记录ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolUsedRecordVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取耗材使用记录详情",
+    "tags": [
+     "Record"
+    ]
+   }
+  },
+  "/api/spool/add": {
+   "post": {
+    "operationId": "addSpool",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpoolCreateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "创建耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/calibrate": {
+   "post": {
+    "operationId": "calibrateSpool",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpoolCheckDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "校准耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/calibrate/weight": {
+   "get": {
+    "description": "读取系统配置中的 Home Assistant 电子秤实体当前状态，用于耗材校准",
+    "operationId": "getCalibrateWeight",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseHomeAssistantEntityStateVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "读取校准重量",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/delete/{id}": {
+   "delete": {
+    "operationId": "deleteSpool",
+    "parameters": [
+     {
+      "description": "耗材ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "删除耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/all": {
+   "get": {
+    "operationId": "getAllSpools",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有耗材列表",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/available": {
+   "get": {
+    "operationId": "getAllAvailableSpools",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有耗材列表（可用的）",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/available/with-id": {
+   "get": {
+    "operationId": "getAllAvailableSpoolsWithId",
+    "parameters": [
+     {
+      "description": "需要保留的耗材ID（即使已用完也返回）",
+      "in": "query",
+      "name": "spoolId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有耗材列表（可用的，包含指定耗材）",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/bound": {
+   "get": {
+    "operationId": "listSpoolsBound",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取所有耗材列表（已绑定）",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/latest5": {
+   "get": {
+    "operationId": "listLatest5Spools",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取最近新增的5条耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/list/page": {
+   "get": {
+    "operationId": "listSpools",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "current",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "maximum": 100,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "required": false,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "keyword",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "materialType",
+      "required": false,
+      "schema": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "brand",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "minPrice",
+      "required": false,
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "maxPrice",
+      "required": false,
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "appearance",
+      "required": false,
+      "schema": {
+       "items": {
+        "format": "int32",
+        "type": "integer"
+       },
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sortField",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sortOrder",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseIPageSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "分页获取耗材列表",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/options": {
+   "get": {
+    "operationId": "getOptions",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolQueryOptionsVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取搜索栏下拉选项",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/summary": {
+   "get": {
+    "operationId": "getSpoolSummary",
+    "parameters": [
+     {
+      "description": "是否排除已用完的耗材",
+      "in": "query",
+      "name": "excludeFinished",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      }
+     },
+     {
+      "description": "品牌，单个值，精准匹配",
+      "in": "query",
+      "name": "brand",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "材料类型，单个值，精准匹配",
+      "in": "query",
+      "name": "materialType",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolSummaryVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取耗材汇总信息",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/update": {
+   "put": {
+    "operationId": "updateSpool",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpoolUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/use": {
+   "post": {
+    "operationId": "useSpool",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpoolUseDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "使用耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/spool/{id}": {
+   "get": {
+    "operationId": "getSpool",
+    "parameters": [
+     {
+      "description": "耗材ID",
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseSpoolVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取耗材",
+    "tags": [
+     "Spool"
+    ]
+   }
+  },
+  "/api/sse/connect": {
+   "get": {
+    "operationId": "connect",
+    "responses": {
+     "200": {
+      "content": {
+       "text/event-stream": {
+        "schema": {
+         "$ref": "#/components/schemas/SseEmitter"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "建立 SSE 连接",
+    "tags": [
+     "SSE"
+    ]
+   }
+  },
+  "/api/storage/upload": {
+   "post": {
+    "description": "上传文件到对象存储，返回文件访问URL",
+    "operationId": "uploadFile",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "file": {
+          "description": "文件",
+          "format": "binary",
+          "type": "string"
+         }
+        },
+        "required": [
+         "file"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "上传文件",
+    "tags": [
+     "ObjectStorage"
+    ]
+   }
+  },
+  "/api/sys/config/home-assistant": {
+   "get": {
+    "operationId": "getHomeAssistantConfigInfo",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseHomeAssistantConfigVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取 Home Assistant 配置状态",
+    "tags": [
+     "SysConfig"
+    ]
+   },
+   "put": {
+    "operationId": "saveHomeAssistantConfig",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeAssistantConfigSaveDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存 Home Assistant 配置",
+    "tags": [
+     "SysConfig"
+    ]
+   }
+  },
+  "/api/sys/config/object-storage": {
+   "get": {
+    "operationId": "getObjectStorageConfig",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseObjectStorageConfigVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取对象存储配置",
+    "tags": [
+     "SysConfig"
+    ]
+   },
+   "put": {
+    "operationId": "saveObjectStorageConfig",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObjectStorageConfigSaveDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseObjectStorageConfigVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存对象存储配置",
+    "tags": [
+     "SysConfig"
+    ]
+   }
+  },
+  "/api/sys/config/open-registration": {
+   "get": {
+    "operationId": "getOpenRegistrationConfigInfo",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseOpenRegistrationConfigVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取开放自由注册配置",
+    "tags": [
+     "SysConfig"
+    ]
+   },
+   "put": {
+    "operationId": "saveOpenRegistrationConfig",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OpenRegistrationConfigSaveDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存开放自由注册配置",
+    "tags": [
+     "SysConfig"
+    ]
+   }
+  },
+  "/api/sys/config/passkey": {
+   "get": {
+    "operationId": "getPasskeyConfigInfo",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePasskeyConfigVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取 Passkey 配置",
+    "tags": [
+     "SysConfig"
+    ]
+   },
+   "put": {
+    "operationId": "savePasskeyConfig",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasskeyConfigSaveDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存 Passkey 配置",
+    "tags": [
+     "SysConfig"
+    ]
+   }
+  },
+  "/api/sys/config/public-access-url": {
+   "get": {
+    "operationId": "getPublicAccessUrlInfo",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePublicAccessUrlVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取公网访问 URL",
+    "tags": [
+     "SysConfig"
+    ]
+   },
+   "put": {
+    "operationId": "savePublicAccessUrl",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublicAccessUrlSaveDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存公网访问 URL",
+    "tags": [
+     "SysConfig"
+    ]
+   }
+  },
+  "/api/sys/database/backup": {
+   "get": {
+    "operationId": "downloadBackup",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "下载 SQLite 数据库备份",
+    "tags": [
+     "SysDatabase"
+    ]
+   }
+  },
+  "/api/sys/database/info": {
+   "get": {
+    "operationId": "getDatabaseInfo",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseDatabaseInfoVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前数据库类型",
+    "tags": [
+     "SysDatabase"
+    ]
+   }
+  },
+  "/api/user/admin/ban": {
+   "put": {
+    "operationId": "adminBanUser",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdminBanUserDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "封禁用户（管理员）",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/admin/list": {
+   "get": {
+    "operationId": "listUsers",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListUserListItemVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取用户列表（管理员）",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/admin/reset-password": {
+   "put": {
+    "operationId": "adminResetPassword",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdminResetPasswordDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "重置用户密码（管理员）",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/admin/unban": {
+   "put": {
+    "operationId": "adminUnbanUser",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "userId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "解封用户（管理员）",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/api-key/current": {
+   "get": {
+    "operationId": "getCurrentUserApiKey",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserApiKeyVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   },
+   "post": {
+    "operationId": "createCurrentUserApiKey",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserApiKeyCreateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserApiKeyCreateVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "创建当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   },
+   "put": {
+    "operationId": "updateCurrentUserApiKey",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserApiKeyUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   }
+  },
+  "/api/user/api-key/current/disable": {
+   "put": {
+    "operationId": "disableCurrentUserApiKey",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "禁用当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   }
+  },
+  "/api/user/api-key/current/enable": {
+   "put": {
+    "operationId": "enableCurrentUserApiKey",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "启用当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   }
+  },
+  "/api/user/api-key/current/reset": {
+   "put": {
+    "operationId": "resetCurrentUserApiKey",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserApiKeyCreateVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "重置当前用户 API Key",
+    "tags": [
+     "UserApiKey"
+    ]
+   }
+  },
+  "/api/user/bambu-region": {
+   "put": {
+    "operationId": "updateCurrentUserBambuRegion",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserBambuRegionUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserBambuRegionVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新当前用户拓竹区域",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/change-password": {
+   "put": {
+    "operationId": "changePassword",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserChangePasswordDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "修改密码",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/config/current": {
+   "get": {
+    "operationId": "getCurrentUserConfig",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserConfigDTO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前用户配置",
+    "tags": [
+     "UserConfig"
+    ]
+   },
+   "put": {
+    "operationId": "saveCurrentUserConfig",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserConfigDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "保存当前用户配置",
+    "tags": [
+     "UserConfig"
+    ]
+   }
+  },
+  "/api/user/current": {
+   "get": {
+    "operationId": "getCurrentUser",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前登录用户",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/login": {
+   "post": {
+    "operationId": "userLogin",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserLoginDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "用户登录",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/logout": {
+   "post": {
+    "operationId": "logout",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "用户退出",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/list": {
+   "get": {
+    "operationId": "listPasskeys",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseListUserPasskeyCredentialVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "获取当前用户 Passkey 列表",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/login/options": {
+   "post": {
+    "operationId": "startPasskeyLogin",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPasskeyLoginStartDTO"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePasskeyAssertionStartVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "开始 Passkey 登录",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/login/verify": {
+   "post": {
+    "operationId": "finishPasskeyLogin",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "requestId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPasskeyLoginFinishDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "完成 Passkey 登录",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/register/options": {
+   "post": {
+    "operationId": "startPasskeyRegistration",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPasskeyRegisterStartDTO"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePasskeyRegistrationStartVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "开始注册 Passkey",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/register/verify": {
+   "post": {
+    "operationId": "finishPasskeyRegistration",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "requestId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPasskeyRegisterFinishDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponsePasskeyRegisterResultVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "完成注册 Passkey",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/passkey/{credentialId}": {
+   "delete": {
+    "operationId": "deletePasskey",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "credentialId",
+      "required": true,
+      "schema": {
+       "format": "int64",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "删除当前用户 Passkey",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/register": {
+   "post": {
+    "operationId": "register",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRegisterDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "用户注册",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/setup-admin": {
+   "post": {
+    "operationId": "setupAdmin",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRegisterDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseString"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "初始化管理员账号",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/system-initialized": {
+   "get": {
+    "operationId": "checkSystemInitialized",
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseBoolean"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "检查系统是否已初始化",
+    "tags": [
+     "User"
+    ]
+   }
+  },
+  "/api/user/update": {
+   "put": {
+    "operationId": "updateUserInfo",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserUpdateDTO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseResponseUserVO"
+        }
+       }
+      },
+      "description": "OK"
+     }
+    },
+    "summary": "更新用户信息",
+    "tags": [
+     "User"
+    ]
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "tags": [
+  {
+   "description": "主页相关接口",
+   "name": "Home"
+  },
+  {
+   "description": "通知配置管理",
+   "name": "NotificationConfig"
+  },
+  {
+   "description": "开放接口",
+   "name": "Open"
+  },
+  {
+   "description": "对象存储上传相关接口",
+   "name": "ObjectStorage"
+  },
+  {
+   "description": "拓竹设备管理相关接口",
+   "name": "BambuDevice"
+  },
+  {
+   "description": "订单相关接口",
+   "name": "OrderInfo"
+  },
+  {
+   "description": "拓竹云设备管理相关接口",
+   "name": "BambuCloud"
+  },
+  {
+   "description": "耗材使用记录相关接口",
+   "name": "Record"
+  },
+  {
+   "description": "拓竹云任务相关接口",
+   "name": "BambuTask"
+  },
+  {
+   "description": "拓竹打印机MQTT连接和控制API",
+   "name": "BambuMqtt"
+  },
+  {
+   "description": "实时通知接口",
+   "name": "SSE"
+  },
+  {
+   "description": "健康检查相关接口",
+   "name": "Health"
+  },
+  {
+   "description": "耗材相关接口",
+   "name": "Spool"
+  },
+  {
+   "description": "用户相关接口",
+   "name": "User"
+  },
+  {
+   "description": "打印机相关接口",
+   "name": "Printer"
+  },
+  {
+   "description": "用户 API Key 接口",
+   "name": "UserApiKey"
+  },
+  {
+   "description": "用户配置接口",
+   "name": "UserConfig"
+  },
+  {
+   "description": "设备相关接口",
+   "name": "Device"
+  },
+  {
+   "description": "数据库信息和备份接口",
+   "name": "SysDatabase"
+  },
+  {
+   "description": "系统配置接口",
+   "name": "SysConfig"
+  }
+ ],
+ "x-openapi": {
+  "x-markdownFiles": [],
+  "x-setting": {
+   "customCode": 200,
+   "enableAfterScript": true,
+   "enableDebug": true,
+   "enableDocumentManage": true,
+   "enableDynamicParameter": false,
+   "enableFilterMultipartApiMethodType": "POST",
+   "enableFilterMultipartApis": false,
+   "enableFooter": true,
+   "enableFooterCustom": false,
+   "enableGroup": true,
+   "enableHomeCustom": false,
+   "enableHost": false,
+   "enableHostText": "",
+   "enableOpenApi": true,
+   "enableReloadCacheParameter": false,
+   "enableRequestCache": true,
+   "enableResponseCode": true,
+   "enableSearch": true,
+   "enableSwaggerModels": true,
+   "enableVersion": false,
+   "language": "zh-CN",
+   "swaggerModelName": "Swagger Models"
+  }
+ }
+}

@@ -1,0 +1,515 @@
+[
+  {
+    "name": "健康检查",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/health/check"
+  },
+  {
+    "name": "未初始化",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/user/system-initialized"
+  },
+  {
+    "name": "未登录访问",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "未登录访问 SSE 类请求",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/user/current",
+    "headers": {
+      "Accept": "text/event-stream"
+    }
+  },
+  {
+    "name": "未登录访问不存在的接口",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/no-such-path"
+  },
+  {
+    "name": "初始化：用户名太短",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/setup-admin",
+    "body": {
+      "username": "abc",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "初始化：密码为空",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/setup-admin",
+    "body": {
+      "username": "admin"
+    }
+  },
+  {
+    "name": "初始化管理员",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/setup-admin",
+    "body": {
+      "username": "Admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "重复初始化",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/setup-admin",
+    "body": {
+      "username": "admin2",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "已初始化",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/user/system-initialized"
+  },
+  {
+    "name": "当前用户",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "登录后访问不存在的接口",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/no-such-path"
+  },
+  {
+    "name": "方法不支持",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/login"
+  },
+  {
+    "name": "未开放注册",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/register",
+    "body": {
+      "username": "user1",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录：用户不存在",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "nobody",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录：密码错误",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "wrong-password"
+    }
+  },
+  {
+    "name": "登录：缺少用户名",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录：空白密码",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "  "
+    }
+  },
+  {
+    "name": "登录：JSON 不合法",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login",
+    "rawBody": "{bad"
+  },
+  {
+    "name": "登录：没有请求体",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/login"
+  },
+  {
+    "name": "登录：忽略大小写",
+    "client": "second",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "aDMIN",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "第二个会话可用",
+    "client": "second",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "第一个会话仍可用",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "更新资料",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/update",
+    "body": {
+      "nickname": "小明",
+      "email": "a@example.com",
+      "phone": "13800138000",
+      "avatar": "https://example.com/a.png"
+    }
+  },
+  {
+    "name": "更新资料：邮箱错误",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/update",
+    "body": {
+      "email": "not-an-email"
+    }
+  },
+  {
+    "name": "更新资料：手机号错误",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/update",
+    "body": {
+      "phone": "123"
+    }
+  },
+  {
+    "name": "更新后当前用户",
+    "client": "second",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "清空资料",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/update",
+    "body": {
+      "nickname": " ",
+      "email": "",
+      "phone": "",
+      "avatar": ""
+    }
+  },
+  {
+    "name": "切换拓竹区域",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/bambu-region",
+    "body": {
+      "bambuRegion": "OTHER"
+    }
+  },
+  {
+    "name": "切换相同区域",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/bambu-region",
+    "body": {
+      "bambuRegion": "OTHER"
+    }
+  },
+  {
+    "name": "区域值不合法",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/bambu-region",
+    "body": {
+      "bambuRegion": "Other"
+    }
+  },
+  {
+    "name": "区域为空",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/bambu-region",
+    "body": {}
+  },
+  {
+    "name": "用户列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/admin/list"
+  },
+  {
+    "name": "退出第二个会话",
+    "client": "second",
+    "method": "POST",
+    "path": "/api/user/logout"
+  },
+  {
+    "name": "退出后不可用",
+    "client": "second",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "其他会话不受影响",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "开放注册",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/open-registration",
+    "body": {
+      "enabled": true
+    }
+  },
+  {
+    "name": "注册用户",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/register",
+    "body": {
+      "username": "user1",
+      "password": "password123",
+      "nickname": "用户一",
+      "bambuRegion": "OTHER"
+    }
+  },
+  {
+    "name": "注册：重名（大小写不同）",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/register",
+    "body": {
+      "username": "USER1",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "注册：密码太长",
+    "client": "anon",
+    "method": "POST",
+    "path": "/api/user/register",
+    "body": {
+      "username": "user2",
+      "password": "12345678901234567"
+    }
+  },
+  {
+    "name": "普通用户登录",
+    "client": "user",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "user1",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "普通用户访问管理接口",
+    "client": "user",
+    "method": "GET",
+    "path": "/api/user/admin/list"
+  },
+  {
+    "name": "改密码：两次不一致",
+    "client": "user",
+    "method": "PUT",
+    "path": "/api/user/change-password",
+    "body": {
+      "oldPassword": "password123",
+      "newPassword": "newpass123",
+      "confirmPassword": "different1"
+    },
+    "deviation": "Java 版返回笼统的 HTTP 400，看不出原因；Go 版返回明确提示",
+    "expect": {
+      "name": "改密码：两次不一致",
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "code": 40000,
+        "data": null,
+        "message": "两次输入的密码不一致"
+      }
+    }
+  },
+  {
+    "name": "改密码：旧密码错误",
+    "client": "user",
+    "method": "PUT",
+    "path": "/api/user/change-password",
+    "body": {
+      "oldPassword": "bad",
+      "newPassword": "newpass123",
+      "confirmPassword": "newpass123"
+    }
+  },
+  {
+    "name": "改密码",
+    "client": "user",
+    "method": "PUT",
+    "path": "/api/user/change-password",
+    "body": {
+      "oldPassword": "password123",
+      "newPassword": "newpass123",
+      "confirmPassword": "newpass123"
+    }
+  },
+  {
+    "name": "改密码后需重新登录",
+    "client": "user",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "新密码登录",
+    "client": "user",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "user1",
+      "password": "newpass123"
+    }
+  },
+  {
+    "name": "管理员重置密码",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/reset-password",
+    "body": {
+      "userId": 2,
+      "newPassword": "resetpw123",
+      "confirmPassword": "resetpw123"
+    }
+  },
+  {
+    "name": "重置后被踢下线",
+    "client": "user",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "重置不存在的用户",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/reset-password",
+    "body": {
+      "userId": 999,
+      "newPassword": "resetpw123",
+      "confirmPassword": "resetpw123"
+    }
+  },
+  {
+    "name": "重置后登录",
+    "client": "user",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "user1",
+      "password": "resetpw123"
+    }
+  },
+  {
+    "name": "封禁管理员",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/ban",
+    "body": {
+      "userId": 1
+    }
+  },
+  {
+    "name": "封禁用户",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/ban",
+    "body": {
+      "userId": 2,
+      "reason": "测试"
+    }
+  },
+  {
+    "name": "封禁后不可用",
+    "client": "user",
+    "method": "GET",
+    "path": "/api/user/current"
+  },
+  {
+    "name": "封禁后不能登录",
+    "client": "user",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "user1",
+      "password": "resetpw123"
+    }
+  },
+  {
+    "name": "封禁后列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/user/admin/list"
+  },
+  {
+    "name": "解封用户",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/unban?userId=2"
+  },
+  {
+    "name": "解封：缺少参数",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/user/admin/unban"
+  },
+  {
+    "name": "解封后登录",
+    "client": "user",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "user1",
+      "password": "resetpw123"
+    }
+  },
+  {
+    "name": "请求头带令牌无效",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/user/current",
+    "headers": {
+      "Authorization": "not-a-token"
+    }
+  }
+]
