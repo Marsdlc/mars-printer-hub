@@ -41,3 +41,36 @@
 - 手动处理旧任务不影响正在打印的任务的封面和截图。
 
 保留 Java 版的规则：多色任务取消时进度超过 70% 按全部重量扣减，但记录中的实际重量仍按进度计算。
+
+## 当前进度（2026-12-25）
+
+第 1～3 阶段的代码已提交到本地分支 `go-rewrite`，没有推送和发布。两种数据库的全部测试、17 组 Java 对照和 `-race` 检查（对照用例只在 SQLite 下加 `-race`）通过。
+
+还没有验证：
+
+- 真机打印时的扣减结果、内存和截图。等待试运行版更新后核对，见 [go-trial.md](go-trial.md)。
+- 断线恢复和长时间运行。
+- Java 版重新打开已升级到 V5 的数据库。放在第 5 阶段。
+
+## 第 4 阶段：审查扣耗材
+
+由没有参与编写这部分代码的 Codex 审查，只报告问题，不直接修改。每个问题写明触发步骤、错误结果和代码位置，能写成测试的附上测试。
+
+范围：
+
+- `server/internal/task`：事件保存与重试、开始和结束处理、扣减、续料、封面、截图。
+- `server/internal/device/tracker.go`、`server/internal/bambu/change.go`：判断打印开始、结束和槽位变化。
+- `server/internal/record`、`server/internal/order`：任务记录和订单成本重算。
+- 对照 Java 版 `AutoSpoolProcessor`、`PrinterStartEventHandler`、`DeviceStatusCacheService`。上面“与 Java 版不同的地方”是有意的，但要检查做法是否正确。
+
+重点场景：
+
+- 换料、取消、续料，以及同一卷耗材用于多个颜色。
+- 在开始、扣减和提交的前后任意时刻重启。
+- 拓竹云延迟更新、返回旧任务、长时间无法访问，恢复前又开始了新任务。
+- 重复或缺失的开始、结束消息。
+- 打印途中解绑、换绑耗材，删除记录、耗材或打印机，手动处理任务。
+- 自动扣减与手动修改库存同时发生，SQLite 和 MySQL 都要考虑。
+- 从 SD 卡或局域网发起的打印是否会误判成拓竹云任务，或反过来漏扣。
+
+测试命令见 `server/AGENTS.md`。只跑一组对照时要写完整的层级，例如 `go test -v -run 'TestContract/task/sqlite' ./internal/app`；写成 `TestContract/sqlite` 会匹配不到用例，仍显示通过。
