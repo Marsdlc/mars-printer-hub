@@ -10,6 +10,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/bambu"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/config"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/database"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/homeassistant"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/mqtt"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/settings"
@@ -17,13 +18,6 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/types"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/user"
 )
-
-// EntityState 是 Home Assistant 实体的状态。
-type EntityState struct {
-	EntityID string  `json:"entityId"`
-	State    string  `json:"state"`
-	Unit     *string `json:"unit"`
-}
 
 // Dependencies 是本模块用到的其他模块。
 type Dependencies struct {
@@ -34,7 +28,7 @@ type Dependencies struct {
 	Settings *settings.Store
 	Hub      *sse.Hub
 	// Entity 读取 Home Assistant 实体，为空时不显示功率和温湿度传感器。
-	Entity func(ctx context.Context, entityID string) (*EntityState, error)
+	Entity func(ctx context.Context, entityID string) (*homeassistant.State, error)
 }
 
 // Service 是设备相关的业务。
@@ -45,7 +39,7 @@ type Service struct {
 	users    *user.Service
 	settings *settings.Store
 	hub      *sse.Hub
-	entity   func(ctx context.Context, entityID string) (*EntityState, error)
+	entity   func(ctx context.Context, entityID string) (*homeassistant.State, error)
 
 	mqtt    *mqtt.Client
 	tracker *tracker
@@ -127,3 +121,12 @@ func (s *Service) status(deviceID string) *bambu.Status {
 	}
 	return nil
 }
+
+// Status 返回打印机的当前状态，未收到状态时返回 nil。
+func (s *Service) Status(deviceID string) *bambu.Status { return s.status(deviceID) }
+
+// Send 向打印机发送控制指令，并转换为用户可读错误。
+func (s *Service) Send(deviceID string, command any) error { return s.send(deviceID, command) }
+
+// RequestStatus 请求打印机推送完整状态。
+func (s *Service) RequestStatus(deviceID string) error { return s.mqtt.RequestStatus(deviceID) }

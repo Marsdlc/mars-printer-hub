@@ -40,6 +40,12 @@ func (s *Store) Set(ctx context.Context, key, value string) error {
 	return err
 }
 
+// Delete 删除配置项。
+func (s *Store) Delete(ctx context.Context, key string) error {
+	_, err := s.db.ExecContext(ctx, "DELETE FROM sys_app_config WHERE config_key = ?", key)
+	return err
+}
+
 // OpenRegistration 返回是否允许自由注册，默认不允许。
 func (s *Store) OpenRegistration(ctx context.Context) (bool, error) {
 	value, err := s.Get(ctx, openRegistrationKey)
