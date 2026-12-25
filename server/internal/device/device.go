@@ -142,6 +142,3 @@ func (s *Service) Status(deviceID string) *bambu.Status {
 	}
 	return nil
 }
-
-// Status 返回不可变的实时快照，调用方需先校验设备归属。
-func (s *Service) Status(deviceID string) *bambu.Status { return s.status(deviceID) }
