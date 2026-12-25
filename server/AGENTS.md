@@ -19,14 +19,16 @@ MPH_TEST_MYSQL=root:test@127.0.0.1:13306 MPH_REQUIRE_MYSQL=true go test ./...   
 - `internal/database` 连接、事务和迁移。`internal/types` 数据库与 JSON 共用的类型。
 - `internal/contract` 与 Java 版的接口对照。
 - `internal/mqtt` 只收发消息。`internal/bambu` 解析消息、合并状态、判断发生了什么，不访问数据库和网络。`internal/device` 把两者连起来：保存状态、重连、通知页面、提供设备接口。
+- `internal/task` 处理打印开始、结束等事件：扣耗材、封面、截图、自动开关灯和通知。事件先存入 `printer_event` 表，每台打印机按顺序处理，失败后重试。同一事件可能处理多次，写入数据前要先判断是否已经处理过。
+- `internal/cloud` 访问拓竹云，`internal/camera` 直播和截图，`internal/storage` 对象存储，`internal/notify` 通知。
 - `internal/printer`、`internal/spool` 是数据表的读写，可以被其他业务模块导入。
-- `internal/fakeprinter` 模拟打印机，只供测试使用。不要用真实打印机或拓竹云跑测试。
+- `internal/fakeprinter` 模拟打印机，`internal/fakecloud` 模拟拓竹云，只供测试使用。不要用真实打印机或拓竹云跑测试。
 
 ## 与 Java 版保持一致
 
 - 接口文档是 `testdata/contract/openapi.json`（Java 版 v1.0.7 导出，不要手改）。
 - 每个接口都要有对照用例：在 `testdata/contract/cases/` 写请求，用空库启动 Java 版后执行 `go run ./cmd/contract -suite 名称 -record` 录制，再由 `go test ./internal/app` 比较。录制结果不能手改。
-- 需要造数据或模拟打印机的用例使用 `sql`、`publish`、`commands` 步骤，录制方法见 `cmd/contract` 的说明。
+- 需要造数据或模拟打印机的用例使用 `sql`、`publish`、`reply`、`cloud`、`commands`、`query` 步骤，录制方法见 `cmd/contract` 的说明。
 - 打印机消息的处理另有 3969 条录制数据，见 `testdata/bambu/README.md`。修改 `internal/bambu` 后必须通过 `TestSameAsJava`。
 - 确需不同时，在用例中写明 `deviation` 和 `expect`。
 - 没有值的字段输出 `null`，不能省略，所以不要用 `omitempty`。
