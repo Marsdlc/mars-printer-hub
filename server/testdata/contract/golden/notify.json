@@ -1,0 +1,398 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录访问列表",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "普通用户获取渠道列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "普通用户获取模板列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "管理员获取默认渠道列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "channel": "bark",
+          "config": {
+            "deviceKey": "",
+            "serverUrl": "https://api.day.app"
+          },
+          "enabled": false,
+          "name": "Bark",
+          "sort": 10
+        },
+        {
+          "channel": "feishu",
+          "config": {
+            "secret": "",
+            "webhookUrl": ""
+          },
+          "enabled": false,
+          "name": "飞书",
+          "sort": 20
+        },
+        {
+          "channel": "telegram",
+          "config": {
+            "botToken": "",
+            "chatId": "",
+            "proxy": {
+              "enabled": false,
+              "host": "",
+              "port": null
+            }
+          },
+          "enabled": false,
+          "name": "Telegram",
+          "sort": 30
+        },
+        {
+          "channel": "gotify",
+          "config": {
+            "appToken": "",
+            "priority": 5,
+            "serverUrl": ""
+          },
+          "enabled": false,
+          "name": "Gotify",
+          "sort": 40
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新 Bark 配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新不存在的渠道",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Notification channel not found: unknown"
+    }
+  },
+  {
+    "name": "启用 Bark 渠道",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "启用缺少 enabled 参数",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/notification/config/bark/status",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "启用不存在的渠道",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "Notification channel not found: unknown"
+    }
+  },
+  {
+    "name": "更新渠道排序",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "排序与更新后的渠道列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "channel": "gotify",
+          "config": {
+            "appToken": "",
+            "priority": 5,
+            "serverUrl": ""
+          },
+          "enabled": false,
+          "name": "Gotify",
+          "sort": 10
+        },
+        {
+          "channel": "feishu",
+          "config": {
+            "secret": "",
+            "webhookUrl": ""
+          },
+          "enabled": false,
+          "name": "飞书",
+          "sort": 20
+        },
+        {
+          "channel": "telegram",
+          "config": {
+            "botToken": "",
+            "chatId": "",
+            "proxy": {
+              "enabled": false,
+              "host": "",
+              "port": null
+            }
+          },
+          "enabled": false,
+          "name": "Telegram",
+          "sort": 30
+        },
+        {
+          "channel": "bark",
+          "config": {
+            "deviceKey": "sample-device-key",
+            "serverUrl": "https://bark.example.com"
+          },
+          "enabled": true,
+          "name": "Bark",
+          "sort": 40
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "测试未知渠道",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "channel": "unknown",
+        "errorMessage": "未知渠道或无效配置",
+        "messageId": null,
+        "responseData": null,
+        "sendTime": "<本地时间>",
+        "success": false
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "测试未配置完整的 Bark",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "channel": "bark",
+        "errorMessage": "通知器不可用",
+        "messageId": null,
+        "responseData": null,
+        "sendTime": "<本地时间>",
+        "success": false
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "获取默认模板列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "enabled": true,
+          "key": "PRINT_PAUSED",
+          "name": "打印暂停"
+        },
+        {
+          "enabled": true,
+          "key": "PRINT_FINISHED",
+          "name": "打印完成"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_SLOT_UNBIND",
+          "name": "槽位自动解绑"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_SLOT_EMPTY",
+          "name": "槽位为空"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_HUMIDITY_HIGH",
+          "name": "湿度过高"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_NOT_BOUND",
+          "name": "未绑定耗材"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_NOT_FOUND",
+          "name": "耗材未找到"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_TYPE_MISMATCH",
+          "name": "耗材类型不匹配"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_WEIGHT_INSUFFICIENT",
+          "name": "耗材重量不足"
+        },
+        {
+          "enabled": true,
+          "key": "MQTT_RECONNECT",
+          "name": "MQTT 重连"
+        }
+      ],
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新模板开关",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "更新后的模板列表",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": [
+        {
+          "enabled": false,
+          "key": "PRINT_PAUSED",
+          "name": "打印暂停"
+        },
+        {
+          "enabled": true,
+          "key": "PRINT_FINISHED",
+          "name": "打印完成"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_SLOT_UNBIND",
+          "name": "槽位自动解绑"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_SLOT_EMPTY",
+          "name": "槽位为空"
+        },
+        {
+          "enabled": true,
+          "key": "AMS_HUMIDITY_HIGH",
+          "name": "湿度过高"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_NOT_BOUND",
+          "name": "未绑定耗材"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_NOT_FOUND",
+          "name": "耗材未找到"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_TYPE_MISMATCH",
+          "name": "耗材类型不匹配"
+        },
+        {
+          "enabled": true,
+          "key": "FILAMENT_WEIGHT_INSUFFICIENT",
+          "name": "耗材重量不足"
+        },
+        {
+          "enabled": false,
+          "key": "MQTT_RECONNECT",
+          "name": "MQTT 重连"
+        }
+      ],
+      "message": "ok"
+    }
+  }
+]

@@ -1,0 +1,141 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "未登录访问列表",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/notification/config/list"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "普通用户获取渠道列表",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/notification/config/list"
+  },
+  {
+    "name": "普通用户获取模板列表",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/notification/config/templates"
+  },
+  {
+    "name": "管理员获取默认渠道列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/notification/config/list"
+  },
+  {
+    "name": "更新 Bark 配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/notification/config/bark",
+    "body": {
+      "serverUrl": "https://bark.example.com",
+      "deviceKey": "sample-device-key"
+    }
+  },
+  {
+    "name": "更新不存在的渠道",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/notification/config/unknown",
+    "body": {}
+  },
+  {
+    "name": "启用 Bark 渠道",
+    "client": "admin",
+    "method": "PATCH",
+    "path": "/api/notification/config/bark/status?enabled=true"
+  },
+  {
+    "name": "启用缺少 enabled 参数",
+    "client": "admin",
+    "method": "PATCH",
+    "path": "/api/notification/config/bark/status"
+  },
+  {
+    "name": "启用不存在的渠道",
+    "client": "admin",
+    "method": "PATCH",
+    "path": "/api/notification/config/unknown/status?enabled=true"
+  },
+  {
+    "name": "更新渠道排序",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/notification/config/sort",
+    "body": ["gotify", "feishu", "telegram", "bark"]
+  },
+  {
+    "name": "排序与更新后的渠道列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/notification/config/list"
+  },
+  {
+    "name": "测试未知渠道",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/notification/config/unknown/test",
+    "body": {}
+  },
+  {
+    "name": "测试未配置完整的 Bark",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/notification/config/bark/test",
+    "body": {
+      "serverUrl": "",
+      "deviceKey": ""
+    }
+  },
+  {
+    "name": "获取默认模板列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/notification/config/templates"
+  },
+  {
+    "name": "更新模板开关",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/notification/config/templates",
+    "body": {
+      "PRINT_PAUSED": false,
+      "MQTT_RECONNECT": false,
+      "UNKNOWN_TEMPLATE": false
+    }
+  },
+  {
+    "name": "更新后的模板列表",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/notification/config/templates"
+  }
+]

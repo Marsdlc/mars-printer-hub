@@ -1,0 +1,254 @@
+[
+  {
+    "name": "准备数据",
+    "client": "",
+    "sql": [
+      "INSERT INTO user (id, username, password, nickname, role, bambu_region, create_time, update_time) VALUES (1, 'admin', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'admin', 'admin', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678'), (2, 'other', '$2a$04$SWJiOR6xfQhGuTddnq/qiOdYG4cG/vqpF4wnrucjudxopkbcVhvi2', 'other', 'user', 'China', '2026-01-02 03:04:05.678', '2026-01-02 03:04:05.678')"
+    ]
+  },
+  {
+    "name": "未登录读取配置",
+    "client": "anon",
+    "method": "GET",
+    "path": "/api/sys/config/object-storage"
+  },
+  {
+    "name": "登录 admin",
+    "client": "admin",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "client": "other",
+    "method": "POST",
+    "path": "/api/user/login",
+    "body": {
+      "username": "other",
+      "password": "password123"
+    }
+  },
+  {
+    "name": "普通用户读取配置",
+    "client": "other",
+    "method": "GET",
+    "path": "/api/sys/config/object-storage"
+  },
+  {
+    "name": "普通用户保存配置",
+    "client": "other",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": false
+    }
+  },
+  {
+    "name": "初始配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/object-storage"
+  },
+  {
+    "name": "缺少 enabled",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {}
+  },
+  {
+    "name": "未知服务商",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "S3"
+    }
+  },
+  {
+    "name": "非法桶名",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "COS",
+      "bucket": "-bad"
+    }
+  },
+  {
+    "name": "COS 缺少访问地址",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "COS",
+      "bucket": "images-1250000000",
+      "region": "ap-shanghai",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "非法端点协议",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "RUSTFS",
+      "bucket": "images",
+      "endpoint": "file:///etc/passwd",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "端点含账号被拒",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "RUSTFS",
+      "bucket": "images",
+      "endpoint": "https://user:pass@storage.example.org",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "RustFS 缺少端点",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "RUSTFS",
+      "bucket": "images",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "R2 缺少账户和端点",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "R2",
+      "bucket": "images",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "R2 账户格式不正确",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "R2",
+      "bucket": "images",
+      "accountId": "bad/id",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "缺少密钥",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "COS",
+      "bucket": "images-1250000000",
+      "region": "ap-shanghai",
+      "publicUrl": "https://cdn.example.org/"
+    }
+  },
+  {
+    "name": "保存 COS 配置",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "COS",
+      "bucket": "images-1250000000",
+      "region": "ap-shanghai",
+      "publicUrl": "https://cdn.example.org/",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "读取 COS 配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/object-storage"
+  },
+  {
+    "name": "同端点复用凭据修改访问地址",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "COS",
+      "bucket": "images-1250000000",
+      "region": "ap-shanghai",
+      "publicUrl": "https://cdn2.example.org/"
+    }
+  },
+  {
+    "name": "切换服务商禁止复用旧凭据",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "R2",
+      "bucket": "images",
+      "accountId": "acct123"
+    }
+  },
+  {
+    "name": "保存 RustFS 默认区域",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": true,
+      "provider": "RUSTFS",
+      "bucket": "images",
+      "endpoint": "https://rustfs.example.org/",
+      "accessKey": "sample-id",
+      "secretKey": "sample-secret"
+    }
+  },
+  {
+    "name": "停用对象存储保留凭据",
+    "client": "admin",
+    "method": "PUT",
+    "path": "/api/sys/config/object-storage",
+    "body": {
+      "enabled": false
+    }
+  },
+  {
+    "name": "读取停用后的配置",
+    "client": "admin",
+    "method": "GET",
+    "path": "/api/sys/config/object-storage"
+  }
+]

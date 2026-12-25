@@ -1,0 +1,203 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录获取流信息",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "未登录访问 HLS",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "获取 P1S 流信息",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "fps": 0.5,
+        "latencyHint": "medium",
+        "liveviewCamera": null,
+        "liveviewCameras": null,
+        "streamType": "mjpeg",
+        "url": "/device/stream/content?deviceId=CAMP1S"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "获取流信息缺少参数",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "error": "Bad Request",
+      "path": "/api/device/stream",
+      "status": 400,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  },
+  {
+    "name": "获取流信息空白参数",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "设备 ID 不能为空"
+    }
+  },
+  {
+    "name": "获取别人的流信息",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无操作权限"
+    }
+  },
+  {
+    "name": "获取不存在打印机的流信息",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "断开流 auto",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": true,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "断开流未知类型",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": false,
+      "message": "ok"
+    }
+  },
+  {
+    "name": "断开别人的流",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无操作权限"
+    }
+  },
+  {
+    "name": "断开不存在的流",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "切换摄像头：H2D 无状态",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50001,
+      "data": null,
+      "message": "该打印机没有可切换的摄像头"
+    }
+  },
+  {
+    "name": "切换摄像头：H3C 料架机型拒绝写入",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 50001,
+      "data": null,
+      "message": "该打印机没有可切换的摄像头"
+    }
+  },
+  {
+    "name": "切换摄像头：别人的",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "无操作权限"
+    }
+  },
+  {
+    "name": "切换摄像头：不存在",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40400,
+      "data": null,
+      "message": "打印机不存在"
+    }
+  },
+  {
+    "name": "切换摄像头：空白参数",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "摄像头不能为空"
+    }
+  },
+  {
+    "name": "HLS 文件不存在",
+    "status": 404
+  },
+  {
+    "name": "HLS 访问别人的设备",
+    "status": 404
+  },
+  {
+    "name": "HLS 非法文件名",
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "error": "Not Found",
+      "path": "/api/hls/CAMP1S/evil.txt",
+      "status": 404,
+      "timestamp": "<时间 毫秒 +00:00>"
+    }
+  }
+]

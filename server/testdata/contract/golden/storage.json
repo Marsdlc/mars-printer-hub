@@ -1,0 +1,307 @@
+[
+  {
+    "name": "准备数据"
+  },
+  {
+    "name": "未登录读取配置",
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "code": 40100,
+      "data": null,
+      "message": "未登录"
+    }
+  },
+  {
+    "name": "登录 admin",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "登录普通用户",
+    "status": 200,
+    "contentType": "application/json",
+    "setCookie": "Authorization=<uuid>; Max-Age=2592000; Path=/",
+    "body": {
+      "code": 0,
+      "data": "<uuid>",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "普通用户读取配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "普通用户保存配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40101,
+      "data": null,
+      "message": "仅管理员可操作"
+    }
+  },
+  {
+    "name": "初始配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "",
+        "credentialsConfigured": false,
+        "enabled": false,
+        "endpoint": "",
+        "loadFailed": false,
+        "provider": "COS",
+        "publicUrl": "",
+        "region": ""
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "缺少 enabled",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请选择是否启用对象存储"
+    }
+  },
+  {
+    "name": "未知服务商",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请选择对象存储服务"
+    }
+  },
+  {
+    "name": "非法桶名",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请填写有效的存储桶名称"
+    }
+  },
+  {
+    "name": "COS 缺少访问地址",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请填写 COS 访问地址"
+    }
+  },
+  {
+    "name": "非法端点协议",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "服务端点应为不含账号、参数和片段的 HTTP 或 HTTPS 地址"
+    }
+  },
+  {
+    "name": "端点含账号被拒",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "服务端点应为不含账号、参数和片段的 HTTP 或 HTTPS 地址"
+    }
+  },
+  {
+    "name": "RustFS 缺少端点",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请填写 RustFS 服务端点"
+    }
+  },
+  {
+    "name": "R2 缺少账户和端点",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请填写 R2 账户 ID 或服务端点"
+    }
+  },
+  {
+    "name": "R2 账户格式不正确",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "R2 账户 ID 格式不正确"
+    }
+  },
+  {
+    "name": "缺少密钥",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请同时填写访问密钥 ID 和密钥"
+    }
+  },
+  {
+    "name": "保存 COS 配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images-1250000000",
+        "credentialsConfigured": true,
+        "enabled": true,
+        "endpoint": "",
+        "loadFailed": false,
+        "provider": "COS",
+        "publicUrl": "https://cdn.example.org",
+        "region": "ap-shanghai"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取 COS 配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images-1250000000",
+        "credentialsConfigured": true,
+        "enabled": true,
+        "endpoint": "",
+        "loadFailed": false,
+        "provider": "COS",
+        "publicUrl": "https://cdn.example.org",
+        "region": "ap-shanghai"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "同端点复用凭据修改访问地址",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images-1250000000",
+        "credentialsConfigured": true,
+        "enabled": true,
+        "endpoint": "",
+        "loadFailed": false,
+        "provider": "COS",
+        "publicUrl": "https://cdn2.example.org",
+        "region": "ap-shanghai"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "切换服务商禁止复用旧凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 40000,
+      "data": null,
+      "message": "请同时填写访问密钥 ID 和密钥"
+    }
+  },
+  {
+    "name": "保存 RustFS 默认区域",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images",
+        "credentialsConfigured": true,
+        "enabled": true,
+        "endpoint": "https://rustfs.example.org",
+        "loadFailed": false,
+        "provider": "RUSTFS",
+        "publicUrl": "",
+        "region": "us-east-1"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "停用对象存储保留凭据",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images",
+        "credentialsConfigured": true,
+        "enabled": false,
+        "endpoint": "https://rustfs.example.org",
+        "loadFailed": false,
+        "provider": "RUSTFS",
+        "publicUrl": "",
+        "region": "us-east-1"
+      },
+      "message": "ok"
+    }
+  },
+  {
+    "name": "读取停用后的配置",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "code": 0,
+      "data": {
+        "accountId": "",
+        "bucket": "images",
+        "credentialsConfigured": true,
+        "enabled": false,
+        "endpoint": "https://rustfs.example.org",
+        "loadFailed": false,
+        "provider": "RUSTFS",
+        "publicUrl": "",
+        "region": "us-east-1"
+      },
+      "message": "ok"
+    }
+  }
+]
