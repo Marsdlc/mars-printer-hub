@@ -1,6 +1,6 @@
 # server
 
-Go 版后端，正在替换 `backend/` 的 Java 版。计划和进度见 `docs/plans/go-rewrite.md`。切换完成前，发布的镜像仍由 `backend/` 构建。
+后端程序。2.0 起替换了 1.x 的 Java 版，与它不同的地方见 `docs/plans/go-rewrite.md`。
 
 ## 命令
 
@@ -27,8 +27,8 @@ MPH_TEST_MYSQL=root:test@127.0.0.1:13306 MPH_REQUIRE_MYSQL=true go test ./...   
 
 ## 与 Java 版保持一致
 
-- 接口文档是 `testdata/contract/openapi.json`（Java 版 v1.0.7 导出，不要手改）。
-- 每个接口都要有对照用例：在 `testdata/contract/cases/` 写请求，用空库启动 Java 版后执行 `go run ./cmd/contract -suite 名称 -record` 录制，再由 `go test ./internal/app` 比较。录制结果不能手改。
+- 接口文档是 `internal/openapi/openapi.json`，最初由 Java 版 v1.0.7 导出。修改接口时手动更新它，再到 `frontend/` 执行 `npm run openapi`。
+- 1.x 已有的接口都有对照用例：在 `testdata/contract/cases/` 写请求，用空库启动 Java 版（镜像 `marsss816/mars-printer-hub:1.0.7`，需要 Redis）后执行 `go run ./cmd/contract -suite 名称 -record` 录制，再由 `go test ./internal/app` 比较。录制结果不能手改。新接口写普通测试即可。
 - 需要造数据或模拟打印机的用例使用 `sql`、`publish`、`reply`、`cloud`、`commands`、`query` 步骤，录制方法见 `cmd/contract` 的说明。
 - 打印机消息的处理另有 3969 条录制数据，见 `testdata/bambu/README.md`。修改 `internal/bambu` 后必须通过 `TestSameAsJava`。
 - 确需不同时，在用例中写明 `deviation` 和 `expect`。
@@ -42,7 +42,7 @@ MPH_TEST_MYSQL=root:test@127.0.0.1:13306 MPH_REQUIRE_MYSQL=true go test ./...   
 - 需要顺序的数据用切片，不要依赖 `map` 的遍历顺序。
 - 查询业务表时自行加上 `is_delete = 0`。
 - SQL 要同时支持 SQLite 和 MySQL，确有差异时按 `db.Type` 分支。
-- 新迁移在 `internal/database/migrations/sqlite` 和 `mysql` 各写一份，版本号相同。已发布的迁移不能修改。只新增表，不改旧表，保证能换回 Java 版。
+- 新迁移在 `internal/database/migrations/sqlite` 和 `mysql` 各写一份，版本号相同。已发布的迁移不能修改。2.x 只新增表，不改 1.x 的表，保证能换回 1.0.7。
 - `bambu.Status` 不可修改，更新时生成新的值，所以可以不加锁读取。
 - 状态变化的回调在消息处理过程中执行，不能等待网络，否则后面的消息会积压。
 - H3C、P3C 等料架机型的控制指令没有在真机上验证，不能发送。`MPH_OBSERVE_ONLY` 打开时任何机型都不能发送。

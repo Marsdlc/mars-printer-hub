@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -105,8 +106,10 @@ func (s *Store) Passkey(ctx context.Context) (string, []string, error) {
 	if err := s.db.SelectContext(ctx, &entries, "SELECT config_key, config_value FROM sys_app_config WHERE config_key IN (?, ?)", rpIDKey, originsKey); err != nil {
 		return "", nil, err
 	}
-	rpID := "localhost"
-	origins := []string{"http://localhost:5173", "http://localhost:8123"}
+	rpID, origins := cmp.Or(s.PasskeyRPID, "localhost"), s.PasskeyOrigins
+	if len(origins) == 0 {
+		origins = []string{"http://localhost:5173", "http://localhost:8123"}
+	}
 	for _, entry := range entries {
 		if api.Blank(entry.Value) {
 			continue

@@ -30,12 +30,17 @@ func TestExistingExternalCompose(t *testing.T) {
 		"SPRING_DATASOURCE_PASSWORD": "secret",
 		"BAMBU_INTRANET":             "true",
 		"JAVA_OPTS":                  "-Xms64m",
+		"PASSKEY_RPID":               "print.example.com",
+		"PASSKEY_ORIGINS":            "https://print.example.com, https://print.example.com:8443",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if c.DBType != MySQL || c.MySQLUsername != "mars" || c.ConfigKeyFile != "/data/hub-config.key" {
 		t.Fatalf("配置不对：%+v", c)
+	}
+	if c.PasskeyRPID != "print.example.com" || !slices.Equal(c.PasskeyOrigins, []string{"https://print.example.com", "https://print.example.com:8443"}) {
+		t.Fatalf("Passkey 配置不对：%+v", c)
 	}
 	if !slices.Equal(c.Ignored, []string{"JAVA_OPTS", "SPRING_DATA_REDIS_HOST"}) {
 		t.Fatalf("忽略的变量不对：%v", c.Ignored)

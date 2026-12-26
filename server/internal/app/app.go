@@ -20,6 +20,7 @@ import (
 	"github.com/Marsdlc/mars-printer-hub/server/internal/home"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/homeassistant"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/notify"
+	"github.com/Marsdlc/mars-printer-hub/server/internal/openapi"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/order"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/passkey"
 	"github.com/Marsdlc/mars-printer-hub/server/internal/printer"
@@ -66,6 +67,7 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 	}
 	sessions := auth.NewSessions(db)
 	settingsStore := settings.NewStore(db)
+	settingsStore.PasskeyRPID, settingsStore.PasskeyOrigins = c.PasskeyRPID, c.PasskeyOrigins
 	users := user.NewService(db, sessions, settingsStore, c.Intranet)
 	hub := sse.NewHub(ctx)
 	printers := printer.NewStore(db)
@@ -94,6 +96,7 @@ func New(ctx context.Context, c config.Config) (*App, error) {
 		w.Write([]byte("ok"))
 		return api.Raw, nil
 	})
+	openapi.Register(router)
 	users.Register(router)
 	passkey.NewService(db, users, settingsStore).Register(router)
 	apikey.NewService(db, devices.Status, tasks.Cover).Register(router)

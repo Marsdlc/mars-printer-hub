@@ -131,6 +131,23 @@ func TestDeduction(t *testing.T) {
 			w.used("5", "0", "0")
 			w.check("SELECT COUNT(*) FROM spool_used_records WHERE task_id = 2", 0)
 		}},
+		{"打印途中从 Java 版升级，两边时区不同", func(w *world) {
+			a := printing(1, 10)
+			a.StartTime = at(time.Hour)
+			s := w.begin(a)
+			if _, err := w.db.Exec("UPDATE spool_used_records SET start_time = ?", types.Time{Time: time.Now().Add(-9 * time.Hour)}); err != nil {
+				w.t.Fatal(err)
+			}
+			w.run(s, ended(100))
+			w.used("10", "0", "0")
+			var start types.Time
+			if err := w.db.Get(&start, "SELECT start_time FROM spool_used_records"); err != nil {
+				w.t.Fatal(err)
+			}
+			if printed := time.Since(start.Time); printed > 2*time.Hour {
+				w.t.Fatalf("开始时间应以拓竹云为准，否则会多算电费：%v", printed)
+			}
+		}},
 		{"按打印机上报的编号找任务", func(w *world) {
 			mine, newer := printing(1, 10), printing(2, 80)
 			mine.StartTime = at(time.Hour)

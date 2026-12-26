@@ -16,9 +16,14 @@ import (
 const openRegistrationKey = "open_registration"
 
 // Store 读写系统配置。
-type Store struct{ db *database.DB }
+type Store struct {
+	db *database.DB
+	// PasskeyRPID 和 PasskeyOrigins 来自环境变量，没有保存过 Passkey 设置时使用。
+	PasskeyRPID    string
+	PasskeyOrigins []string
+}
 
-func NewStore(db *database.DB) *Store { return &Store{db} }
+func NewStore(db *database.DB) *Store { return &Store{db: db} }
 
 // Get 返回配置值，没有配置时返回空文本。
 func (s *Store) Get(ctx context.Context, key string) (string, error) {

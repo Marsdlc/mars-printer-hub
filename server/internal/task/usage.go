@@ -194,6 +194,10 @@ func (s *Service) settleFilament(ctx context.Context, tx *sqlx.Tx, d *settlement
 		slog.Warn("任务记录属于其他用户，不再扣减", "taskId", taskID, "amsRef", ref)
 		return nil, nil
 	}
+	if start := d.task.Started(); !start.IsZero() {
+		// 记录可能由 Java 版在另一个时区下建立，沿用会算错打印时长和电费
+		r.StartTime = &types.Time{Time: start}
+	}
 	r.DeviceID, r.EndTime, r.PrintProgress = &d.printer.DeviceID, &types.Time{Time: d.endTime(r)}, &d.percent
 	r.Status = record.StatusCancel
 	if d.percent == 100 {

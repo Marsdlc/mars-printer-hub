@@ -43,6 +43,9 @@ type Config struct {
 	// Intranet 表示自部署模式。
 	Intranet    bool
 	CORSOrigins []string
+	// PasskeyRPID 和 PasskeyOrigins 是没有在系统设置中保存时使用的 Passkey 域名和来源，为空时使用本机地址。
+	PasskeyRPID    string
+	PasskeyOrigins []string
 
 	// LANConnect 表示优先通过局域网连接打印机，只在自部署模式生效。
 	LANConnect bool
@@ -82,6 +85,7 @@ func Load(getenv func(string) string) (Config, error) {
 		ConfigKeyFile: first("MPH_CONFIG_KEY_FILE"),
 		Intranet:      true,
 		LANConnect:    true,
+		PasskeyRPID:   first("PASSKEY_RPID", "PASSKEY_RP_ID"),
 	}
 	if c.WebDir == "" {
 		c.WebDir = "/app/web"
@@ -113,11 +117,8 @@ func Load(getenv func(string) string) (Config, error) {
 		}
 		*option.target = enabled
 	}
-	for _, origin := range strings.Split(first("APP_CORS_ALLOWEDORIGINS", "APP_CORS_ALLOWED_ORIGINS"), ",") {
-		if origin = strings.TrimSpace(origin); origin != "" {
-			c.CORSOrigins = append(c.CORSOrigins, origin)
-		}
-	}
+	c.CORSOrigins = list(first("APP_CORS_ALLOWEDORIGINS", "APP_CORS_ALLOWED_ORIGINS"))
+	c.PasskeyOrigins = list(first("PASSKEY_ORIGINS"))
 	if err := c.resolveDatabase(first("MPH_DB_TYPE"), first("SPRING_DATASOURCE_URL"), first("MPH_SQLITE_PATH")); err != nil {
 		return c, err
 	}
@@ -125,7 +126,8 @@ func Load(getenv func(string) string) (Config, error) {
 		// 与 Java 版一致：使用 MySQL 时密钥也放在 SQLite 默认目录，即 Docker 的 /data
 		c.ConfigKeyFile = filepath.Join(filepath.Dir(c.SQLitePath), "hub-config.key")
 	}
-	for _, name := range []string{"JAVA_OPTS", "SPRING_DATA_REDIS_HOST", "SPRING_DATA_REDIS_URL", "HUB_LEGACY_KEY"} {
+	for _, name := range []string{"JAVA_OPTS", "SPRING_DATA_REDIS_HOST", "SPRING_DATA_REDIS_PORT", "SPRING_DATA_REDIS_DATABASE",
+		"SPRING_DATA_REDIS_USERNAME", "SPRING_DATA_REDIS_PASSWORD", "SPRING_DATA_REDIS_URL", "HUB_LEGACY_KEY"} {
 		if first(name) != "" {
 			c.Ignored = append(c.Ignored, name)
 		}
@@ -172,6 +174,17 @@ func (c *Config) resolveDatabase(dbType, url, sqlitePath string) error {
 	}
 	c.MySQLURL = url
 	return nil
+}
+
+// list 拆分用逗号分隔的内容，忽略空项。
+func list(value string) []string {
+	var items []string
+	for item := range strings.SplitSeq(value, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+	return items
 }
 
 // parseBool 接受 Spring Boot 支持的布尔写法。
