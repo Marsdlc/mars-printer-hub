@@ -99,7 +99,7 @@ func eventually(t *testing.T, what string, condition func() bool) {
 
 func (f *fixture) connected(s *Service) {
 	f.t.Helper()
-	eventually(f.t, "连接打印机", func() bool { return s.mqtt.Kind(id) == mqtt.LAN })
+	eventually(f.t, "连接打印机", func() bool { return s.mqtt.Kind(id) == mqtt.LAN && f.printers.Subscribed(id) })
 }
 
 func percent(s *Service) int {

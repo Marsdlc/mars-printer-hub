@@ -68,6 +68,11 @@ func (p *Printers) Publish(deviceID string, payload []byte) error {
 	return p.server.Publish("device/"+deviceID+"/report", payload, false, 0)
 }
 
+// Subscribed 返回是否已有客户端订阅了这台打印机的消息，在此之前发布的消息不会送达。
+func (p *Printers) Subscribed(deviceID string) bool {
+	return len(p.server.Topics.Subscribers("device/"+deviceID+"/report").Subscriptions) > 0
+}
+
 // Reply 设置收到完整状态请求时的回复。
 func (p *Printers) Reply(deviceID string, payload []byte) {
 	p.mu.Lock()
