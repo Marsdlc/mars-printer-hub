@@ -1,4 +1,4 @@
-# Go 版试运行，与正在使用的 Java 版同时运行。步骤见 docs/plans/go-trial.md。
+# Go 版试运行，与正在使用的 Java 版同时运行。步骤见 go-trial.md。
 services:
   app:
     image: mars-printer-hub:go-trial
@@ -9,6 +9,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
+      # 与 Java 版相同。Java 版没有设置 TZ 时删除这一行
       TZ: Asia/Shanghai
       # 只读取打印机状态，不发送任何控制指令。试运行期间不要关闭
       MPH_OBSERVE_ONLY: "true"

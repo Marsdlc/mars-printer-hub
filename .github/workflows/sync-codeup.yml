@@ -2,7 +2,8 @@ name: Sync to Codeup
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    # 不同步测试版标签：云效收到版本标签会构建镜像并更新 latest
+    tags: ['v*', '!v*-*']
   workflow_dispatch:
     inputs:
       sync_tags:

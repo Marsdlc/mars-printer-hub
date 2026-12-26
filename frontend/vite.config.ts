@@ -51,7 +51,6 @@ export default defineConfig({
     host: true,
     port: 5173,
     proxy: {
-      '/filaments.json': 'http://localhost:8123',
       '/api': {
         target: 'http://localhost:8123',
         changeOrigin: true,

@@ -1,4 +1,0 @@
-org.springframework.boot.diagnostics.FailureAnalyzer=\
-cn.mars.marsprinterhub.config.flyway.SchemaStartupFailureAnalyzer
-org.springframework.boot.env.EnvironmentPostProcessor=\
-cn.mars.marsprinterhub.config.database.DatabaseEnvironmentPostProcessor

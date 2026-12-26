@@ -35,11 +35,11 @@ npm run build
 
 构建时 API 地址可通过 `VITE_API_BASE_URL` 配置；未设置时使用同源的 `/api`。
 
-生产环境由 Spring Boot 托管页面和接口。新增页面路由时同步维护 `WebMvcConfig` 并测试直接刷新。构建和部署见[根目录说明](../README.md)。
+生产环境由后端程序提供页面和接口。新增页面路由时同步修改 `server/internal/web/web.go` 并测试直接刷新。构建和部署见[根目录说明](../README.md)。
 
 ## API 客户端
 
-`src/api/` 由 `@umijs/openapi` 生成，不应手动修改；`src/api/objectStorage.ts` 是生成过程保留的例外。重新生成前应确保后端 OpenAPI 地址可访问：
+`src/api/` 由 `@umijs/openapi` 生成，不应手动修改；`src/api/objectStorage.ts` 是生成过程保留的例外。接口文档是 `server/internal/openapi/openapi.json`，后端启动后可从下面的地址读取：
 
 ```text
 http://localhost:8123/api/v3/api-docs/default

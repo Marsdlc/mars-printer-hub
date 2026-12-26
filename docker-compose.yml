@@ -1,6 +1,6 @@
-# Mars Printer Hub：应用 + Redis，数据库是 ./data 下的 SQLite 文件。
+# Mars Printer Hub：只有一个应用容器，数据库是 ./data 下的 SQLite 文件。
 # 用法：把这个文件放进一个空目录，运行 docker compose up -d，打开 http://<主机地址>:8123/setup 创建管理员。
-# 使用 MySQL 见 docker-compose.mysql.yml；连接已有的 MySQL、Redis 见 docker-compose.external.yml。
+# 使用 MySQL 见 docker-compose.mysql.yml；连接已有的 MySQL 见 docker-compose.external.yml。
 services:
   app:
     image: marsss816/mars-printer-hub:latest
@@ -9,30 +9,13 @@ services:
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"
     environment:
+      # 按天统计使用的时区，也决定时间怎样存入数据库，部署后不要再改。
+      # 从 1.x 升级时保持原来的设置：原来没有这一行就删除它，否则以前的记录会差 8 小时
+      TZ: Asia/Shanghai
       MPH_DB_TYPE: sqlite
-      SPRING_DATA_REDIS_HOST: redis
       BAMBU_INTRANET: "true"
       # 加密 Home Assistant 令牌和对象存储配置的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
     volumes:
       # SQLite 数据库和配置密钥。必须在本机磁盘上，不要用 SMB 或 NFS 共享
       - ./data:/data
-    depends_on:
-      redis:
-        condition: service_healthy
-
-  # 保存会话、进行中的打印任务和订单草稿：开启 AOF，不要设置 maxmemory。不对外发布端口。
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-volumes:
-  redis-data:

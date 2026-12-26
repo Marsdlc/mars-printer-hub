@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Mars Printer Hub is a 3D printer and filament (spool) management web application. The React frontend communicates with a backend API (Java/Spring, served at `/api`) and supports device monitoring via Bambu MQTT and SSE real-time connections.
+Mars Printer Hub is a 3D printer and filament (spool) management web application. The React frontend communicates with a backend API (Go, in `server/`, served at `/api`) and supports device monitoring via Bambu MQTT and SSE real-time connections.
 
 ## Tech Stack
 
@@ -16,7 +16,7 @@ Mars Printer Hub is a 3D printer and filament (spool) management web application
 - **Charts:** ECharts (echarts-for-react) + Recharts
 - **Icons:** lucide-react
 - **PWA:** vite-plugin-pwa (auto-update service worker)
-- **Deployment:** Static assets in the Spring Boot JAR
+- **Deployment:** Static assets served by the Go backend from the Docker image
 
 ## Architecture
 

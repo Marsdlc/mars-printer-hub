@@ -10,7 +10,14 @@ permissions:
   contents: read
 
 jobs:
+  # 合并请求已由 CI 测试过，只在发布时再跑一遍
+  test:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: test
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +29,12 @@ jobs:
           OWNER: ${{ secrets.DOCKER_USERNAME }}
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_EVENT_NAME" == push ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo "Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-beta.N"; exit 1; }
+            tags="${OWNER}/mars-printer-hub:${GITHUB_REF_NAME#v}"
+            # 测试版不更新 latest，否则所有用户都会升级到测试版
+            [[ "$GITHUB_REF_NAME" == *-beta.* ]] || tags+=",${OWNER}/mars-printer-hub:latest"
             echo "publish=true" >> "$GITHUB_OUTPUT"
-            echo "tags=${OWNER}/mars-printer-hub:${GITHUB_REF_NAME#v},${OWNER}/mars-printer-hub:latest" >> "$GITHUB_OUTPUT"
+            echo "tags=$tags" >> "$GITHUB_OUTPUT"
           else
             echo "tags=mars-printer-hub:check" >> "$GITHUB_OUTPUT"
           fi

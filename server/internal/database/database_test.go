@@ -1,9 +1,7 @@
 package database_test
 
 import (
-	"bytes"
 	"context"
-	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -134,18 +132,4 @@ func TestDuplicateIsRecognized(t *testing.T) {
 			t.Fatalf("应当识别为重复：%v", err)
 		}
 	})
-}
-
-// V1 已随 Java 版发布，两边必须逐字节相同。Java 代码删除后可以去掉这个测试。
-func TestV1MatchesJavaMigration(t *testing.T) {
-	for _, dbType := range []string{"sqlite", "mysql"} {
-		java, err := os.ReadFile("../../../backend/src/main/resources/db/migration/" + dbType + "/V1__init.sql")
-		if err != nil {
-			t.Skip("没有 Java 代码")
-		}
-		local, err := os.ReadFile("migrations/" + dbType + "/V1__init.sql")
-		if err != nil || !bytes.Equal(java, local) {
-			t.Errorf("%s 的 V1 与 Java 版不同：%v", dbType, err)
-		}
-	}
 }

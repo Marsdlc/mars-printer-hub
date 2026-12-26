@@ -4,8 +4,7 @@ import pathlib
 import random
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
-SAMPLES = ROOT / "backend/src/test/resources/bambu"
+SAMPLES = pathlib.Path(__file__).resolve().parent / "samples"
 rng = random.Random(20261225)
 cases = []
 

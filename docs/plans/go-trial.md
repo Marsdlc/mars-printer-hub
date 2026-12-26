@@ -17,7 +17,7 @@
    ```
 
    使用 SQLite 时，先停止 Java 版，把 `data` 目录整个复制到新目录，再启动 Java 版；然后删除 Compose 中的三行 `SPRING_DATASOURCE_*`。
-3. 新建一个空目录，放入 `server/docker-compose.trial.yml`，改好数据库连接。
+3. 新建一个空目录，放入 [docker-compose.trial.yml](docker-compose.trial.yml)，改好数据库连接。`TZ` 要与 Java 版相同：Java 版没有设置就删除这一行，否则页面上以前的时间会差 8 小时。
 4. 把 Java 版数据目录中的 `hub-config.key` 复制到新目录的 `data` 中（替换已有的文件），并让程序能读取：`chown --reference=data data/hub-config.key`。Java 版设置过 `HUB_CONFIG_KEY` 时，改为在 Compose 中填写相同的值。没有密钥时，对象存储和 Home Assistant 无法使用，设备页面不显示任务图片。
 5. 执行 `docker compose -f docker-compose.trial.yml up -d`。
 

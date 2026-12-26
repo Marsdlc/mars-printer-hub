@@ -4,9 +4,9 @@
 
 The following files are based on data from [ha-bambulab](https://github.com/greghesp/ha-bambulab) and may have been trimmed or reformatted. The notice below applies to them.
 
-- [backend/src/main/resources/hms_zh_cn.json](backend/src/main/resources/hms_zh_cn.json): Chinese HMS error messages.
-- [backend/src/main/resources/static/filaments.json](backend/src/main/resources/static/filaments.json): Bambu filament IDs and properties.
-- The two anonymized device payloads in [backend/src/test/resources/bambu](backend/src/test/resources/bambu/README.md), used as test fixtures.
+- [server/internal/hms/hms_zh_cn.json](server/internal/hms/hms_zh_cn.json): Chinese HMS error messages.
+- [frontend/public/filaments.json](frontend/public/filaments.json): Bambu filament IDs and properties.
+- The two anonymized device payloads in [server/testdata/bambu/samples](server/testdata/bambu/samples/README.md), used as test fixtures.
 
 MIT License
 
@@ -38,4 +38,4 @@ The filament brand names, color names and logos in `frontend/public/color.json`,
 
 ## Runtime dependencies
 
-The backend JAR and the Docker image bundle open-source libraries under their own licenses, listed in `backend/pom.xml` and `frontend/package-lock.json`. MySQL Connector/J is distributed under GPLv2 with the Universal FOSS Exception, which permits its use with this MIT-licensed project. The Docker image installs FFmpeg and the Java runtime from their upstream distributions.
+The server binary and the Docker image bundle open-source libraries under their own licenses, listed in `server/go.mod` and `frontend/package-lock.json`. Unmodified copies of go-sql-driver/mysql (MPL 2.0) and Eclipse Paho (EPL 2.0 or EDL 1.0) are included; their source code is available from the module paths in `server/go.mod`. The Docker image is based on Alpine Linux and installs FFmpeg from its package repository.

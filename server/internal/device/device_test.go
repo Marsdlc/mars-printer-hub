@@ -308,7 +308,7 @@ func TestObserveOnlyNeverControls(t *testing.T) {
 				f.t.Fatal(err)
 			}
 		}
-		f.config.WebDir = "../../../backend/src/main/resources/static"
+		f.config.WebDir = "../../../frontend/public"
 		f.printers.Reply(id, []byte(running))
 		s := f.start()
 		eventually(f.t, "只读模式仍能收到状态", func() bool { return percent(s) == 42 })

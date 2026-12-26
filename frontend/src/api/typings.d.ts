@@ -1,13 +1,13 @@
 declare namespace API {
   type AdminBanUserDTO = {
-    userId: number;
     reason?: string;
+    userId: number;
   };
 
   type AdminResetPasswordDTO = {
-    userId: number;
-    newPassword: string;
     confirmPassword: string;
+    newPassword: string;
+    userId: number;
   };
 
   type adminUnbanUserParams = {
@@ -34,99 +34,99 @@ declare namespace API {
 
   type AmsDetailMappingDTO = {
     ams?: number;
-    sourceColor?: string;
-    targetColor?: string;
     filamentId?: string;
     filamentType?: string;
+    sourceColor?: string;
+    targetColor?: string;
     targetFilamentType?: string;
     weight?: number;
   };
 
   type AmsEntityUpdateDTO = {
     amsId: number;
-    temperatureEntityId?: string;
     humidityEntityId?: string;
+    temperatureEntityId?: string;
   };
 
   type AmsInstance = {
-    id?: string;
-    humidity?: string;
-    humidity_raw?: number;
-    temp?: string;
-    tray?: AmsTray[];
     dry_setting?: DrySetting;
     dry_time?: number;
+    humidity?: string;
+    humidity_raw?: number;
+    id?: string;
     info?: Record<string, any>;
+    temp?: string;
+    tray?: AmsTray[];
     zone_info?: AmsZone[];
   };
 
   type AmsSlotsVO = {
-    presence?: "EMPTY" | "READING" | "LOADED" | "UNKNOWN";
-    id?: number;
     amsId?: number;
-    trayInfoIdx?: string;
+    id?: number;
+    presence?: "EMPTY" | "READING" | "LOADED" | "UNKNOWN";
     slotNo?: number;
-    trayType?: string;
-    trayColor?: string;
-    spoolId?: number;
     spool?: SpoolVO;
+    spoolId?: number;
+    trayColor?: string;
+    trayInfoIdx?: string;
+    trayType?: string;
   };
 
   type AmsStatus = {
     ams?: AmsInstance[];
+    power_on_flag?: boolean;
+    tray_exist_bits?: string;
     tray_now?: number;
     tray_tar?: string;
-    tray_exist_bits?: string;
-    power_on_flag?: boolean;
   };
 
   type AmsTray = {
+    exists?: boolean;
     id?: string;
-    remain?: number;
-    tray_info_idx?: string;
-    tray_type?: string;
-    tray_color?: string;
     nozzle_temp_max?: string;
     nozzle_temp_min?: string;
+    remain?: number;
     state?: number;
-    exists?: boolean;
+    tray_color?: string;
+    tray_info_idx?: string;
+    tray_type?: string;
   };
 
   type AmsVO = {
-    id?: number;
-    amsNo?: number;
-    amsName?: string;
     amsModel?: string;
-    zones?: AmsZone[];
-    trayNow?: number;
-    slots?: AmsSlotsVO[];
-    humidity?: string;
-    humidityEntityId?: string;
-    temperature?: string;
-    temperatureEntityId?: string;
+    amsName?: string;
+    amsNo?: number;
     drySetting?: DrySetting;
     dryTime?: number;
+    humidity?: string;
+    humidityEntityId?: string;
+    id?: number;
+    slots?: AmsSlotsVO[];
+    temperature?: string;
+    temperatureEntityId?: string;
+    trayNow?: number;
+    zones?: AmsZone[];
   };
 
   type AmsZone = {
+    drySetting?: DrySetting;
+    dryTime?: number;
+    humidityRaw?: number;
+    temp?: string;
     zoneId?: number;
     zoneSlots?: number[];
-    temp?: string;
-    humidityRaw?: number;
-    dryTime?: number;
-    drySetting?: DrySetting;
   };
 
   type BambuDeviceDTO = {
-    name?: string;
-    online?: boolean;
+    dev_access_code?: string;
     dev_id?: string;
-    print_status?: string;
     dev_model_name?: string;
     dev_product_name?: string;
-    dev_access_code?: string;
-    nozzle_diameter?: number;
     dev_structure?: string;
+    name?: string;
+    nozzle_diameter?: number;
+    online?: boolean;
+    print_status?: string;
   };
 
   type BambuLoginDTO = {
@@ -140,29 +140,31 @@ declare namespace API {
   };
 
   type BambuMqttMessage = {
-    versionInfo?: BambuVersionInfo;
-    empty?: boolean;
-    coolingFanSpeedPercentage?: number;
-    auxFanSpeedPercentage?: number;
-    secondaryAuxFanSpeedPercentage?: number;
-    mc_percent?: number;
-    layer_num?: number;
-    total_layer_num?: number;
-    mc_remaining_time?: number;
-    gcode_state?: string;
-    vt_tray?: AmsTray;
-    vir_slot?: AmsTray[];
     ams?: AmsStatus;
-    net?: NetworkInfo;
-    lights_report?: LightInfo[];
-    cooling_fan_speed?: number;
+    auxFanSpeedPercentage?: number;
+    bed_temper?: number;
     big_fan1_speed?: number;
     big_fan2_speed?: number;
+    chamberFanSpeedPercentage?: number;
+    coolingFanSpeedPercentage?: number;
+    cooling_fan_speed?: number;
     device?: DeviceStatus;
-    bed_temper?: number;
-    nozzle_temper?: number;
-    nozzle_target_temper?: number;
+    empty?: boolean;
+    gcode_state?: string;
     hms?: HmsError[];
+    ipcam?: IpcamInfo;
+    layer_num?: number;
+    lights_report?: LightInfo[];
+    mc_percent?: number;
+    mc_remaining_time?: number;
+    net?: NetworkInfo;
+    nozzle_target_temper?: number;
+    nozzle_temper?: number;
+    secondaryAuxFanSpeedPercentage?: number;
+    total_layer_num?: number;
+    versionInfo?: BambuVersionInfo;
+    vir_slot?: AmsTray[];
+    vt_tray?: AmsTray;
   };
 
   type BambuSmsSendDTO = {
@@ -170,36 +172,36 @@ declare namespace API {
   };
 
   type BambuTaskDTO = {
-    id?: number;
+    amsDetailMapping?: AmsDetailMappingDTO[];
+    bedType?: string;
+    costTime?: number;
+    cover?: string;
     designId?: number;
     designTitle?: string;
-    instanceId?: number;
-    modelId?: string;
-    title?: string;
-    cover?: string;
-    status?: number;
-    feedbackStatus?: number;
-    startTime?: string;
-    endTime?: string;
-    weight?: number;
-    length?: number;
-    costTime?: number;
-    profileId?: number;
-    plateIndex?: number;
-    plateName?: string;
     deviceId?: string;
-    amsDetailMapping?: AmsDetailMappingDTO[];
-    mode?: string;
-    isPublicProfile?: boolean;
-    isPrintable?: boolean;
     deviceModel?: string;
     deviceName?: string;
-    bedType?: string;
+    endTime?: string;
+    feedbackStatus?: number;
+    id?: number;
+    instanceId?: number;
+    isPrintable?: boolean;
+    isPublicProfile?: boolean;
+    length?: number;
+    mode?: string;
+    modelId?: string;
+    plateIndex?: number;
+    plateName?: string;
+    profileId?: number;
+    startTime?: string;
+    status?: number;
+    title?: string;
+    weight?: number;
   };
 
   type BambuTaskListResponseDTO = {
-    total?: number;
     hits?: BambuTaskDTO[];
+    total?: number;
   };
 
   type BambuVersionInfo = {
@@ -524,9 +526,9 @@ declare namespace API {
   };
 
   type ConfigItemVO = {
+    enabled?: boolean;
     key?: string;
     name?: string;
-    enabled?: boolean;
   };
 
   type bambuMqttConnectParams = {
@@ -536,8 +538,8 @@ declare namespace API {
 
   type Consumable = {
     material?: number;
-    weight?: number;
     price?: number;
+    weight?: number;
   };
 
   type Ctc = {
@@ -550,14 +552,14 @@ declare namespace API {
   };
 
   type DailyInboundStats = {
-    date?: string;
-    count?: number;
     amount?: number;
+    count?: number;
+    date?: string;
   };
 
   type DatabaseInfoVO = {
-    type?: string;
     backupDownloadSupported?: boolean;
+    type?: string;
   };
 
   type deleteDraftParams = {
@@ -585,42 +587,42 @@ declare namespace API {
   };
 
   type DeviceCompleteVO = {
-    deviceWritesSupported?: boolean;
-    status?: PrinterStatusVO;
+    activeNozzle?: string;
     amsList?: AmsVO[];
-    mqttConnectStatus?: number;
-    power?: HomeAssistantEntityStateVO;
+    bedTemp?: number;
     chamberLight?: string;
     chamberLight2?: string;
-    workLight?: string;
-    fans?: FanStatusVO;
-    bedTemp?: number;
     chamberTemp?: number;
-    nozzleTemp?: number;
-    activeNozzle?: string;
-    targetNozzleTemp?: number;
+    deviceWritesSupported?: boolean;
+    fans?: FanStatusVO;
+    hmsErrors?: HmsErrorVO[];
+    lastUpdateTime?: number;
+    layerNum?: number;
     leftNozzleTemp?: number;
     leftTargetNozzleTemp?: number;
+    mqttConnectStatus?: number;
+    nozzleTemp?: number;
+    power?: HomeAssistantEntityStateVO;
     rightNozzleTemp?: number;
     rightTargetNozzleTemp?: number;
-    hmsErrors?: HmsErrorVO[];
-    layerNum?: number;
+    status?: PrinterStatusVO;
+    targetNozzleTemp?: number;
     totalLayerNum?: number;
-    lastUpdateTime?: number;
+    workLight?: string;
   };
 
   type DeviceSimpleVO = {
-    id?: number;
-    name?: string;
-    model?: string;
     deviceId?: string;
+    id?: number;
+    model?: string;
+    name?: string;
     sort?: number;
   };
 
   type DeviceStatus = {
-    extruder?: Extruder;
-    ctc?: Ctc;
     airduct?: Airduct;
+    ctc?: Ctc;
+    extruder?: Extruder;
   };
 
   type DeviceStatusCache = {
@@ -630,12 +632,12 @@ declare namespace API {
   };
 
   type DeviceStreamVO = {
-    streamType?: string;
-    url?: string;
     fps?: number;
     latencyHint?: string;
     liveviewCamera?: string;
     liveviewCameras?: string[];
+    streamType?: string;
+    url?: string;
   };
 
   type disconnectStreamParams = {
@@ -663,15 +665,15 @@ declare namespace API {
   };
 
   type FanStatusVO = {
-    coolingFanSpeedPercentage?: number;
     auxFanSpeedPercentage?: number;
     chamberFanSpeedPercentage?: number;
+    coolingFanSpeedPercentage?: number;
     secondaryAuxFanSpeedPercentage?: number;
   };
 
   type FinalQuote = {
-    logistics?: number;
     design?: number;
+    logistics?: number;
     other?: number;
   };
 
@@ -818,19 +820,19 @@ declare namespace API {
   type HmsErrorVO = {
     code?: string;
     message?: string;
-    severity?: string;
     module?: string;
+    severity?: string;
   };
 
   type HomeAssistantConfigSaveDTO = {
-    baseUrl: string;
     apiKey?: string;
+    baseUrl: string;
     scaleEntityId?: string;
   };
 
   type HomeAssistantConfigVO = {
-    baseUrl?: string;
     apiKey?: string;
+    baseUrl?: string;
     scaleEntityId?: string;
   };
 
@@ -841,31 +843,43 @@ declare namespace API {
   };
 
   type HomeVO = {
-    weeklyUsedTime?: number;
-    successfulPrints?: number;
-    totalUsedSpoolsWeight?: number;
+    last10UsedRecords?: SpoolUsedRecordHomeSummaryVO[];
+    lowStock?: SpoolHomeSummaryVO[];
     printers?: PrinterHomeSummaryVO[];
     recentlyAdded?: SpoolHomeSummaryVO[];
-    lowStock?: SpoolHomeSummaryVO[];
-    last10UsedRecords?: SpoolUsedRecordHomeSummaryVO[];
+    successfulPrints?: number;
+    totalUsedSpoolsWeight?: number;
+    weeklyUsedTime?: number;
   };
 
   type IPageOrderVO = {
-    total?: number;
-    records?: OrderVO[];
+    current?: number;
     pages?: number;
+    records?: OrderVO[];
+    size?: number;
+    total?: number;
   };
 
   type IPageSpoolUsedRecordVO = {
-    total?: number;
-    records?: SpoolUsedRecordVO[];
+    current?: number;
     pages?: number;
+    records?: SpoolUsedRecordVO[];
+    size?: number;
+    total?: number;
   };
 
   type IPageSpoolVO = {
-    total?: number;
-    records?: SpoolVO[];
+    current?: number;
     pages?: number;
+    records?: SpoolVO[];
+    size?: number;
+    total?: number;
+  };
+
+  type IpcamInfo = {
+    current_liveview?: number;
+    rtsp_url?: string;
+    support_liveview_cams?: number[];
   };
 
   type isDeviceOnlineParams = {
@@ -876,8 +890,8 @@ declare namespace API {
   type JsonNode = true;
 
   type LightInfo = {
-    node?: string;
     mode?: string;
+    node?: string;
   };
 
   type listOrdersParams = {
@@ -943,8 +957,8 @@ declare namespace API {
   };
 
   type Module = {
-    name?: string;
     id?: string;
+    name?: string;
     productName?: string;
   };
 
@@ -960,70 +974,70 @@ declare namespace API {
 
   type NotificationConfigDTO = {
     channel?: string;
-    name?: string;
-    enabled?: boolean;
-    sort?: number;
     config?: Record<string, any>;
+    enabled?: boolean;
+    name?: string;
+    sort?: number;
   };
 
   type NotificationResult = {
-    success?: boolean;
-    messageId?: string;
     channel?: string;
     errorMessage?: string;
-    sendTime?: string;
+    messageId?: string;
     responseData?: Record<string, any>;
+    sendTime?: string;
+    success?: boolean;
   };
 
   type ObjectStorageConfigSaveDTO = {
-    enabled: boolean;
-    provider?: "COS" | "R2" | "RUSTFS";
-    bucket?: string;
-    region?: string;
-    endpoint?: string;
-    accountId?: string;
-    publicUrl?: string;
     accessKey?: string;
+    accountId?: string;
+    bucket?: string;
+    enabled: boolean;
+    endpoint?: string;
+    provider?: "COS" | "R2" | "RUSTFS";
+    publicUrl?: string;
+    region?: string;
     secretKey?: string;
   };
 
   type ObjectStorageConfigVO = {
-    enabled?: boolean;
-    provider?: string;
-    bucket?: string;
-    region?: string;
-    endpoint?: string;
     accountId?: string;
-    publicUrl?: string;
+    bucket?: string;
     credentialsConfigured?: boolean;
+    enabled?: boolean;
+    endpoint?: string;
     loadFailed?: boolean;
+    provider?: string;
+    publicUrl?: string;
+    region?: string;
   };
 
   type OpenDeviceInfoVO = {
-    name?: string;
-    deviceId?: string;
-    model?: string;
-    printStatus?: string;
-    printProgress?: number;
-    taskImage?: string;
-    remainingTime?: number;
+    activeNozzle?: string;
+    bedTemp?: number;
     chamberLight?: string;
     chamberLight2?: string;
-    workLight?: string;
-    fans?: FanStatusVO;
-    bedTemp?: number;
     chamberTemp?: number;
-    nozzleTemp?: number;
-    activeNozzle?: string;
-    targetNozzleTemp?: number;
+    deviceId?: string;
+    fans?: FanStatusVO;
+    hmsErrors?: HmsErrorVO[];
+    layerNum?: number;
     leftNozzleTemp?: number;
     leftTargetNozzleTemp?: number;
+    model?: string;
+    name?: string;
+    nozzleTemp?: number;
+    printProgress?: number;
+    printStatus?: string;
+    remainingTime?: number;
     rightNozzleTemp?: number;
     rightTargetNozzleTemp?: number;
-    layerNum?: number;
+    targetNozzleTemp?: number;
+    taskImage?: string;
     totalLayerNum?: number;
     trayType?: string;
-    hmsErrors?: HmsErrorVO[];
+    workLight?: string;
   };
 
   type OpenRegistrationConfigSaveDTO = {
@@ -1046,51 +1060,51 @@ declare namespace API {
   };
 
   type OrderCreateDTO = {
-    id?: number;
-    orderName: string;
     customerName: string;
     customerSource?: string;
-    totalIncome: number;
-    electricityCost?: number;
-    logisticsCost?: number;
     designCost?: number;
+    electricityCost?: number;
+    id?: number;
     laborCost?: number;
+    logisticsCost?: number;
+    orderName: string;
     otherCost?: number;
     remark?: string;
+    totalIncome: number;
   };
 
   type OrderItem = {
-    column?: string;
     asc?: boolean;
+    column?: string;
   };
 
   type OrderOtherCostUpdateDTO = {
-    id?: number;
-    electricityCost?: number;
-    logisticsCost?: number;
     designCost?: number;
+    electricityCost?: number;
+    id?: number;
     laborCost?: number;
+    logisticsCost?: number;
     otherCost?: number;
   };
 
   type OrderQuantityAdjustDTO = {
-    orderId: number;
     operation: "INBOUND" | "OUTBOUND";
+    orderId: number;
     quantity: number;
     unitPrice?: number;
   };
 
   type OrderQuoteDraftDTO = {
-    id?: number;
-    timestamp?: number;
-    orderName?: string;
-    customerName?: string;
-    printDuration?: number;
-    power?: number;
-    electricityPrice?: number;
-    laborHourlyRate?: number;
     consumables?: Consumable[];
+    customerName?: string;
+    electricityPrice?: number;
     finalQuote?: FinalQuote;
+    id?: number;
+    laborHourlyRate?: number;
+    orderName?: string;
+    power?: number;
+    printDuration?: number;
+    timestamp?: number;
     totalIncome?: number;
   };
 
@@ -1099,8 +1113,8 @@ declare namespace API {
   };
 
   type OrderSummaryDTO = {
-    totalIncome?: number;
     totalCost?: number;
+    totalIncome?: number;
     totalProfit?: number;
   };
 
@@ -1110,66 +1124,66 @@ declare namespace API {
   };
 
   type OrderUpdateDTO = {
-    id?: number;
-    orderName?: string;
     customerName?: string;
     customerSource?: string;
+    id?: number;
+    orderName?: string;
     otherCost?: number;
-    totalIncome?: number;
     remark?: string;
+    totalIncome?: number;
   };
 
   type OrderVO = {
-    id?: number;
-    userId?: number;
-    orderName?: string;
+    createTime?: string;
     customerName?: string;
     customerSource?: string;
-    status?: number;
-    startTime?: string;
-    endTime?: string;
-    materialCost?: number;
-    electricityCost?: number;
-    logisticsCost?: number;
     designCost?: number;
-    laborCost?: number;
-    otherCost?: number;
-    totalIncome?: number;
-    quantity?: number;
-    profit?: number;
-    remark?: string;
+    electricityCost?: number;
+    endTime?: string;
+    id?: number;
     images?: string[];
+    laborCost?: number;
+    logisticsCost?: number;
+    materialCost?: number;
     models?: string[];
-    createTime?: string;
+    orderName?: string;
+    otherCost?: number;
+    profit?: number;
+    quantity?: number;
+    remark?: string;
+    startTime?: string;
+    status?: number;
+    totalIncome?: number;
+    userId?: number;
   };
 
   type PagePrinterVO = {
-    records?: PrinterVO[];
-    total?: number;
-    size?: number;
-    current?: number;
-    orders?: OrderItem[];
-    optimizeCountSql?: PagePrinterVO;
-    searchCount?: PagePrinterVO;
-    optimizeJoinOfCountSql?: boolean;
-    maxLimit?: number;
     countId?: string;
+    current?: number;
+    maxLimit?: number;
+    optimizeCountSql?: PagePrinterVO;
+    optimizeJoinOfCountSql?: boolean;
+    orders?: OrderItem[];
     pages?: number;
+    records?: PrinterVO[];
+    searchCount?: PagePrinterVO;
+    size?: number;
+    total?: number;
   };
 
   type PasskeyAssertionStartVO = {
-    requestId?: string;
     options?: JsonNode;
+    requestId?: string;
   };
 
   type PasskeyConfigSaveDTO = {
-    rpId: string;
     origins: string[];
+    rpId: string;
   };
 
   type PasskeyConfigVO = {
-    rpId?: string;
     origins?: string[];
+    rpId?: string;
   };
 
   type PasskeyRegisterResultVO = {
@@ -1178,46 +1192,46 @@ declare namespace API {
   };
 
   type PasskeyRegistrationStartVO = {
-    requestId?: string;
     options?: JsonNode;
+    requestId?: string;
   };
 
   type PriceRangeDistribution = {
-    priceRange?: string;
     count?: number;
-    minPrice?: number;
     maxPrice?: number;
+    minPrice?: number;
+    priceRange?: string;
   };
 
   type PrinterChamberTempEntityUpdateDTO = {
-    printerId: number;
     chamberTempEntityId?: string;
+    printerId: number;
   };
 
   type PrinterCustomCameraRtspUrlUpdateDTO = {
-    printerId: number;
     customCameraRtspUrl?: string;
+    printerId: number;
   };
 
   type PrinterHomeSummaryVO = {
-    id?: number;
-    name?: string;
-    model?: string;
     deviceId?: string;
-    status?: string;
+    id?: number;
     mcPercent?: number;
+    model?: string;
+    name?: string;
     remainingTime?: number;
     sort?: number;
+    status?: string;
   };
 
   type PrinterLocationUpdateDTO = {
-    printerId: number;
     location?: string;
+    printerId: number;
   };
 
   type PrinterPowerEntityUpdateDTO = {
-    printerId: number;
     powerEntityId?: string;
+    printerId: number;
   };
 
   type PrinterRefreshDTO = {
@@ -1230,13 +1244,13 @@ declare namespace API {
   };
 
   type PrinterStatusVO = {
-    name?: string;
     deviceId?: string;
     model?: string;
-    printStatus?: string;
+    name?: string;
     printProgress?: number;
-    taskImage?: string;
+    printStatus?: string;
     remainingTime?: number;
+    taskImage?: string;
   };
 
   type PrinterUnbindDTO = {
@@ -1244,19 +1258,19 @@ declare namespace API {
   };
 
   type PrinterVO = {
-    id?: number;
-    userId?: number;
-    name?: string;
-    deviceId?: string;
-    model?: string;
     accessCode?: string;
+    chamberTempEntityId?: string;
+    createTime?: string;
+    customCameraRtspUrl?: string;
+    deviceId?: string;
+    id?: number;
     ipAddress?: string;
     location?: string;
+    model?: string;
+    name?: string;
     powerEntityId?: string;
-    chamberTempEntityId?: string;
-    customCameraRtspUrl?: string;
-    createTime?: string;
     updateTime?: string;
+    userId?: number;
   };
 
   type PublicAccessUrlSaveDTO = {
@@ -1285,115 +1299,115 @@ declare namespace API {
   };
 
   type SpoolCreateDTO = {
-    name: string;
-    materialType: string;
-    color?: string;
+    appearance?: number;
     brand?: string;
+    color?: string;
+    materialType: string;
+    name: string;
     netWeight: number;
+    num: number;
+    price?: number;
+    remark?: string;
     spoolWeight: number;
     usedWeight?: number;
-    price?: number;
-    appearance?: number;
-    remark?: string;
-    num: number;
   };
 
   type SpoolHomeSummaryVO = {
-    id?: number;
-    name?: string;
-    materialType?: string;
-    color?: string;
-    brand?: string;
     appearance?: number;
-    remainingWeight?: number;
-    remainingPercentage?: number;
+    brand?: string;
+    color?: string;
     createTime?: string;
+    id?: number;
+    materialType?: string;
+    name?: string;
+    remainingPercentage?: number;
+    remainingWeight?: number;
   };
 
   type SpoolQueryOptionsVO = {
-    materialTypes?: string[];
-    brand?: string[];
     appearance?: number[];
+    brand?: string[];
+    materialTypes?: string[];
   };
 
   type SpoolSummaryVO = {
-    totalCount?: number;
-    totalPrice?: number;
-    totalNetWeight?: number;
-    totalUsedWeight?: number;
-    totalRemainingWeight?: number;
-    totalCost?: number;
-    totalElectricityCost?: number;
-    totalDepreciationCost?: number;
-    materialTypeDistribution?: Record<string, any>;
+    appearanceDistribution?: Record<string, any>;
     brandDistribution?: Record<string, any>;
     colorDistribution?: Record<string, any>;
-    appearanceDistribution?: Record<string, any>;
-    usageStatusDistribution?: UsageStatusDistribution;
+    materialTypeDistribution?: Record<string, any>;
     priceRangeDistribution?: PriceRangeDistribution[];
     recent30DaysInboundStats?: DailyInboundStats[];
+    totalCost?: number;
+    totalCount?: number;
+    totalDepreciationCost?: number;
+    totalElectricityCost?: number;
+    totalNetWeight?: number;
+    totalPrice?: number;
+    totalRemainingWeight?: number;
+    totalUsedWeight?: number;
+    usageStatusDistribution?: UsageStatusDistribution;
   };
 
   type SpoolUpdateDTO = {
-    id: number;
-    name?: string;
-    materialType?: string;
-    color?: string;
+    appearance?: number;
     brand?: string;
+    color?: string;
+    firstUsedTime?: string;
+    id: number;
+    lastUsedTime?: string;
+    materialType?: string;
+    name?: string;
     netWeight?: number;
+    price?: number;
+    remark?: string;
     spoolWeight?: number;
     usedWeight?: number;
-    price?: number;
-    firstUsedTime?: string;
-    lastUsedTime?: string;
-    appearance?: number;
-    remark?: string;
   };
 
   type SpoolUsedRecordHomeSummaryVO = {
+    actualWeight?: number;
+    cost?: number;
+    coverUrl?: string;
+    createTime?: string;
+    depreciationCost?: number;
+    electricityCost?: number;
     id?: number;
     spoolId?: number;
     spoolName?: string;
-    title?: string;
-    coverUrl?: string;
     status?: number;
     statusText?: string;
-    actualWeight?: number;
-    cost?: number;
-    electricityCost?: number;
-    depreciationCost?: number;
-    createTime?: string;
+    title?: string;
   };
 
   type SpoolUsedRecordVO = {
-    id?: number;
-    userId?: number;
-    taskId?: number;
-    spoolId?: number;
-    spoolVO?: SpoolVO;
-    title?: string;
-    coverUrl?: string;
-    status?: number;
-    statusText?: string;
-    printProgress?: number;
-    taskWeight?: number;
     actualWeight?: number;
     cost?: number;
-    electricityCost?: number;
-    depreciationCost?: number;
-    startTime?: string;
-    endTime?: string;
-    deviceName?: string;
-    orderId?: number;
+    coverUrl?: string;
     createTime?: string;
+    depreciationCost?: number;
+    deviceName?: string;
+    electricityCost?: number;
+    endTime?: string;
+    id?: number;
+    orderId?: number;
+    printProgress?: number;
+    spoolId?: number;
+    spoolVO?: SpoolVO;
+    startTime?: string;
+    status?: number;
+    statusText?: string;
+    taskId?: number;
+    taskWeight?: number;
+    title?: string;
+    userId?: number;
   };
 
   type SpoolUsedSnapshots = {
-    id?: number;
-    recordId?: number;
-    percent?: number;
-    imageUrl?: string;
     createTime?: string;
+    id?: number;
+    imageUrl?: string;
+    percent?: number;
+    recordId?: number;
   };
 
   type SpoolUseDTO = {
@@ -1404,24 +1418,24 @@ declare namespace API {
   };
 
   type SpoolVO = {
-    id?: number;
-    name?: string;
-    materialType?: string;
-    color?: string;
-    brand?: string;
-    netWeight?: number;
-    spoolWeight?: number;
-    usedWeight?: number;
-    price?: number;
-    remark?: string;
     appearance?: number;
-    remainingWeight?: number;
-    remainingPercentage?: number;
-    firstUsedTime?: string;
-    lastUsedTime?: string;
-    userId?: number;
+    brand?: string;
+    color?: string;
     createTime?: string;
+    firstUsedTime?: string;
+    id?: number;
+    lastUsedTime?: string;
+    materialType?: string;
+    name?: string;
+    netWeight?: number;
+    price?: number;
+    remainingPercentage?: number;
+    remainingWeight?: number;
+    remark?: string;
+    spoolWeight?: number;
     updateTime?: string;
+    usedWeight?: number;
+    userId?: number;
   };
 
   type SseEmitter = {
@@ -1467,9 +1481,9 @@ declare namespace API {
   };
 
   type UsageStatusDistribution = {
-    unused?: number;
-    inUse?: number;
     finished?: number;
+    inUse?: number;
+    unused?: number;
   };
 
   type UserApiKeyCreateDTO = {
@@ -1477,15 +1491,15 @@ declare namespace API {
   };
 
   type UserApiKeyCreateVO = {
-    id?: number;
-    name?: string;
-    keyPrefix?: string;
-    status?: number;
-    lastUsedTime?: string;
-    lastUsedIp?: string;
-    createTime?: string;
-    updateTime?: string;
     apiKey?: string;
+    createTime?: string;
+    id?: number;
+    keyPrefix?: string;
+    lastUsedIp?: string;
+    lastUsedTime?: string;
+    name?: string;
+    status?: number;
+    updateTime?: string;
   };
 
   type UserApiKeyUpdateDTO = {
@@ -1493,13 +1507,13 @@ declare namespace API {
   };
 
   type UserApiKeyVO = {
-    id?: number;
-    name?: string;
-    keyPrefix?: string;
-    status?: number;
-    lastUsedTime?: string;
-    lastUsedIp?: string;
     createTime?: string;
+    id?: number;
+    keyPrefix?: string;
+    lastUsedIp?: string;
+    lastUsedTime?: string;
+    name?: string;
+    status?: number;
     updateTime?: string;
   };
 
@@ -1512,53 +1526,53 @@ declare namespace API {
   };
 
   type UserChangePasswordDTO = {
-    oldPassword: string;
-    newPassword: string;
     confirmPassword: string;
+    newPassword: string;
+    oldPassword: string;
   };
 
   type UserConfigDTO = {
-    powerWatt?: number;
-    electricityPricePerKwh?: number;
+    cornerStyle?: string;
     depreciationPerHour?: number;
+    desktopLayout?: string;
+    desktopTheme?: string;
+    electricityPricePerKwh?: number;
+    font?: string;
     laborCostPerHour?: number;
+    mobileBackgroundUrl?: string;
+    mobileTheme?: string;
+    orderDefaultStatus?: string;
     pageSize?: number;
+    powerWatt?: number;
     spoolDefaultStatus?: string;
     spoolRecordDefaultStatus?: string;
-    orderDefaultStatus?: string;
-    desktopTheme?: string;
-    mobileTheme?: string;
-    font?: string;
-    desktopLayout?: string;
     webBackgroundUrl?: string;
-    mobileBackgroundUrl?: string;
-    cornerStyle?: string;
   };
 
   type UserListItemVO = {
-    id?: number;
-    username?: string;
-    nickname?: string;
-    createTime?: string;
-    lastLoginTime?: string;
-    isBanned?: boolean;
-    banTime?: string;
     banReason?: string;
+    banTime?: string;
+    createTime?: string;
+    id?: number;
+    isBanned?: boolean;
+    lastLoginTime?: string;
+    nickname?: string;
+    username?: string;
   };
 
   type UserLoginDTO = {
-    username: string;
     password: string;
+    username: string;
   };
 
   type UserPasskeyCredentialVO = {
-    id?: number;
-    credentialId?: string;
-    nickname?: string;
     attachment?: string;
-    transports?: string;
-    lastUsedTime?: string;
     createTime?: string;
+    credentialId?: string;
+    id?: number;
+    lastUsedTime?: string;
+    nickname?: string;
+    transports?: string;
   };
 
   type UserPasskeyLoginFinishDTO = {
@@ -1579,35 +1593,35 @@ declare namespace API {
   };
 
   type UserRegisterDTO = {
-    username: string;
-    password: string;
-    nickname?: string;
     bambuRegion?: "CHINA" | "OTHER";
+    nickname?: string;
+    password: string;
+    username: string;
   };
 
   type UserUpdateDTO = {
-    nickname?: string;
-    email?: string;
-    phone?: string;
     avatar?: string;
+    email?: string;
+    nickname?: string;
+    phone?: string;
   };
 
   type UserVO = {
-    id?: number;
-    username?: string;
-    nickname?: string;
     avatar?: string;
-    email?: string;
-    phone?: string;
-    role?: string;
-    createTime?: string;
-    bambuUsername?: string;
     bambuRegion?: "CHINA" | "OTHER";
     bambuTokenExpireTime?: string;
-    lastLoginTime?: string;
-    isBanned?: boolean;
+    bambuUsername?: string;
     banReason?: string;
     banTime?: string;
+    createTime?: string;
+    email?: string;
+    id?: number;
+    isBanned?: boolean;
     isIntranet?: boolean;
+    lastLoginTime?: string;
+    nickname?: string;
+    phone?: string;
+    role?: string;
+    username?: string;
   };
 }

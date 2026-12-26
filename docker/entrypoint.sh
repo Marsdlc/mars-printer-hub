@@ -1,9 +1,8 @@
 #!/bin/sh
-# Start as root only long enough to pick the user that owns the data directory:
-# - a directory Docker just created for a bind mount belongs to root and is handed to the built-in user 10001;
-# - a directory that already belongs to someone (for example ./data on the host) keeps its owner,
-#   and the app runs as that user so the host can still read and back up the files.
-# When the container is started with an explicit --user, the app runs as that user unchanged.
+# 以 root 启动时，改用数据目录所有者的身份运行：
+# - Docker 新建的挂载目录属于 root，交给内置用户 10001；
+# - 已有所有者的目录保持不变，宿主机上仍能直接读取和备份。
+# 用 --user 启动时不做改动。
 set -eu
 if [ "$(id -u)" = 0 ]; then
     owner=$(stat -c '%u:%g' /data)
@@ -12,9 +11,6 @@ if [ "$(id -u)" = 0 ]; then
         owner=10001:10001
     fi
     export HOME=/tmp
-    # JAVA_OPTS holds several options and is split on purpose.
-    # shellcheck disable=SC2086
-    exec setpriv --reuid="${owner%%:*}" --regid="${owner##*:}" --clear-groups -- java $JAVA_OPTS -jar /app/app.jar
+    exec setpriv --reuid="${owner%%:*}" --regid="${owner##*:}" --clear-groups -- /app/mars-printer-hub
 fi
-# shellcheck disable=SC2086
-exec java $JAVA_OPTS -jar /app/app.jar
+exec /app/mars-printer-hub

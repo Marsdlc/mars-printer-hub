@@ -1,8 +1,8 @@
-# Mars Printer Hub：应用 + MySQL 8 + Redis。
+# Mars Printer Hub：应用 + MySQL 8。
 # 用法：把这个文件放进一个空目录，生成数据库密码后启动：
 #   echo "MYSQL_PASSWORD=$(openssl rand -hex 16)" > .env
 #   docker compose -f docker-compose.mysql.yml up -d
-# .env 中的密码在数据库初始化后不要再改。MySQL 和 Redis 都不对外发布端口。
+# .env 中的密码在数据库初始化后不要再改。MySQL 不对外发布端口。
 services:
   app:
     image: marsss816/mars-printer-hub:latest
@@ -11,22 +11,20 @@ services:
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"
     environment:
+      # 按天统计使用的时区，也决定时间怎样存入数据库，部署后不要再改。
+      # 从 1.x 升级时保持原来的设置：原来没有这一行就删除它，否则以前的记录会差 8 小时
+      TZ: Asia/Shanghai
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mars_printer_hub?allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: printer_hub
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      SPRING_DATA_REDIS_HOST: redis
       BAMBU_INTRANET: "true"
       # 加密 Home Assistant 令牌和对象存储配置的密钥。留空时自动生成到 ./data/hub-config.key
       HUB_CONFIG_KEY: ${HUB_CONFIG_KEY:-}
-      # 可选，仅首次接管 v4.0.4 MySQL 时转换 Home Assistant 令牌，升级后请移除旧密钥
-      HUB_LEGACY_KEY: ${HUB_LEGACY_KEY:-}
     volumes:
       # 配置密钥文件，与数据库备份分开保存
       - ./data:/data
     depends_on:
       mysql:
-        condition: service_healthy
-      redis:
         condition: service_healthy
 
   mysql:
@@ -46,19 +44,5 @@ services:
       retries: 30
       start_period: 15s
 
-  # 保存会话、进行中的打印任务和订单草稿：开启 AOF，不要设置 maxmemory。
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
 volumes:
   mysql-data:
-  redis-data:

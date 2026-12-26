@@ -64,7 +64,7 @@ func TestContract(t *testing.T) {
 				c.CloudAPI = bambuCloud.URL
 				// 假打印机的证书不可信，所以走云端的连接一定失败
 				c.LANConnect, c.PrinterPort, c.CloudHost = true, printers.Port, "127.0.0.1"
-				c.WebDir = "../../../backend/src/main/resources/static"
+				c.WebDir = "../../../frontend/public"
 				server := start(t, c)
 				target := contract.Target{BaseURL: server.URL, DB: testdb.Open(t, c, false).DB.DB, Printers: printers, Cloud: bambuCloud}
 				actual, err := contract.Run(target, steps, golden)

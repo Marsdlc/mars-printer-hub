@@ -5,6 +5,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # 发布前由 release.yml 调用
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,41 +16,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
-    name: Backend (${{ matrix.db }})
+  server:
+    name: Server (${{ matrix.db }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          # 单元测试、SQLite 持久层测试和整应用测试
-          - db: sqlite
-            groups: -DexcludedGroups=mysql
-          # MySQL 持久层、结构一致性和整应用测试
-          - db: mysql
-            groups: -Dgroups=mysql,app,docker
+          # 设置了 MySQL 地址时，同样的用例会在两种数据库上各运行一遍
+          - db: sqlite, race
+            flags: -race
+          - db: sqlite, mysql
+            mysql: root:test@127.0.0.1:3306
     env:
-      MPH_DB_TYPE: ${{ matrix.db }}
-      # Docker 不可用时让测试失败，而不是静默跳过 Testcontainers 测试
-      MPH_REQUIRE_DOCKER: 'true'
+      MPH_TEST_MYSQL: ${{ matrix.mysql }}
+      # 连不上 MySQL 时让测试失败，而不是跳过
+      MPH_REQUIRE_MYSQL: ${{ matrix.mysql != '' }}
     defaults:
       run:
-        working-directory: backend
+        working-directory: server
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-go@v5
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Start MySQL
+        if: matrix.mysql
+        run: |
+          docker run -d --name mysql -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0
+          timeout 90 sh -c 'until docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -e "SELECT 1" >/dev/null 2>&1; do sleep 1; done'
+      - name: Check
+        run: |
+          test -z "$(gofmt -l . | tee /dev/stderr)"
+          go vet ./...
       - name: Test
-        run: ./mvnw -B -ntp verify ${{ matrix.groups }}
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
+        run: go test ${{ matrix.flags }} ./...
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: surefire-${{ matrix.db }}
-          path: backend/target/surefire-reports/
-          retention-days: 7
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
