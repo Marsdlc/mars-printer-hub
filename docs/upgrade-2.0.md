@@ -2,6 +2,18 @@
 
 2.0 把后端从 Java 换成了 Go：内存占用从几百 MB 降到几十 MB，不再需要 Redis，启动只要一两秒。页面、接口和数据都不变。
 
+## 暂时留在 1.x
+
+`latest` 从 2.0.0 起是 Go 版。暂时不想升级时，把 Compose 文件中的 `image` 固定为 `1.0.7`，否则下次执行 `docker compose pull` 就会升级：
+
+```yaml
+image: marsss816/mars-printer-hub:1.0.7
+```
+
+- 使用 Watchtower 等自动更新工具时尤其要固定，否则会在没有备份的情况下自动升级。
+- `v1.0.7` 标签中的 Compose 文件写的也是 `latest`，下载后同样要改。
+- 1.x 不再增加功能，只修复严重问题。
+
 ## 升级前
 
 - **等打印任务结束再升级。** 正在打印的任务，升级前的封面、截图和用过的槽位保存在 Redis 中，不会带过来，可能扣错耗材。
@@ -17,6 +29,7 @@ docker compose pull && docker compose up -d
 docker compose logs app
 ```
 
+- **使用阿里云镜像的用户**：阿里云镜像不再更新，也没有 2.0。请把 `image` 改为 `marsss816/mars-printer-hub:latest`。
 - 用 `latest` 时不用改标签。使用其他 Compose 文件时加上 `-f <文件名>`。
 - 日志中出现“服务已启动”就是升级完成。以“以下环境变量已不再使用”开头的提示可以忽略，也可以删掉那些变量。
 - 升级后需要**重新登录**，未保存的订单草稿会丢失。
@@ -34,7 +47,7 @@ docker compose logs app
 
 ## 退回 1.x
 
-同样等打印任务结束，把 `image` 的标签改成 `1.0.7`（阿里云镜像是 `v1.0.7`），再执行 `docker compose up -d`。
+同样等打印任务结束，把 `image` 的标签改成 `1.0.7`，再执行 `docker compose up -d`。
 
 - 2.0 只新增了几张表，没有改动原来的表，1.0.7 可以直接打开。2.0 期间新增的记录都会保留。
 - 1.x 需要 Redis。已经删除的话，先把 `redis` 服务和 `SPRING_DATA_REDIS_HOST` 加回来。

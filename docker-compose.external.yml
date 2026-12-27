@@ -7,7 +7,6 @@
 services:
   app:
     image: marsss816/mars-printer-hub:latest
-    # 国内用户可改用阿里云镜像：registry.cn-shenzhen.aliyuncs.com/marsss/mars-printer-hub:latest
     restart: unless-stopped
     ports:
       - "8123:8123"   # 只允许本机访问时改为 "127.0.0.1:8123:8123"
