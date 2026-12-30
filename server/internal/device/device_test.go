@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -100,6 +101,11 @@ func eventually(t *testing.T, what string, condition func() bool) {
 func (f *fixture) connected(s *Service) {
 	f.t.Helper()
 	eventually(f.t, "连接打印机", func() bool { return s.mqtt.Kind(id) == mqtt.LAN && f.printers.Subscribed(id) })
+	// 订阅后还要请求一次状态才算连接完成，在此之前断线会被当作连接失败，不会触发重连
+	if lock, ok := s.connecting.Load(id); ok {
+		lock.(*sync.Mutex).Lock()
+		defer lock.(*sync.Mutex).Unlock()
+	}
 }
 
 func percent(s *Service) int {
