@@ -56,10 +56,12 @@ import { FormattedTime } from '@/components/ui/formatted-time'
 import OrderQuoteDialog from './OrderQuoteDialog'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
+import { useActionFeedback } from '@/hooks/useActionFeedback'
 import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { showRequestError } from '@/request'
 import { DEFAULT_ORDER_STATUS, normalizeOrderStatus } from '@/utils/userPreferences'
 import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
+import { PhaseButton } from '@/components/FeedbackButton'
 import { cn } from '@/lib/utils'
 
 const cardBase = 'rounded-xl border bg-card text-card-foreground shadow-xs'
@@ -172,8 +174,10 @@ export default function OrderManageView() {
                     writeViewCache(cacheKey, result)
                     showList(result)
                 }
+                return true
             } catch (error) {
                 if (requestId === listRequestIdRef.current) showRequestError(error, '获取订单列表失败')
+                return false
             } finally {
                 if (requestId === listRequestIdRef.current) setLoading(false)
             }
@@ -239,15 +243,19 @@ export default function OrderManageView() {
     usePageRefresh(() => Promise.all([fetchOrders(), fetchSummary()]))
 
     /* ── Handlers ── */
+    const { run: runAction, phaseOf, busy: updating } = useActionFeedback<'search' | 'reset'>()
+
     const handleSearch = useCallback(() => {
-        const p = { ...pagination, current: 1 }; setPagination(p); syncSearchParams(searchForm, p); fetchOrders(p, searchForm); fetchSummary()
-    }, [fetchOrders, fetchSummary, pagination, searchForm, syncSearchParams])
+        const p = { ...pagination, current: 1 }; setPagination(p); syncSearchParams(searchForm, p); fetchSummary()
+        return runAction('search', () => fetchOrders(p, searchForm))
+    }, [fetchOrders, fetchSummary, pagination, runAction, searchForm, syncSearchParams])
 
     const handleReset = useCallback(() => {
         pageSizeChangedRef.current = false
         const s = { ...defaultSearchForm, status: preferredStatus }; const p = { current: 1, pageSize: preferredPageSize, total: 0 }
-        setSearchForm(s); setPagination(p); setSearchParams({}, { replace: true }); fetchOrders(p, s); fetchSummary()
-    }, [fetchOrders, fetchSummary, preferredPageSize, preferredStatus, setSearchParams])
+        setSearchForm(s); setPagination(p); setSearchParams({}, { replace: true }); fetchSummary()
+        return runAction('reset', () => fetchOrders(p, s))
+    }, [fetchOrders, fetchSummary, preferredPageSize, preferredStatus, runAction, setSearchParams])
 
     const handleStatusChange = useCallback((value: string) => {
         const s = { ...searchForm, status: value }; const p = { ...pagination, current: 1 }
@@ -420,18 +428,18 @@ export default function OrderManageView() {
                             </div>
                         </div>
                         <SheetFooter className="flex-row gap-2">
-                            <Button variant="outline" className="flex-1 cursor-pointer" onClick={() => { handleReset(); setFilterOpen(false) }}>
-                                <RotateCcw size={14} className="mr-1" /> 重置
-                            </Button>
-                            <Button className="flex-1 cursor-pointer" onClick={() => { handleSearch(); setFilterOpen(false) }}>
-                                <Search size={14} className="mr-1" /> 搜索
-                            </Button>
+                            <PhaseButton icon={RotateCcw} phase={phaseOf('reset')} variant="outline" className="flex-1 cursor-pointer" onClick={() => { void handleReset().then((ok) => { if (ok) setFilterOpen(false) }) }}>
+                                重置
+                            </PhaseButton>
+                            <PhaseButton icon={Search} phase={phaseOf('search')} className="flex-1 cursor-pointer" onClick={() => { void handleSearch().then((ok) => { if (ok) setFilterOpen(false) }) }}>
+                                搜索
+                            </PhaseButton>
                         </SheetFooter>
                     </SheetContent>
                 </Sheet>
 
                 {/* Card list */}
-                <div className="space-y-3">
+                <div className={cn('space-y-3 transition-opacity duration-200', updating && 'opacity-40')}>
                     {loading
                         ? Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className={`${cardBase} space-y-3 p-4`}>
@@ -588,8 +596,8 @@ export default function OrderManageView() {
                             placeholder="客户名称" className="h-9" onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
                     </div>
                     <div className="flex gap-2">
-                        <Button size="sm" onClick={handleSearch} className="h-9 cursor-pointer"><Search size={14} /> 搜索</Button>
-                        <Button size="sm" variant="outline" onClick={handleReset} className="h-9 cursor-pointer"><RotateCcw size={14} /> 重置</Button>
+                        <PhaseButton icon={Search} phase={phaseOf('search')} size="sm" onClick={() => void handleSearch()} className="h-9 cursor-pointer">搜索</PhaseButton>
+                        <PhaseButton icon={RotateCcw} phase={phaseOf('reset')} variant="outline" size="sm" onClick={() => void handleReset()} className="h-9 cursor-pointer">重置</PhaseButton>
                     </div>
                 </div>
 
@@ -616,7 +624,7 @@ export default function OrderManageView() {
             {/* ── Data table ── */}
             <div className={`${cardBase} overflow-hidden`}>
                 <div className="overflow-x-auto">
-                    <Table>
+                    <Table className={cn('transition-opacity duration-200', updating && 'opacity-40')}>
                         <TableHeader>
                             <TableRow className="border-b hover:bg-transparent">
                                 {['订单名称', '客户名称', '状态', '时间', '总收入', '利润'].map((h) => (

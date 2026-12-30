@@ -63,6 +63,7 @@ import {Kbd, KbdGroup} from '@/components/ui/kbd'
 import {CommandDialog, CommandInput} from '@/components/ui/command'
 import {useUserConfigStore} from '@/stores/useUserConfigStore'
 import {getTablePageSizeOptions, normalizeTablePageSize} from '@/utils/tablePageSize'
+import { PhaseButton } from '@/components/FeedbackButton'
 import {cn} from '@/lib/utils'
 
 /* ── Card style (matches home / summary pages) ── */
@@ -166,6 +167,9 @@ export default function SpoolManageView() {
         materialTypeOptions,
         brandOptions,
         appearanceOptions,
+        searchPhase,
+        resetPhase,
+        updating,
         handleSearch,
         handleSearchWithPatch,
         handleReset,
@@ -524,33 +528,18 @@ export default function SpoolManageView() {
                             {mobileFilterFields}
                         </div>
                         <SheetFooter className="flex-row gap-2">
-                            <Button
-                                variant="outline"
-                                className="flex-1 cursor-pointer"
-                                onClick={() => {
-                                    handleReset()
-                                    setFilterOpen(false)
-                                }}
-                            >
-                                <RotateCcw size={14} className="mr-1"/>
+                            <PhaseButton icon={RotateCcw} phase={resetPhase} variant="outline" className="flex-1 cursor-pointer" onClick={() => { void handleReset().then((ok) => { if (ok) setFilterOpen(false) }) }}>
                                 重置
-                            </Button>
-                            <Button
-                                className="flex-1 cursor-pointer"
-                                onClick={() => {
-                                    handleSearch()
-                                    setFilterOpen(false)
-                                }}
-                            >
-                                <Search size={14} className="mr-1"/>
+                            </PhaseButton>
+                            <PhaseButton icon={Search} phase={searchPhase} className="flex-1 cursor-pointer" onClick={() => { void handleSearch().then((ok) => { if (ok) setFilterOpen(false) }) }}>
                                 搜索
-                            </Button>
+                            </PhaseButton>
                         </SheetFooter>
                     </SheetContent>
                 </Sheet>
 
                 {/* Card list */}
-                <div className="space-y-3">
+                <div className={cn('space-y-3 transition-opacity duration-200', updating && 'opacity-40')}>
                     {loading
                         ? Array.from({length: 5}).map((_, i) => (
                             <div key={i} className={`${cardBase} space-y-3 p-4`}>
@@ -801,14 +790,8 @@ export default function SpoolManageView() {
                         </div>
                     </div>
                     <div className="flex gap-2">
-                        <Button size="sm" onClick={handleSearch} className="h-9 cursor-pointer">
-                            <Search size={14} className="mr-1"/>
-                            搜索
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleReset} className="h-9 cursor-pointer">
-                            <RotateCcw size={14} className="mr-1"/>
-                            重置
-                        </Button>
+                        <PhaseButton icon={Search} phase={searchPhase} size="sm" onClick={() => void handleSearch()} className="h-9 cursor-pointer">搜索</PhaseButton>
+                        <PhaseButton icon={RotateCcw} phase={resetPhase} variant="outline" size="sm" onClick={() => void handleReset()} className="h-9 cursor-pointer">重置</PhaseButton>
                     </div>
                 </div>
             </div>
@@ -848,7 +831,7 @@ export default function SpoolManageView() {
             {/* ── Data table ── */}
             <div className={`${cardBase} overflow-hidden`}>
                 <div className="overflow-x-auto">
-                    <Table>
+                    <Table className={cn('transition-opacity duration-200', updating && 'opacity-40')}>
                         <TableHeader>
                             <TableRow className="border-b hover:bg-transparent">
                                 {[

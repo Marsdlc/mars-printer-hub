@@ -12,6 +12,7 @@ import {
     useRemoteSpoolConfig,
     useRemoteFilamentsConfig,
 } from '@/hooks/useRemoteConfig'
+import { useActionFeedback } from '@/hooks/useActionFeedback'
 import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useSpoolCalibration } from '@/hooks/useSpoolCalibration'
 import { showRequestError } from '@/request'
@@ -255,7 +256,7 @@ export function useSpoolManage() {
             try {
                 const params = buildQueryParams(pag, sort, search)
                 if (!params) {
-                    return
+                    return false
                 }
                 const res = await listSpools(params)
                 if (requestId === listRequestIdRef.current && res.data?.data) {
@@ -263,10 +264,12 @@ export function useSpoolManage() {
                     writeViewCache(cacheKey, result)
                     showList(result)
                 }
+                return true
             } catch (error) {
                 if (requestId === listRequestIdRef.current) {
                     showRequestError(error, '获取耗材列表失败')
                 }
+                return false
             } finally {
                 if (requestId === listRequestIdRef.current) {
                     setLoading(false)
@@ -344,12 +347,14 @@ export function useSpoolManage() {
     usePageRefresh(() => Promise.all([fetchSpoolList(), fetchApiOptions()]))
 
     /* ── Handlers ── */
+    const { run: runAction, phaseOf, busy: updating } = useActionFeedback<'search' | 'reset'>()
+
     const handleSearch = useCallback(() => {
         const newPag = { ...pagination, current: 1 }
         setPagination(newPag)
         syncSearchParams(searchForm, newPag, sortInfo)
-        fetchSpoolList(newPag, sortInfo, searchForm)
-    }, [fetchSpoolList, pagination, searchForm, sortInfo, syncSearchParams])
+        return runAction('search', () => fetchSpoolList(newPag, sortInfo, searchForm))
+    }, [fetchSpoolList, pagination, runAction, searchForm, sortInfo, syncSearchParams])
 
     const handleSearchWithPatch = useCallback(
         (patch: Partial<SearchForm>) => {
@@ -372,8 +377,8 @@ export function useSpoolManage() {
         setPagination(newPag)
         setSortInfo(newSort)
         setSearchParams({}, { replace: true })
-        fetchSpoolList(newPag, newSort, newSearch)
-    }, [fetchSpoolList, preferredPageSize, preferredStatus, setSearchParams])
+        return runAction('reset', () => fetchSpoolList(newPag, newSort, newSearch))
+    }, [fetchSpoolList, preferredPageSize, preferredStatus, runAction, setSearchParams])
 
     const handleStatusChange = useCallback(
         (value: string) => {
@@ -449,7 +454,9 @@ export function useSpoolManage() {
         handleCalibrateSubmit,
         handleUseScaleWeightSubmit,
     } = useSpoolCalibration({
-        onSuccess: () => fetchSpoolList(pagination, sortInfo, searchForm),
+        onSuccess: async () => {
+            await fetchSpoolList(pagination, sortInfo, searchForm)
+        },
     })
 
 
@@ -500,6 +507,9 @@ export function useSpoolManage() {
         statusOptions,
 
         // Search handlers
+        searchPhase: phaseOf('search'),
+        resetPhase: phaseOf('reset'),
+        updating,
         handleSearch,
         handleSearchWithPatch,
         handleReset,

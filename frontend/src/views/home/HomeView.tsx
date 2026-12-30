@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import PrinterSortModal from '@/components/home/PrinterSortModal'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
+import FeedbackButton from '@/components/FeedbackButton'
 import FleetPulse from '@/components/home/FleetPulse'
 import { PrinterCard, PrinterHeroCard, PrinterRow } from '@/components/home/PrinterCard'
 import {
@@ -68,7 +69,6 @@ function PanelLink({ label, onClick }: { label: string; onClick: () => void }) {
 export default function HomeView() {
     const [initialCache] = useState(() => readViewCache<HomeCache>(viewCacheKey('home')))
     const [loading, setLoading] = useState(!initialCache)
-    const [refreshing, setRefreshing] = useState(false)
     const [summaryData, setSummaryData] = useState<API.HomeVO | undefined>(initialCache?.summary)
     const [updatedAt, setUpdatedAt] = useState<Date | undefined>(initialCache?.updatedAt)
     const requestIdRef = useRef(0)
@@ -92,16 +92,16 @@ export default function HomeView() {
         setLoading(false)
     }, [])
 
-    /** silent 为 true 时保留现有内容，仅在刷新按钮上显示转圈 */
-    const fetchData = useCallback(async (silent = false) => {
-        if (silent) setRefreshing(true)
+    /** 保留现有内容并重新读取，返回是否成功 */
+    const fetchData = useCallback(async () => {
         try {
             await loadSummary()
+            return true
         } catch (error) {
             showRequestError(error, '获取汇总数据失败')
+            return false
         } finally {
             setLoading(false)
-            if (silent) setRefreshing(false)
         }
     }, [loadSummary])
 
@@ -109,7 +109,7 @@ export default function HomeView() {
         fetchData()
     }, [fetchData])
 
-    usePageRefresh(() => fetchData(true))
+    usePageRefresh(fetchData)
     useLiveRefresh('homeView', loadSummary, { interval: LIVE_REFRESH_INTERVAL_MS })
 
     const printers = useMemo(() => summaryData?.printers ?? [], [summaryData?.printers])
@@ -182,18 +182,16 @@ export default function HomeView() {
                 )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-                <Button
-                    type="button"
+                <FeedbackButton
+                    icon={RefreshCw}
                     variant="outline"
                     size="icon"
-                    onClick={() => fetchData(true)}
-                    disabled={loading || refreshing}
+                    onAction={fetchData}
+                    disabled={loading}
                     aria-label="刷新"
                     title="刷新"
                     className={cn('cursor-pointer', isMobile && 'size-8')}
-                >
-                    <RefreshCw size={15} className={cn(refreshing && 'animate-spin')} />
-                </Button>
+                />
                 <Button
                     type="button"
                     variant={isMobile ? 'outline' : 'default'}
@@ -353,7 +351,7 @@ export default function HomeView() {
             <PrinterSortModal
                 open={sortModalOpen}
                 onOpenChange={setSortModalOpen}
-                onSuccess={() => fetchData(true)}
+                onSuccess={fetchData}
             />
             <HomeScanDialog
                 open={scanDialogOpen}

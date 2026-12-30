@@ -14,6 +14,7 @@ import {
     ExternalLink,
     SlidersHorizontal,
 } from 'lucide-react'
+import { PhaseButton } from '@/components/FeedbackButton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -68,7 +69,9 @@ import { getAllAvailableSpools } from '@/api/spool'
 import { listPrinters } from '@/api/device'
 import { FormattedTime } from '@/components/ui/formatted-time'
 import PrintHistoryModal from '@/components/spool/PrintHistoryModal'
+import { useActionFeedback } from '@/hooks/useActionFeedback'
 import { usePageRefresh } from '@/hooks/usePageRefresh'
+import { cn } from '@/lib/utils'
 import { showRequestError } from '@/request'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
@@ -199,10 +202,12 @@ export default function SpoolRecordManageView() {
                     writeViewCache(cacheKey, result)
                     showList(result)
                 }
+                return true
             } catch (error) {
                 if (requestId === listRequestIdRef.current) {
                     showRequestError(error, '获取耗材使用记录失败')
                 }
+                return false
             } finally {
                 if (requestId === listRequestIdRef.current) {
                     setLoading(false)
@@ -266,12 +271,14 @@ export default function SpoolRecordManageView() {
     usePageRefresh(() => fetchRecords())
 
     /* ── Handlers ── */
+    const { run: runAction, phaseOf, busy: updating } = useActionFeedback<'search' | 'reset'>()
+
     const handleSearch = useCallback(() => {
         const p = { ...pagination, current: 1 }
         setPagination(p)
         syncSearchParams(searchForm, p)
-        fetchRecords(p, searchForm)
-    }, [fetchRecords, pagination, searchForm, syncSearchParams])
+        return runAction('search', () => fetchRecords(p, searchForm))
+    }, [fetchRecords, pagination, runAction, searchForm, syncSearchParams])
 
     const handleReset = useCallback(() => {
         const s = { title: '', status: preferredStatus, deviceId: 'all' }
@@ -280,8 +287,8 @@ export default function SpoolRecordManageView() {
         setSearchForm(s)
         setPagination(p)
         syncSearchParams(s, p)
-        fetchRecords(p, s)
-    }, [fetchRecords, preferredPageSize, preferredStatus, syncSearchParams])
+        return runAction('reset', () => fetchRecords(p, s))
+    }, [fetchRecords, preferredPageSize, preferredStatus, runAction, syncSearchParams])
 
     const handleStatusChange = useCallback(
         (value: string) => {
@@ -493,18 +500,18 @@ export default function SpoolRecordManageView() {
                             </div>
                         </div>
                         <SheetFooter className="flex-row gap-2">
-                            <Button variant="outline" className="flex-1 cursor-pointer" onClick={() => { handleReset(); setFilterOpen(false) }}>
-                                <RotateCcw size={14} className="mr-1" /> 重置
-                            </Button>
-                            <Button className="flex-1 cursor-pointer" onClick={() => { handleSearch(); setFilterOpen(false) }}>
-                                <Search size={14} className="mr-1" /> 搜索
-                            </Button>
+                            <PhaseButton icon={RotateCcw} phase={phaseOf('reset')} variant="outline" className="flex-1 cursor-pointer" onClick={() => { void handleReset().then((ok) => { if (ok) setFilterOpen(false) }) }}>
+                                重置
+                            </PhaseButton>
+                            <PhaseButton icon={Search} phase={phaseOf('search')} className="flex-1 cursor-pointer" onClick={() => { void handleSearch().then((ok) => { if (ok) setFilterOpen(false) }) }}>
+                                搜索
+                            </PhaseButton>
                         </SheetFooter>
                     </SheetContent>
                 </Sheet>
 
                 {/* Card list */}
-                <div className="space-y-3">
+                <div className={cn('space-y-3 transition-opacity duration-200', updating && 'opacity-40')}>
                     {loading
                         ? Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className={`${cardBase} space-y-3 p-4`}>
@@ -838,12 +845,8 @@ export default function SpoolRecordManageView() {
                         />
                     </div>
                     <div className="flex gap-2">
-                        <Button size="sm" onClick={handleSearch} className="h-9 cursor-pointer">
-                            <Search size={14} className="mr-1" /> 搜索
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleReset} className="h-9 cursor-pointer">
-                            <RotateCcw size={14} className="mr-1" /> 重置
-                        </Button>
+                        <PhaseButton icon={Search} phase={phaseOf('search')} size="sm" onClick={() => void handleSearch()} className="h-9 cursor-pointer">搜索</PhaseButton>
+                        <PhaseButton icon={RotateCcw} phase={phaseOf('reset')} variant="outline" size="sm" onClick={() => void handleReset()} className="h-9 cursor-pointer">重置</PhaseButton>
                     </div>
                 </div>
             </div>
@@ -851,7 +854,7 @@ export default function SpoolRecordManageView() {
             {/* ── Data table ── */}
             <div className={`${cardBase} overflow-hidden`}>
                 <div className="overflow-x-auto">
-                    <Table>
+                    <Table className={cn('transition-opacity duration-200', updating && 'opacity-40')}>
                         <TableHeader>
                             <TableRow className="border-b hover:bg-transparent">
                                 {['任务ID', '使用设备', '任务标题', '任务重量(g)', '实际重量(g)', '任务状态', '绑定订单', '绑定耗材', '时间', '操作'].map((h) => (

@@ -33,6 +33,7 @@ import {
     History,
     Settings,
 } from 'lucide-react'
+import FeedbackButton from '@/components/FeedbackButton'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -385,7 +386,8 @@ export default function OrderDetailView() {
                 title: title.trim() || undefined,
             })
             if (res.data?.data) { setUnboundRecords(res.data.data.records ?? []); setUnboundPag(p => ({ ...p, total: res.data.data!.total ?? 0 })) }
-        } catch (error) { showRequestError(error, '获取记录失败') }
+            return true
+        } catch (error) { showRequestError(error, '获取记录失败'); return false }
         finally { setBatchLoading(false) }
     }, [unboundPag, unboundSearch])
 
@@ -1216,7 +1218,7 @@ export default function OrderDetailView() {
                         <div className="flex items-center gap-2">
                             <Input placeholder="搜索任务标题" value={unboundSearch} onChange={e => setUnboundSearch(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter') { const p = { ...unboundPag, current: 1 }; setUnboundPag(p); fetchUnbound(p, unboundSearch) } }} className="h-9 min-w-0 flex-1" />
-                            <Button size="sm" onClick={() => { const p = { ...unboundPag, current: 1 }; setUnboundPag(p); fetchUnbound(p, unboundSearch) }} className="h-9 w-9 shrink-0 cursor-pointer px-0"><Search size={14} /></Button>
+                            <FeedbackButton icon={Search} size="sm" onAction={() => { const p = { ...unboundPag, current: 1 }; setUnboundPag(p); return fetchUnbound(p, unboundSearch) }} aria-label="搜索" className="h-9 w-9 shrink-0 cursor-pointer px-0" />
                         </div>
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-xs text-muted-foreground">已选择 {selectedIds.length} 条记录</p>

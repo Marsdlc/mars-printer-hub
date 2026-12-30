@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { getSpoolSummary } from '@/api/spool'
+import FeedbackButton from '@/components/FeedbackButton'
 import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useRemoteColorConfig } from '@/hooks/useRemoteConfig'
 import { showRequestError } from '@/request'
@@ -483,8 +484,10 @@ export default function SpoolSummaryView() {
                 materialType,
             })
             if (requestId === summaryRequestIdRef.current && res.data?.data) setData(res.data.data)
+            return true
         } catch (error) {
             if (requestId === summaryRequestIdRef.current) showRequestError(error, '获取汇总数据失败')
+            return false
         } finally {
             if (requestId === summaryRequestIdRef.current) setLoading(false)
         }
@@ -592,9 +595,9 @@ export default function SpoolSummaryView() {
                     <Button variant="outline" size="sm" onClick={handleScreenshot} disabled={capturing} className="h-9 cursor-pointer">
                         {capturing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera size={14} />} 截图
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => fetchData(filterMode, brandFilter, materialTypeFilter)} disabled={loading} className="h-9 cursor-pointer">
-                        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw size={14} />} 刷新
-                    </Button>
+                    <FeedbackButton icon={RefreshCw} variant="outline" size="sm" onAction={() => fetchData(filterMode, brandFilter, materialTypeFilter)} className="h-9 cursor-pointer">
+                        刷新
+                    </FeedbackButton>
                     <Button variant="outline" size="sm" onClick={resetFilters} disabled={!hasAdvancedFilters || loading} className="h-9 cursor-pointer">
                         <RotateCcw size={14} /> 重置
                     </Button>

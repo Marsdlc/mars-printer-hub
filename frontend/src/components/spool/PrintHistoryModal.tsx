@@ -10,6 +10,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import FeedbackButton from '@/components/FeedbackButton'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -80,8 +81,10 @@ export default function PrintHistoryModal({ open, onOpenChange, onSuccess }: Pri
                 setTaskList(res.data.data.hits || [])
                 setTotal(res.data.data.total || 0)
             }
+            return true
         } catch (error) {
             showRequestError(error, '获取打印历史失败')
+            return false
         } finally {
             setLoading(false)
         }
@@ -107,7 +110,7 @@ export default function PrintHistoryModal({ open, onOpenChange, onSuccess }: Pri
 
     const handleSearch = () => {
         setPagination(p => ({ ...p, current: 1 }))
-        fetchTaskList(1, searchQuery, pagination.pageSize)
+        return fetchTaskList(1, searchQuery, pagination.pageSize)
     }
 
     const handleRecordTask = async (task: API.BambuTaskDTO) => {
@@ -165,9 +168,7 @@ export default function PrintHistoryModal({ open, onOpenChange, onSuccess }: Pri
                         onKeyDown={e => e.key === 'Enter' && handleSearch()}
                         className="h-9"
                     />
-                    <Button size="sm" onClick={handleSearch} className="h-9 cursor-pointer">
-                        <Search size={14} />
-                    </Button>
+                    <FeedbackButton icon={Search} size="sm" onAction={handleSearch} aria-label="搜索" className="h-9 cursor-pointer" />
                 </div>
 
                 {/* Task List */}
