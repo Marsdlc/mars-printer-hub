@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
     deleteSpool,
@@ -17,6 +17,8 @@ import { showRequestError } from '@/request'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { normalizeTablePageSize } from '@/utils/tablePageSize'
 import { DEFAULT_SPOOL_STATUS, normalizeSpoolStatus } from '@/utils/userPreferences'
+import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
+
 export interface SearchForm {
     status: string
     keyword: string
@@ -75,6 +77,15 @@ export const statusOptions = [
     { label: '可使用', value: '3' },
 ]
 
+interface SpoolListCache {
+    records: API.SpoolVO[]
+    total: number
+}
+
+function listCacheKey({ current, pageSize }: Pagination, sort: SortInfo, search: SearchForm) {
+    return viewCacheKey('spool-list', { current, pageSize, sort, search })
+}
+
 function parseArrayParam(value: string | null) {
     if (!value) return []
     return value.split(',').map((item) => item.trim()).filter(Boolean)
@@ -89,7 +100,6 @@ function parseNumberParam(value: string | null) {
 /* ── Hook ── */
 export function useSpoolManage() {
     const navigate = useNavigate()
-    const location = useLocation()
     const [searchParams, setSearchParams] = useSearchParams()
     const preferredPageSize = useUserConfigStore((s) => normalizeTablePageSize(s.userConfig.pageSize))
     const preferredStatus = useUserConfigStore((s) => normalizeSpoolStatus(s.userConfig.spoolDefaultStatus))
@@ -122,10 +132,13 @@ export function useSpoolManage() {
 
     /* ── Core state ── */
     const [loading, setLoading] = useState(false)
-    const [spoolList, setSpoolList] = useState<API.SpoolVO[]>([])
-    const [pagination, setPagination] = useState<Pagination>(initialPagination)
+    const [initialCache] = useState(() => readViewCache<SpoolListCache>(
+        listCacheKey(initialPagination, initialSortInfo, initialSearchForm),
+    ))
+    const [spoolList, setSpoolList] = useState<API.SpoolVO[]>(initialCache?.records ?? [])
+    const [pagination, setPagination] = useState<Pagination>({ ...initialPagination, total: initialCache?.total ?? 0 })
     const [sortInfo, setSortInfo] = useState<SortInfo>(initialSortInfo)
-    const pageSizeChangedRef = useRef(false)
+    const pageSizeChangedRef = useRef(searchParams.has('pageSize'))
     const listRequestIdRef = useRef(0)
     const [searchForm, setSearchForm] = useState<SearchForm>(initialSearchForm)
     const syncedPreferredStatusRef = useRef<string | null>(null)
@@ -229,7 +242,15 @@ export function useSpoolManage() {
             search: SearchForm = searchForm,
         ) => {
             const requestId = ++listRequestIdRef.current
-            setLoading(true)
+            const cacheKey = listCacheKey(pag, sort, search)
+            const showList = ({ records, total }: SpoolListCache) => {
+                setSpoolList(records)
+                setPagination((prev) => ({ ...prev, total }))
+            }
+            // 查过的条件先显示上次的结果，不再闪现骨架屏
+            const cached = readViewCache<SpoolListCache>(cacheKey)
+            if (cached) showList(cached)
+            setLoading(!cached)
             try {
                 const params = buildQueryParams(pag, sort, search)
                 if (!params) {
@@ -237,8 +258,9 @@ export function useSpoolManage() {
                 }
                 const res = await listSpools(params)
                 if (requestId === listRequestIdRef.current && res.data?.data) {
-                    setSpoolList(res.data.data.records ?? [])
-                    setPagination((prev) => ({ ...prev, total: res.data.data!.total ?? 0 }))
+                    const result = { records: res.data.data.records ?? [], total: res.data.data.total ?? 0 }
+                    writeViewCache(cacheKey, result)
+                    showList(result)
                 }
             } catch (error) {
                 if (requestId === listRequestIdRef.current) {
@@ -432,13 +454,9 @@ export function useSpoolManage() {
     /* ── Navigation ── */
     const showDetail = useCallback(
         (record: API.SpoolVO) => {
-            navigate(`/spool/detail/${record.id}`, {
-                state: {
-                    from: `${location.pathname}${location.search}`,
-                },
-            })
+            navigate(`/spool/detail/${record.id}`)
         },
-        [location.pathname, location.search, navigate],
+        [navigate],
     )
 
     const showSummary = useCallback(() => {

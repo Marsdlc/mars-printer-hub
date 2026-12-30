@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useGoBack } from '@/hooks/useGoBack'
 import { useDeviceStore } from '@/stores/useDeviceStore'
-import { useLocation, useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import type { LucideIcon } from 'lucide-react'
@@ -148,10 +149,8 @@ function FeatureHighlight({ title, value, unit, icon: Icon, loading }: { title: 
 
 export default function OrderDetailView() {
     const { id } = useParams<{ id: string }>()
-    const navigate = useNavigate()
-    const location = useLocation()
     const orderId = Number(id)
-    const backTo = typeof location.state?.from === 'string' ? location.state.from : '/order/manage'
+    const goBack = useGoBack('/order/manage')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const { loginUser } = useLoginUserStore()
     const preferredPageSize = useUserConfigStore((s) => normalizeTablePageSize(s.userConfig.pageSize))
@@ -286,9 +285,9 @@ export default function OrderDetailView() {
     /* ── Delete ── */
     const handleDelete = useCallback(async () => {
         if (!order?.id) return
-        try { await deleteOrder({ id: order.id }); toast.success('订单删除成功'); navigate(backTo) }
+        try { await deleteOrder({ id: order.id }); toast.success('订单删除成功'); goBack() }
         catch (error) { showRequestError(error, '删除订单失败') }
-    }, [backTo, order, navigate])
+    }, [goBack, order])
 
     /* ── Quantity adjust ── */
     const openQuantityAdjust = useCallback((operation: 'INBOUND' | 'OUTBOUND') => {
@@ -613,7 +612,7 @@ export default function OrderDetailView() {
         <div className="space-y-6 p-6">
             {/* Header */}
             <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => navigate(backTo)} className="h-8 w-8 cursor-pointer"><ArrowLeft size={18} /></Button>
+                <Button variant="ghost" size="icon" onClick={goBack} className="h-8 w-8 cursor-pointer"><ArrowLeft size={18} /></Button>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">订单详情</h1>
                 <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm text-primary">#{order?.id}</span>
                 <span className={`rounded px-2 py-0.5 text-xs ${statusBadge[statusText] ?? 'bg-muted text-muted-foreground'}`}>{statusText}</span>
@@ -1143,7 +1142,7 @@ export default function OrderDetailView() {
 
             {/* Image preview */}
             <Dialog open={!!previewImage} onOpenChange={(open) => !open && setPreviewImage(null)}>
-                <DialogContent className="max-w-4xl border-none bg-transparent p-0 shadow-none">
+                <DialogContent mobileSheet={false} className="max-w-4xl border-none bg-transparent p-0 shadow-none">
                     <DialogHeader className="sr-only">
                         <DialogTitle>预览订单图片</DialogTitle>
                         <DialogDescription>订单设计图片或实物图的大尺寸预览</DialogDescription>
@@ -1478,7 +1477,7 @@ export default function OrderDetailView() {
                                                 className="mt-2 h-24 w-24 rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                             />
                                         </DialogTrigger>
-                                        <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                        <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                             <DialogHeader className="sr-only">
                                                 <DialogTitle>View Image</DialogTitle>
                                                 <DialogDescription>Full size cover image</DialogDescription>

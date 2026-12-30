@@ -1,4 +1,4 @@
-import {Outlet, Link, Navigate, useLocation, useNavigate} from 'react-router-dom'
+import {Outlet, Link, Navigate, ScrollRestoration, useLocation, useNavigate} from 'react-router-dom'
 import {useLoginUserStore} from '@/stores/useLoginUserStore'
 import {useDeviceStore} from '@/stores/useDeviceStore'
 import {useEffect, useMemo, useRef} from 'react'
@@ -61,14 +61,6 @@ export default function BasicLayout() {
 
         clearUserConfig()
     }, [clearUserConfig, fetchUserConfig, isLoggedIn])
-
-    useEffect(() => {
-        if (!isMobile || typeof window === 'undefined') {
-            return
-        }
-
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-    }, [isMobile, location.pathname, location.search, location.hash])
 
     const hasNotifiedBambuToken = useRef(false)
 
@@ -136,6 +128,9 @@ export default function BasicLayout() {
                     className="px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
                     <Outlet/>
                 </main>
+
+                {/* 打开新页面时回到顶部，返回时恢复原来的位置 */}
+                <ScrollRestoration/>
 
                 {/* Bottom navigation */}
                 <div className="fixed bottom-5 left-0 right-0 z-50 flex justify-center">

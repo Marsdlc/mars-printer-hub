@@ -15,6 +15,7 @@ import {
   normalizeThemeMode,
 } from '@/utils/appearancePreferences'
 import router from '@/router'
+import { trackVisibleViewport } from '@/utils/visibleViewport'
 import PwaInstallPrompt from '@/components/PwaInstallPrompt'
 import './index.css'
 
@@ -33,6 +34,8 @@ function App() {
     init()
     return () => cleanup()
   }, [init, cleanup])
+
+  useEffect(() => trackVisibleViewport(), [])
 
   useEffect(() => {
     const syncTheme = () => applyTheme(normalizeThemeMode(isMobile ? mobileTheme : desktopTheme))

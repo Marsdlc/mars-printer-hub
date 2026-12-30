@@ -202,7 +202,7 @@ export default function PrintHistoryModal({ open, onOpenChange, onSuccess }: Pri
                                                     className="w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                                 />
                                             </DialogTrigger>
-                                            <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                            <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                                 <DialogHeader className="sr-only">
                                                     <DialogTitle>View Image</DialogTitle>
                                                     <DialogDescription>Full size task cover image</DialogDescription>

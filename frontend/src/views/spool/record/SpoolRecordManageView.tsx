@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDeviceStore } from '@/stores/useDeviceStore'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
     Search,
@@ -72,6 +72,7 @@ import { showRequestError } from '@/request'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
 import { normalizeSpoolRecordStatus } from '@/utils/userPreferences'
+import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
 
 const cardBase = 'rounded-xl border bg-card text-card-foreground shadow-xs'
 
@@ -88,21 +89,55 @@ const statusColorMap: Record<string, string> = {
     '正在打印': 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
     '打印中': 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
 }
+
+interface RecordListCache {
+    records: API.SpoolUsedRecordVO[]
+    total: number
+}
+
+interface RecordSearchForm {
+    title: string
+    status: string
+    deviceId: string
+}
+
+const listCacheKey = (pag: { current: number; pageSize: number }, search: RecordSearchForm) =>
+    viewCacheKey('record-list', { current: pag.current, pageSize: pag.pageSize, search })
+
+const parsePositiveInt = (value: string | null, fallback: number) => {
+    const parsed = Math.floor(Number(value))
+    return parsed >= 1 ? parsed : fallback
+}
+
 export default function SpoolRecordManageView() {
     const navigate = useNavigate()
+    const [searchParams, setSearchParams] = useSearchParams()
     const preferredPageSize = useUserConfigStore((s) => normalizeTablePageSize(s.userConfig.pageSize))
     const preferredStatus = useUserConfigStore((s) => normalizeSpoolRecordStatus(s.userConfig.spoolRecordDefaultStatus))
     const userConfigLoaded = useUserConfigStore((s) => s.loaded)
+    const hasStatusQuery = searchParams.has('status')
 
     /* ── State ── */
     const [loading, setLoading] = useState(false)
-    const [records, setRecords] = useState<API.SpoolUsedRecordVO[]>([])
-    const [pagination, setPagination] = useState({ current: 1, pageSize: preferredPageSize, total: 0 })
-    const [searchForm, setSearchForm] = useState({ title: '', status: preferredStatus, deviceId: 'all' })
+    const [searchForm, setSearchForm] = useState<RecordSearchForm>(() => ({
+        title: searchParams.get('title') ?? '',
+        status: normalizeSpoolRecordStatus(searchParams.get('status') || preferredStatus),
+        deviceId: searchParams.get('deviceId') || 'all',
+    }))
+    const [pagination, setPagination] = useState(() => {
+        const pag = {
+            current: parsePositiveInt(searchParams.get('page'), 1),
+            pageSize: parsePositiveInt(searchParams.get('pageSize'), preferredPageSize),
+        }
+        return { ...pag, total: readViewCache<RecordListCache>(listCacheKey(pag, searchForm))?.total ?? 0 }
+    })
+    const [records, setRecords] = useState<API.SpoolUsedRecordVO[]>(
+        () => readViewCache<RecordListCache>(listCacheKey(pagination, searchForm))?.records ?? [],
+    )
     const [devices, setDevices] = useState<API.DeviceSimpleVO[]>([])
     const initialFetchDone = useRef(false)
     const listRequestIdRef = useRef(0)
-    const pageSizeChangedRef = useRef(false)
+    const pageSizeChangedRef = useRef(searchParams.has('pageSize'))
     const syncedPreferredStatusRef = useRef<string | null>(null)
     const pageSizeOptions = useMemo(() => getTablePageSizeOptions(preferredPageSize), [preferredPageSize])
 
@@ -127,11 +162,30 @@ export default function SpoolRecordManageView() {
     /* ── Print history modal ── */
     const [historyOpen, setHistoryOpen] = useState(false)
 
+    /** 把筛选条件和页码写入地址，从详情返回时可以恢复 */
+    const syncSearchParams = useCallback((search: RecordSearchForm, pag: { current: number; pageSize: number }) => {
+        const params = new URLSearchParams()
+        if (search.title.trim()) params.set('title', search.title.trim())
+        if (search.status !== preferredStatus) params.set('status', search.status)
+        if (search.deviceId !== 'all') params.set('deviceId', search.deviceId)
+        if (pag.current > 1) params.set('page', String(pag.current))
+        if (pag.pageSize !== preferredPageSize) params.set('pageSize', String(pag.pageSize))
+        setSearchParams(params, { replace: true })
+    }, [preferredPageSize, preferredStatus, setSearchParams])
+
     /* ── Fetch ── */
     const fetchRecords = useCallback(
         async (pag = pagination, search = searchForm) => {
             const requestId = ++listRequestIdRef.current
-            setLoading(true)
+            const cacheKey = listCacheKey(pag, search)
+            const showList = ({ records, total }: RecordListCache) => {
+                setRecords(records)
+                setPagination((p) => ({ ...p, total }))
+            }
+            // 查过的条件先显示上次的结果，不再闪现骨架屏
+            const cached = readViewCache<RecordListCache>(cacheKey)
+            if (cached) showList(cached)
+            setLoading(!cached)
             try {
                 const params: API.listSpoolUsedRecordPageParams = { current: pag.current, size: pag.pageSize }
                 if (search.title.trim()) params.title = search.title.trim()
@@ -140,8 +194,9 @@ export default function SpoolRecordManageView() {
 
                 const res = await listSpoolUsedRecordPage(params)
                 if (requestId === listRequestIdRef.current && res.data?.data) {
-                    setRecords(res.data.data.records ?? [])
-                    setPagination((p) => ({ ...p, total: res.data.data!.total ?? 0 }))
+                    const result = { records: res.data.data.records ?? [], total: res.data.data.total ?? 0 }
+                    writeViewCache(cacheKey, result)
+                    showList(result)
                 }
             } catch (error) {
                 if (requestId === listRequestIdRef.current) {
@@ -184,7 +239,7 @@ export default function SpoolRecordManageView() {
     }, [fetchRecords, pagination.pageSize, pagination.total, preferredPageSize, searchForm, userConfigLoaded])
 
     useEffect(() => {
-        if (!userConfigLoaded) {
+        if (!userConfigLoaded || hasStatusQuery) {
             return
         }
 
@@ -201,17 +256,19 @@ export default function SpoolRecordManageView() {
         const p = { ...pagination, current: 1 }
         setSearchForm(s)
         setPagination(p)
+        syncSearchParams(s, p)
         if (initialFetchDone.current) {
             fetchRecords(p, s)
         }
-    }, [fetchRecords, pagination, preferredStatus, searchForm, userConfigLoaded])
+    }, [fetchRecords, hasStatusQuery, pagination, preferredStatus, searchForm, syncSearchParams, userConfigLoaded])
 
     /* ── Handlers ── */
     const handleSearch = useCallback(() => {
         const p = { ...pagination, current: 1 }
         setPagination(p)
+        syncSearchParams(searchForm, p)
         fetchRecords(p, searchForm)
-    }, [fetchRecords, pagination, searchForm])
+    }, [fetchRecords, pagination, searchForm, syncSearchParams])
 
     const handleReset = useCallback(() => {
         const s = { title: '', status: preferredStatus, deviceId: 'all' }
@@ -219,8 +276,9 @@ export default function SpoolRecordManageView() {
         const p = { current: 1, pageSize: preferredPageSize, total: 0 }
         setSearchForm(s)
         setPagination(p)
+        syncSearchParams(s, p)
         fetchRecords(p, s)
-    }, [fetchRecords, preferredPageSize, preferredStatus])
+    }, [fetchRecords, preferredPageSize, preferredStatus, syncSearchParams])
 
     const handleStatusChange = useCallback(
         (value: string) => {
@@ -228,18 +286,20 @@ export default function SpoolRecordManageView() {
             const p = { ...pagination, current: 1 }
             setSearchForm(s)
             setPagination(p)
+            syncSearchParams(s, p)
             fetchRecords(p, s)
         },
-        [fetchRecords, searchForm, pagination],
+        [fetchRecords, searchForm, pagination, syncSearchParams],
     )
 
     const handlePageChange = useCallback(
         (page: number) => {
             const p = { ...pagination, current: page }
             setPagination(p)
+            syncSearchParams(searchForm, p)
             fetchRecords(p, searchForm)
         },
-        [fetchRecords, pagination, searchForm],
+        [fetchRecords, pagination, searchForm, syncSearchParams],
     )
 
     const handlePageSizeChange = useCallback(
@@ -247,9 +307,10 @@ export default function SpoolRecordManageView() {
             pageSizeChangedRef.current = true
             const p = { ...pagination, current: 1, pageSize: size }
             setPagination(p)
+            syncSearchParams(searchForm, p)
             fetchRecords(p, searchForm)
         },
-        [fetchRecords, pagination, searchForm],
+        [fetchRecords, pagination, searchForm, syncSearchParams],
     )
 
     const totalPages = useMemo(
@@ -269,6 +330,7 @@ export default function SpoolRecordManageView() {
                 if (records.length === 1 && pagination.current > 1) {
                     const p = { ...pagination, current: pagination.current - 1 }
                     setPagination(p)
+                    syncSearchParams(searchForm, p)
                     fetchRecords(p, searchForm)
                 } else {
                     fetchRecords()
@@ -277,7 +339,7 @@ export default function SpoolRecordManageView() {
                 showRequestError(error, '删除记录失败')
             }
         },
-        [records.length, pagination, searchForm, fetchRecords],
+        [records.length, pagination, searchForm, syncSearchParams, fetchRecords],
     )
 
     /* ── Navigate to spool ── */
@@ -596,7 +658,7 @@ export default function SpoolRecordManageView() {
                                                     className="mt-2 h-24 w-24 rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                                 />
                                             </DialogTrigger>
-                                            <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                            <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                                 <DialogHeader className="sr-only">
                                                     <DialogTitle>View Image</DialogTitle>
                                                     <DialogDescription>Full size cover image</DialogDescription>
@@ -1002,7 +1064,7 @@ export default function SpoolRecordManageView() {
                                                 className="mt-2 h-24 w-24 rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                             />
                                         </DialogTrigger>
-                                        <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                        <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                             <DialogHeader className="sr-only">
                                                 <DialogTitle>View Image</DialogTitle>
                                                 <DialogDescription>Full size cover image</DialogDescription>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDeviceStore } from '@/stores/useDeviceStore'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
     Search,
@@ -58,6 +58,7 @@ import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
 import { showRequestError } from '@/request'
 import { DEFAULT_ORDER_STATUS, normalizeOrderStatus } from '@/utils/userPreferences'
+import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
 import { cn } from '@/lib/utils'
 
 const cardBase = 'rounded-xl border bg-card text-card-foreground shadow-xs'
@@ -82,6 +83,14 @@ const statusColorMap: Record<string, string> = {
 
 const defaultSearchForm = { orderName: '', customerName: '', status: DEFAULT_ORDER_STATUS }
 
+interface OrderListCache {
+    records: API.OrderVO[]
+    total: number
+}
+
+const listCacheKey = (pag: { current: number; pageSize: number }, search: typeof defaultSearchForm) =>
+    viewCacheKey('order-list', { current: pag.current, pageSize: pag.pageSize, search })
+
 const parseNumberParam = (value: string | null, fallback: number) => {
     if (!value) return fallback
     const parsed = Number(value)
@@ -90,7 +99,6 @@ const parseNumberParam = (value: string | null, fallback: number) => {
 
 export default function OrderManageView() {
     const navigate = useNavigate()
-    const location = useLocation()
     const [searchParams, setSearchParams] = useSearchParams()
     const preferredPageSize = useUserConfigStore((s) => normalizeTablePageSize(s.userConfig.pageSize))
     const preferredStatus = useUserConfigStore((s) => normalizeOrderStatus(s.userConfig.orderDefaultStatus))
@@ -111,13 +119,14 @@ export default function OrderManageView() {
 
     /* ── State ── */
     const [loading, setLoading] = useState(false)
-    const [orders, setOrders] = useState<API.OrderVO[]>([])
-    const [pagination, setPagination] = useState(initialPagination)
+    const [initialCache] = useState(() => readViewCache<OrderListCache>(listCacheKey(initialPagination, initialSearchForm)))
+    const [orders, setOrders] = useState<API.OrderVO[]>(initialCache?.records ?? [])
+    const [pagination, setPagination] = useState({ ...initialPagination, total: initialCache?.total ?? 0 })
     const [searchForm, setSearchForm] = useState(initialSearchForm)
-    const [summary, setSummary] = useState<API.OrderSummaryDTO>({})
+    const [summary, setSummary] = useState<API.OrderSummaryDTO>(() => readViewCache(viewCacheKey('order-summary')) ?? {})
     const initialRef = useRef(false)
     const listRequestIdRef = useRef(0)
-    const pageSizeChangedRef = useRef(false)
+    const pageSizeChangedRef = useRef(searchParams.has('pageSize'))
     const syncedPreferredStatusRef = useRef<string | null>(null)
     const pageSizeOptions = useMemo(() => getTablePageSizeOptions(preferredPageSize), [preferredPageSize])
 
@@ -141,7 +150,15 @@ export default function OrderManageView() {
     const fetchOrders = useCallback(
         async (pag = pagination, search = searchForm) => {
             const requestId = ++listRequestIdRef.current
-            setLoading(true)
+            const cacheKey = listCacheKey(pag, search)
+            const showList = ({ records, total }: OrderListCache) => {
+                setOrders(records)
+                setPagination((p) => ({ ...p, total }))
+            }
+            // 查过的条件先显示上次的结果，不再闪现骨架屏
+            const cached = readViewCache<OrderListCache>(cacheKey)
+            if (cached) showList(cached)
+            setLoading(!cached)
             try {
                 const params: API.listOrdersParams = { current: pag.current, size: pag.pageSize }
                 if (search.orderName.trim()) params.orderName = search.orderName.trim()
@@ -150,8 +167,9 @@ export default function OrderManageView() {
 
                 const res = await listOrders(params)
                 if (requestId === listRequestIdRef.current && res.data?.data) {
-                    setOrders(res.data.data.records ?? [])
-                    setPagination((p) => ({ ...p, total: res.data.data!.total ?? 0 }))
+                    const result = { records: res.data.data.records ?? [], total: res.data.data.total ?? 0 }
+                    writeViewCache(cacheKey, result)
+                    showList(result)
                 }
             } catch (error) {
                 if (requestId === listRequestIdRef.current) showRequestError(error, '获取订单列表失败')
@@ -165,7 +183,10 @@ export default function OrderManageView() {
     const fetchSummary = useCallback(async () => {
         try {
             const res = await getOrderSummary()
-            if (res.data?.data) setSummary(res.data.data)
+            if (res.data?.data) {
+                writeViewCache(viewCacheKey('order-summary'), res.data.data)
+                setSummary(res.data.data)
+            }
         } catch { /* silent */ }
     }, [])
 
@@ -266,13 +287,9 @@ export default function OrderManageView() {
 
     const goToDetail = useCallback((order: API.OrderVO) => {
         if (order.id) {
-            navigate(`/order/detail/${order.id}`, {
-                state: {
-                    from: `${location.pathname}${location.search}`,
-                },
-            })
+            navigate(`/order/detail/${order.id}`)
         }
-    }, [location.pathname, location.search, navigate])
+    }, [navigate])
 
     const handleQuoteCreate = useCallback(async (data: {
         orderName: string

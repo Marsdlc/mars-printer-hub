@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { DecimalInput } from '@/components/ui/decimal-input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { showRequestError } from '@/request'
 import BarkIcon from '@/assets/images/notify/Bark.webp'
@@ -444,19 +444,17 @@ export default function NotificationConfigPanel() {
 
                         {configFields}
 
-                        <div className="flex items-center justify-between border-t pt-3">
-                            <Button type="button" variant="outline" size="sm" className="cursor-pointer" onClick={handleTest} disabled={testLoading}>
+                        <DialogFooter className="border-t pt-3">
+                            <Button type="button" variant="outline" size="sm" className="cursor-pointer sm:mr-auto" onClick={handleTest} disabled={testLoading}>
                                 {testLoading ? '测试中...' : '发送测试'}
                             </Button>
-                            <div className="flex gap-2">
-                                <Button type="button" variant="outline" size="sm" className="cursor-pointer" onClick={() => setDialogOpen(false)}>
-                                    取消
-                                </Button>
-                                <Button type="button" size="sm" className="cursor-pointer" onClick={handleSave} disabled={saveLoading || !isVerified}>
-                                    {saveLoading ? '保存中...' : '保存'}
-                                </Button>
-                            </div>
-                        </div>
+                            <Button type="button" variant="outline" size="sm" className="cursor-pointer" onClick={() => setDialogOpen(false)}>
+                                取消
+                            </Button>
+                            <Button type="button" size="sm" className="cursor-pointer" onClick={handleSave} disabled={saveLoading || !isVerified}>
+                                {saveLoading ? '保存中...' : '保存'}
+                            </Button>
+                        </DialogFooter>
                     </div>
                 </DialogContent>
             </Dialog>

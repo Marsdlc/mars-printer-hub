@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useDeviceStore } from '@/stores/useDeviceStore'
-import { useLocation, useParams, useNavigate } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -65,6 +65,7 @@ import AddSpoolModal from '@/components/spool/AddSpoolModal'
 import CalibrateModal from '@/components/spool/CalibrateModal'
 import { SpoolAppearanceTag } from '@/components/spool/SpoolAppearanceTag'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
+import { useGoBack } from '@/hooks/useGoBack'
 import { useSpoolCalibration } from '@/hooks/useSpoolCalibration'
 import {
     getRackColumnCount,
@@ -180,10 +181,9 @@ function StatCard({ label, value, suffix, accent }: { label: string; value: numb
 
 export default function SpoolDetailView() {
     const { id } = useParams<{ id: string }>()
-    const navigate = useNavigate()
     const location = useLocation()
     const spoolId = Number(id)
-    const backTo = typeof location.state?.from === 'string' ? location.state.from : '/spool/manage'
+    const goBack = useGoBack('/spool/manage')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const qrCodeCardRef = useRef<HTMLDivElement | null>(null)
 
@@ -640,7 +640,7 @@ export default function SpoolDetailView() {
         <div className="space-y-6 p-6">
             {/* ── Header ── */}
             <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => navigate(backTo)} className="h-8 w-8 cursor-pointer">
+                <Button variant="ghost" size="icon" onClick={goBack} className="h-8 w-8 cursor-pointer">
                     <ArrowLeft size={18} />
                 </Button>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">耗材详情</h1>
@@ -1112,7 +1112,7 @@ export default function SpoolDetailView() {
                                                     className="h-24 w-24 rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                                 />
                                             </DialogTrigger>
-                                            <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                            <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                                 <DialogHeader className="sr-only">
                                                     <DialogTitle>View Image</DialogTitle>
                                                     <DialogDescription>Full size snapshot image</DialogDescription>
@@ -1164,7 +1164,7 @@ export default function SpoolDetailView() {
                                                 className="mt-2 h-24 w-24 rounded-lg object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                             />
                                         </DialogTrigger>
-                                        <DialogContent className="max-w-3xl border-none bg-transparent p-0 shadow-none">
+                                        <DialogContent mobileSheet={false} className="max-w-3xl border-none bg-transparent p-0 shadow-none">
                                             <DialogHeader className="sr-only">
                                                 <DialogTitle>View Image</DialogTitle>
                                                 <DialogDescription>Full size cover image</DialogDescription>

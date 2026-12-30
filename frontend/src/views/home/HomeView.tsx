@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -27,10 +27,20 @@ import {
     type ActivityTab,
 } from '@/components/home/ActivityPanels'
 import { showRequestError } from '@/request'
+import { useLiveRefresh } from '@/hooks/useLiveRefresh'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { cn } from '@/lib/utils'
+import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
+// 打印时设备状态每秒都可能变化，限制汇总数据的刷新频率
+const LIVE_REFRESH_INTERVAL_MS = 3000
+
+interface HomeCache {
+    summary: API.HomeVO
+    updatedAt: Date
+}
 
 function formatToday(date: Date) {
     return `${date.getMonth() + 1}月${date.getDate()}日 ${WEEKDAYS[date.getDay()]}`
@@ -55,37 +65,50 @@ function PanelLink({ label, onClick }: { label: string; onClick: () => void }) {
 }
 
 export default function HomeView() {
-    const [loading, setLoading] = useState(false)
+    const [initialCache] = useState(() => readViewCache<HomeCache>(viewCacheKey('home')))
+    const [loading, setLoading] = useState(!initialCache)
     const [refreshing, setRefreshing] = useState(false)
-    const [summaryData, setSummaryData] = useState<API.HomeVO>()
-    const [updatedAt, setUpdatedAt] = useState<Date>()
+    const [summaryData, setSummaryData] = useState<API.HomeVO | undefined>(initialCache?.summary)
+    const [updatedAt, setUpdatedAt] = useState<Date | undefined>(initialCache?.updatedAt)
+    const requestIdRef = useRef(0)
+    const appliedRequestIdRef = useRef(0)
     const [sortModalOpen, setSortModalOpen] = useState(false)
     const [scanDialogOpen, setScanDialogOpen] = useState(false)
     const [activityTab, setActivityTab] = useState<ActivityTab>('usage')
     const isMobile = useDeviceStore((s) => s.isMobile)
     const navigate = useNavigate()
 
+    const loadSummary = useCallback(async () => {
+        const requestId = ++requestIdRef.current
+        const res = await getHomeSummary()
+        // 较早的请求可能更晚返回，不能覆盖新数据
+        if (!res.data?.data || requestId < appliedRequestIdRef.current) return
+        appliedRequestIdRef.current = requestId
+        const next = { summary: res.data.data, updatedAt: new Date() }
+        writeViewCache(viewCacheKey('home'), next)
+        setSummaryData(next.summary)
+        setUpdatedAt(next.updatedAt)
+        setLoading(false)
+    }, [])
+
     /** silent 为 true 时保留现有内容，仅在刷新按钮上显示转圈 */
     const fetchData = useCallback(async (silent = false) => {
         if (silent) setRefreshing(true)
-        else setLoading(true)
         try {
-            const res = await getHomeSummary()
-            if (res.data?.data) {
-                setSummaryData(res.data.data)
-                setUpdatedAt(new Date())
-            }
+            await loadSummary()
         } catch (error) {
             showRequestError(error, '获取汇总数据失败')
         } finally {
             setLoading(false)
-            setRefreshing(false)
+            if (silent) setRefreshing(false)
         }
-    }, [])
+    }, [loadSummary])
 
     useEffect(() => {
         fetchData()
     }, [fetchData])
+
+    useLiveRefresh('homeView', loadSummary, { interval: LIVE_REFRESH_INTERVAL_MS })
 
     const printers = useMemo(() => summaryData?.printers ?? [], [summaryData?.printers])
     const lowStock = useMemo(() => summaryData?.lowStock ?? [], [summaryData?.lowStock])

@@ -8,7 +8,7 @@ import { copyToClipboard } from '@/utils/clipboard'
 import { defaultQuoteSettings, saveQuoteSettings } from '@/utils/quoteSettings'
 import { resolveQuoteSettings } from '@/utils/userConfigQuote'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { DecimalInput } from '@/components/ui/decimal-input'
 import { Label } from '@/components/ui/label'
@@ -545,7 +545,7 @@ export default function OrderQuoteDialog({
                         </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 pt-2">
+                    <DialogFooter className="pt-2">
                         {isIntranet && (
                             <Button type="button" variant="outline" className="cursor-pointer" onClick={handleSaveDraft} disabled={savingDraft}>
                                 {savingDraft ? '保存中...' : '保存草稿'}
@@ -557,7 +557,7 @@ export default function OrderQuoteDialog({
                         <Button type="button" className="cursor-pointer" onClick={handleCreate} disabled={creating}>
                             {creating ? '生成中...' : '生成订单'}
                         </Button>
-                    </div>
+                    </DialogFooter>
                 </div>
             </DialogContent>
         </Dialog>

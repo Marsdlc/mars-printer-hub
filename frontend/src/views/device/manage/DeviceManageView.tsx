@@ -14,7 +14,7 @@ import { listPrinters, getCompleteInfo, getPrinterPower, switchChamberLight, swi
 import { getPrinter } from '@/api/printer'
 import { connect, refresh } from '@/api/bambuMqtt'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { useSseStore } from '@/stores/useSseStore'
+import { useLiveRefresh } from '@/hooks/useLiveRefresh'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { showRequestError } from '@/request'
 import { HmsErrorDialog } from './components/HmsErrorDialog'
@@ -77,6 +77,7 @@ export default function DeviceManageView() {
     const isMobile = useDeviceStore((s) => s.isMobile)
     const isIntranet = loginUserStore.loginUser?.isIntranet === true
     const initRef = useRef(false)
+    const latestPrinterIdRef = useRef<number | undefined>(undefined)
 
     /* ── State ── */
     const [loading, setLoading] = useState(false)
@@ -119,21 +120,26 @@ export default function DeviceManageView() {
 
     /* ── Fetchers ── */
     const loadDetail = useCallback(async (pid: number, background = false) => {
+        latestPrinterIdRef.current = pid
         if (!background) setDetailLoading(true)
         try {
             const res = await getCompleteInfo({ deviceId: pid })
+            // 等待期间已切换到其他打印机
+            if (latestPrinterIdRef.current !== pid) return
             const nextInfo = res.data.data ?? { amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() }
             setCompleteInfo(nextInfo)
             if (!background && isIntranet) {
                 setPowerInfo(nextInfo.power ?? null)
             }
         } catch {
+            // 后台刷新失败时保留当前内容，手机刚切回前台时网络常常还没恢复
+            if (background || latestPrinterIdRef.current !== pid) return
             setCompleteInfo({ amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() })
-            if (!background && isIntranet) {
+            if (isIntranet) {
                 setPowerInfo(null)
             }
         } finally {
-            if (!background) setDetailLoading(false)
+            if (!background && latestPrinterIdRef.current === pid) setDetailLoading(false)
         }
     }, [isIntranet])
 
@@ -206,24 +212,13 @@ export default function DeviceManageView() {
         }
     }, [completeInfo, searchParams, selectedId])
 
-    useEffect(() => {
-        if (!isIntranet) return
-
-        const sseStore = useSseStore.getState()
-        sseStore.init()
-
-        // Subscribe to real-time updates for the current printer
-        const callbackId = 'deviceManageView'
-        sseStore.subscribe(callbackId, (updatedDeviceId) => {
-            if (updatedDeviceId && selectedPrinter?.deviceId === updatedDeviceId) {
-                if (selectedId) loadDetail(selectedId, true)
-            }
-        })
-
-        return () => {
-            sseStore.unsubscribe(callbackId)
-        }
-    }, [isIntranet, selectedPrinter?.deviceId, selectedId, loadDetail])
+    useLiveRefresh(
+        'deviceManageView',
+        async () => {
+            if (selectedId) await loadDetail(selectedId, true)
+        },
+        { accepts: (deviceId) => deviceId === selectedPrinter?.deviceId },
+    )
 
     useEffect(() => {
         if (!isIntranet) {

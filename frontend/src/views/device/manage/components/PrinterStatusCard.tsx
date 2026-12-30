@@ -182,7 +182,7 @@ export function PrinterStatusCard({
                                 />
                             </button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-4xl border-none bg-transparent p-0 shadow-none">
+                        <DialogContent mobileSheet={false} className="max-w-4xl border-none bg-transparent p-0 shadow-none">
                             <DialogHeader className="sr-only">
                                 <DialogTitle>预览打印任务图</DialogTitle>
                                 <DialogDescription>打印机当前任务的大尺寸预览</DialogDescription>
