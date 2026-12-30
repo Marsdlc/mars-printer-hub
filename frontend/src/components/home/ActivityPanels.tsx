@@ -348,7 +348,7 @@ export function ActivityTabs({ summaryData, loading, tab, onTabChange, onOpenSpo
                             aria-selected={active}
                             onClick={() => onTabChange(t.key)}
                             className={cn(
-                                'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors',
+                                'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs max-md:min-h-10 font-medium transition-colors',
                                 active ? 'bg-muted text-foreground' : 'text-muted-foreground',
                             )}
                         >
@@ -375,7 +375,7 @@ export function ActivityTabs({ summaryData, loading, tab, onTabChange, onOpenSpo
             <button
                 type="button"
                 onClick={() => onViewAll(tab)}
-                className="flex w-full items-center justify-center gap-1 border-t py-2.5 text-xs font-medium text-muted-foreground transition-colors active:bg-muted/60"
+                className="flex w-full items-center justify-center gap-1 border-t py-2.5 text-xs max-md:min-h-11 font-medium text-muted-foreground transition-colors active:bg-muted/60"
             >
                 {tab === 'usage' ? '查看全部使用记录' : '查看全部耗材'}
                 <ArrowRight size={13} />

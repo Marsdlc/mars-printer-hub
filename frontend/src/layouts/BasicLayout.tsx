@@ -25,6 +25,7 @@ import {
 import {logout} from '@/api/user'
 import {toast} from 'sonner'
 import logoImg from '@/assets/images/logo-2.webp'
+import PullToRefresh from '@/components/PullToRefresh'
 import ThemeToggle from '@/components/ThemeToggle'
 import LayoutToggle from '@/components/LayoutToggle'
 import CornerStyleToggle from '@/components/CornerStyleToggle'
@@ -62,6 +63,7 @@ export default function BasicLayout() {
         clearUserConfig()
     }, [clearUserConfig, fetchUserConfig, isLoggedIn])
 
+    const mobileMainRef = useRef<HTMLElement>(null)
     const hasNotifiedBambuToken = useRef(false)
 
     useEffect(() => {
@@ -124,8 +126,10 @@ export default function BasicLayout() {
     if (isMobile) {
         return (
             <div className="layout-mobile min-h-screen bg-background">
+                <PullToRefresh containerRef={mobileMainRef}/>
                 <main
-                    className="px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
+                    ref={mobileMainRef}
+                    className="min-h-svh px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
                     <Outlet/>
                 </main>
 
@@ -133,7 +137,7 @@ export default function BasicLayout() {
                 <ScrollRestoration/>
 
                 {/* Bottom navigation */}
-                <div className="fixed bottom-5 left-0 right-0 z-50 flex justify-center">
+                <div className="fixed bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.25rem))] left-0 right-0 z-50 flex justify-center">
                     <nav
                         className="flex h-16 max-w-[500px] items-center justify-around rounded-2xl border border-border/50 bg-background/30 px-2 shadow-lg backdrop-blur-[32px] backdrop-saturate-180"
                         style={{width: 'calc(100% - 40px)'}}>
@@ -145,7 +149,7 @@ export default function BasicLayout() {
                                 <Link
                                     key={item.key}
                                     to={item.key}
-                                    className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors ${isActive
+                                    className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition-colors ${isActive
                                         ? 'text-primary'
                                         : 'text-muted-foreground'
                                     }`}
@@ -157,7 +161,7 @@ export default function BasicLayout() {
                         })}
                         <Link
                             to={isLoggedIn ? '/user/center' : '/user/login'}
-                            className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors ${location.pathname.startsWith('/user')
+                            className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition-colors ${location.pathname.startsWith('/user')
                                 ? 'text-primary'
                                 : 'text-muted-foreground'
                             }`}

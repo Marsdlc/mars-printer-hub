@@ -66,6 +66,7 @@ import CalibrateModal from '@/components/spool/CalibrateModal'
 import { SpoolAppearanceTag } from '@/components/spool/SpoolAppearanceTag'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
 import { useGoBack } from '@/hooks/useGoBack'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useSpoolCalibration } from '@/hooks/useSpoolCalibration'
 import {
     getRackColumnCount,
@@ -258,6 +259,8 @@ export default function SpoolDetailView() {
         fetchDetail()
         fetchHistory()
     }, [fetchDetail, fetchHistory])
+
+    usePageRefresh(() => Promise.all([fetchDetail(), fetchHistory()]))
 
     const {
         calibrateOpen,

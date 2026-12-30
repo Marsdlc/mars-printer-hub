@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import {
   isIosSafari,
-  isStandaloneDisplay,
+  isInstalledApp,
   PWA_INSTALL_DISMISSED_STORAGE_KEY,
 } from '@/utils/pwaInstall'
 
@@ -34,13 +34,7 @@ function hasDismissedInstallPrompt() {
 function getInitialInstallMethod(): InstallMethod {
   if (typeof window === 'undefined' || hasDismissedInstallPrompt()) return null
 
-  const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean }
-  const isInstalled = isStandaloneDisplay(
-    window.matchMedia('(display-mode: standalone)').matches,
-    navigatorWithStandalone.standalone,
-  )
-
-  if (isInstalled) return null
+  if (isInstalledApp()) return null
 
   return isIosSafari(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)
     ? 'ios'
@@ -54,13 +48,7 @@ function PwaInstallPrompt() {
   const [isPrompting, setIsPrompting] = useState(false)
 
   useEffect(() => {
-    const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean }
-    const isInstalled = isStandaloneDisplay(
-      window.matchMedia('(display-mode: standalone)').matches,
-      navigatorWithStandalone.standalone,
-    )
-
-    if (isInstalled || hasDismissedInstallPrompt()) return
+    if (isInstalledApp() || hasDismissedInstallPrompt()) return
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault()

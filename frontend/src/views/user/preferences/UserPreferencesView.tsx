@@ -121,7 +121,7 @@ function SegmentedOptionGroup<T extends string>({
                         aria-checked={active}
                         type="button"
                         className={cn(
-                            'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
+                            'inline-flex h-8 max-md:h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
                             active
                                 ? 'bg-background text-foreground shadow-sm ring-1 ring-border/60 dark:bg-card'
                                 : 'text-muted-foreground hover:text-foreground',
@@ -160,7 +160,7 @@ function StatusOptionGroup({
                         aria-checked={active}
                         type="button"
                         className={cn(
-                            'inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-xs font-medium transition-colors',
+                            'inline-flex h-8 max-md:h-10 cursor-pointer items-center rounded-md px-3 text-xs font-medium transition-colors',
                             active
                                 ? 'bg-background text-foreground shadow-sm ring-1 ring-border/60 dark:bg-card'
                                 : 'text-muted-foreground hover:text-foreground',

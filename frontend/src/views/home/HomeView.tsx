@@ -28,6 +28,7 @@ import {
 } from '@/components/home/ActivityPanels'
 import { showRequestError } from '@/request'
 import { useLiveRefresh } from '@/hooks/useLiveRefresh'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { cn } from '@/lib/utils'
 import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
@@ -108,6 +109,7 @@ export default function HomeView() {
         fetchData()
     }, [fetchData])
 
+    usePageRefresh(() => fetchData(true))
     useLiveRefresh('homeView', loadSummary, { interval: LIVE_REFRESH_INTERVAL_MS })
 
     const printers = useMemo(() => summaryData?.printers ?? [], [summaryData?.printers])

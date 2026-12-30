@@ -15,6 +15,7 @@ import { getPrinter } from '@/api/printer'
 import { connect, refresh } from '@/api/bambuMqtt'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
 import { useLiveRefresh } from '@/hooks/useLiveRefresh'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { showRequestError } from '@/request'
 import { HmsErrorDialog } from './components/HmsErrorDialog'
@@ -119,25 +120,28 @@ export default function DeviceManageView() {
     )
 
     /* ── Fetchers ── */
+    /** 返回是否成功读取。后台刷新失败时不提示，由调用方决定 */
     const loadDetail = useCallback(async (pid: number, background = false) => {
         latestPrinterIdRef.current = pid
         if (!background) setDetailLoading(true)
         try {
             const res = await getCompleteInfo({ deviceId: pid })
             // 等待期间已切换到其他打印机
-            if (latestPrinterIdRef.current !== pid) return
+            if (latestPrinterIdRef.current !== pid) return true
             const nextInfo = res.data.data ?? { amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() }
             setCompleteInfo(nextInfo)
             if (!background && isIntranet) {
                 setPowerInfo(nextInfo.power ?? null)
             }
+            return true
         } catch {
             // 后台刷新失败时保留当前内容，手机刚切回前台时网络常常还没恢复
-            if (background || latestPrinterIdRef.current !== pid) return
+            if (background || latestPrinterIdRef.current !== pid) return false
             setCompleteInfo({ amsList: [], mqttConnectStatus: 0, lastUpdateTime: Date.now() })
             if (isIntranet) {
                 setPowerInfo(null)
             }
+            return false
         } finally {
             if (!background && latestPrinterIdRef.current === pid) setDetailLoading(false)
         }
@@ -211,6 +215,11 @@ export default function DeviceManageView() {
             return
         }
     }, [completeInfo, searchParams, selectedId])
+
+    usePageRefresh(async () => {
+        if (!selectedId) return loadPrinterList()
+        if (!await loadDetail(selectedId, true)) toast.error('刷新失败，请检查网络后重试')
+    })
 
     useLiveRefresh(
         'deviceManageView',
@@ -510,7 +519,7 @@ export default function DeviceManageView() {
                                         {(!ams.amsModel || ams.temperatureEntityId) && (isIntranet ? (
                                             <button
                                                 type="button"
-                                                className="flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground"
+                                                className="tap-area flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground"
                                                 onClick={() => openAmsEntityModal(ams)}
                                             >
                                                 <Thermometer size={12} />
@@ -527,7 +536,7 @@ export default function DeviceManageView() {
                                         {(!ams.amsModel || ams.humidityEntityId) && (isIntranet ? (
                                             <button
                                                 type="button"
-                                                className="flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground"
+                                                className="tap-area flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground"
                                                 onClick={() => openAmsEntityModal(ams)}
                                             >
                                                 <Droplets size={12} />

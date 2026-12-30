@@ -365,7 +365,7 @@ export default function NotificationConfigPanel() {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                            className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${
                                                 item.enabled
                                                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                                     : 'bg-muted text-muted-foreground'

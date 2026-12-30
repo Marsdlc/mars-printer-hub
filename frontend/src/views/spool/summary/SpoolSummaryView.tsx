@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { getSpoolSummary } from '@/api/spool'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useRemoteColorConfig } from '@/hooks/useRemoteConfig'
 import { showRequestError } from '@/request'
 import { cn } from '@/lib/utils'
@@ -495,6 +496,8 @@ export default function SpoolSummaryView() {
         fetchData(filterMode, brandFilter, materialTypeFilter)
     }, [brandFilter, fetchData, filterMode, materialTypeFilter])
 
+    usePageRefresh(() => fetchData(filterMode, brandFilter, materialTypeFilter))
+
     useEffect(() => {
         ensureColorConfigLoaded()
     }, [ensureColorConfigLoaded])
@@ -549,7 +552,7 @@ export default function SpoolSummaryView() {
                             setFilterMode(nextMode)
                         }}
                     >
-                        <TabsList className="h-9 bg-muted/80 p-1 shadow-none">
+                        <TabsList className="h-9 max-md:min-h-12 bg-muted/80 p-1 shadow-none">
                             <TabsTrigger value="全部" className="cursor-pointer px-4 text-sm data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-card">全部</TabsTrigger>
                             <TabsTrigger value="可用" className="cursor-pointer px-4 text-sm data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-card">可用</TabsTrigger>
                         </TabsList>
@@ -561,7 +564,7 @@ export default function SpoolSummaryView() {
                                 <button
                                     type="button"
                                     onClick={() => setBrandFilter(undefined)}
-                                    className="group inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
+                                    className="tap-area group inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
                                     title="点击移除"
                                 >
                                     <span className="text-muted-foreground">品牌</span>
@@ -573,7 +576,7 @@ export default function SpoolSummaryView() {
                                 <button
                                     type="button"
                                     onClick={() => setMaterialTypeFilter(undefined)}
-                                    className="group inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
+                                    className="tap-area group inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
                                     title="点击移除"
                                 >
                                     <span className="text-muted-foreground">材料</span>

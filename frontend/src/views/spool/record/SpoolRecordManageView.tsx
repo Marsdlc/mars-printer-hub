@@ -68,6 +68,7 @@ import { getAllAvailableSpools } from '@/api/spool'
 import { listPrinters } from '@/api/device'
 import { FormattedTime } from '@/components/ui/formatted-time'
 import PrintHistoryModal from '@/components/spool/PrintHistoryModal'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { showRequestError } from '@/request'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
@@ -261,6 +262,8 @@ export default function SpoolRecordManageView() {
             fetchRecords(p, s)
         }
     }, [fetchRecords, hasStatusQuery, pagination, preferredStatus, searchForm, syncSearchParams, userConfigLoaded])
+
+    usePageRefresh(() => fetchRecords())
 
     /* ── Handlers ── */
     const handleSearch = useCallback(() => {

@@ -49,7 +49,7 @@ function ToolbarButton({ active, className, ...props }: ComponentProps<'button'>
             type="button"
             {...props}
             className={cn(
-                'relative inline-flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors',
+                'relative inline-flex size-8 max-md:size-10 cursor-pointer items-center justify-center rounded-full transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 active
                     ? 'bg-amber-500/15 text-amber-600 hover:bg-amber-500/25 dark:text-amber-400'

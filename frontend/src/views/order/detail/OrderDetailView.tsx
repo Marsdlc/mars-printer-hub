@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useGoBack } from '@/hooks/useGoBack'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useDeviceStore } from '@/stores/useDeviceStore'
 import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -270,6 +271,7 @@ export default function OrderDetailView() {
     }, [orderId])
 
     useEffect(() => { fetchDetail(); fetchHistory() }, [fetchDetail, fetchHistory])
+    usePageRefresh(() => Promise.all([fetchDetail(), fetchHistory()]))
 
     /* ── Status change ── */
     const handleStatusChange = useCallback(async (newStatus: number) => {

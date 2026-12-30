@@ -12,6 +12,7 @@ import {
     useRemoteSpoolConfig,
     useRemoteFilamentsConfig,
 } from '@/hooks/useRemoteConfig'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useSpoolCalibration } from '@/hooks/useSpoolCalibration'
 import { showRequestError } from '@/request'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
@@ -339,6 +340,8 @@ export function useSpoolManage() {
             fetchSpoolList(newPag, sortInfo, searchForm)
         }
     }, [fetchSpoolList, pagination.pageSize, pagination.total, preferredPageSize, searchForm, sortInfo, userConfigLoaded])
+
+    usePageRefresh(() => Promise.all([fetchSpoolList(), fetchApiOptions()]))
 
     /* ── Handlers ── */
     const handleSearch = useCallback(() => {

@@ -56,6 +56,7 @@ import { FormattedTime } from '@/components/ui/formatted-time'
 import OrderQuoteDialog from './OrderQuoteDialog'
 import { useUserConfigStore } from '@/stores/useUserConfigStore'
 import { getTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePageSize'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { showRequestError } from '@/request'
 import { DEFAULT_ORDER_STATUS, normalizeOrderStatus } from '@/utils/userPreferences'
 import { readViewCache, viewCacheKey, writeViewCache } from '@/utils/viewCache'
@@ -234,6 +235,8 @@ export default function OrderManageView() {
         fetchOrders(p, s)
         fetchSummary()
     }, [fetchOrders, fetchSummary, hasStatusQuery, pagination, preferredStatus, searchForm, syncSearchParams, userConfigLoaded])
+
+    usePageRefresh(() => Promise.all([fetchOrders(), fetchSummary()]))
 
     /* ── Handlers ── */
     const handleSearch = useCallback(() => {

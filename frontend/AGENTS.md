@@ -64,6 +64,7 @@ src/
 - **UI components:** Use shadcn/ui from `@/components/ui/`. Install new components via `npx shadcn add <component>`.
 - **Dialogs:** On mobile, `DialogContent` is a bottom sheet and `DialogFooter` stays pinned above the keyboard, so put action buttons in `DialogFooter`. Pass `mobileSheet={false}` for image previews. `ui/dialog.tsx` is customized; do not overwrite it with the shadcn CLI.
 - **Lists and live data:** Keep list filters and page in the URL and cache results with `utils/viewCache.ts`, so going back restores the scroll position. Use `useGoBack` for back buttons and `useLiveRefresh` for pages showing printer status.
+- **Mobile controls:** `index.css` gives buttons, selects and inputs a 40px minimum height on phones. Add the `tap-area` class to small raw `<button>`s. Register `usePageRefresh` on pages with server data to support pull-to-refresh in the installed app.
 - **State management:** One Zustand store per domain concern. Import selectors directly: `useStore((s) => s.field)`.
 - **Views:** Each view is a lazy-loaded page component in `src/views/<domain>/<feature>/`. Named as `<Feature>View.tsx`.
 - **Responsive:** Mobile detection via `useDeviceStore.isMobile`. Theme varies by device type (desktop/mobile).
