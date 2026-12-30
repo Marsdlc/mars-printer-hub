@@ -902,7 +902,7 @@ export default function UserCenterView() {
                 apiKeyForm={apiKeyForm}
                 setApiKeyForm={setApiKeyForm}
                 latestCreatedApiKey={latestCreatedApiKey}
-                handleRefreshApiKey={fetchCurrentApiKey}
+                handleRefreshApiKey={async () => { await fetchCurrentApiKey() }}
                 handleCreateApiKey={handleCreateApiKey}
                 handleUpdateApiKey={handleUpdateApiKey}
                 handleEnableApiKey={handleEnableApiKey}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-type Refresh = () => Promise<unknown>
+/** 返回是否成功，失败原因由页面自行提示 */
+type Refresh = () => Promise<boolean>
 
 // 当前页面的刷新方法，供布局中的下拉刷新调用
 let currentRefresh: Refresh | null = null

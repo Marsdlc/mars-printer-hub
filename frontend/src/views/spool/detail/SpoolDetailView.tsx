@@ -239,8 +239,10 @@ export default function SpoolDetailView() {
         try {
             const res = await getSpool({ id: spoolId })
             if (res.data?.data) setSpool(res.data.data)
+            return true
         } catch (error) {
             showRequestError(error, '获取耗材详情失败')
+            return false
         } finally {
             setLoading(false)
         }
@@ -250,8 +252,10 @@ export default function SpoolDetailView() {
         try {
             const res = await listSpoolUsedRecordBySpoolId({ spoolId })
             if (res.data?.data) setRecords(res.data.data)
+            return true
         } catch (error) {
             showRequestError(error, '获取使用历史失败')
+            return false
         }
     }, [spoolId])
 
@@ -260,7 +264,7 @@ export default function SpoolDetailView() {
         fetchHistory()
     }, [fetchDetail, fetchHistory])
 
-    usePageRefresh(() => Promise.all([fetchDetail(), fetchHistory()]))
+    usePageRefresh(async () => (await Promise.all([fetchDetail(), fetchHistory()])).every(Boolean))
 
     const {
         calibrateOpen,

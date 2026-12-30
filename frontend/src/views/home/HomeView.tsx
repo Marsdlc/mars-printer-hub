@@ -8,7 +8,6 @@ import {
     History,
     PackagePlus,
     PrinterIcon,
-    RefreshCw,
     ScanLine,
 } from 'lucide-react'
 import { getHomeSummary } from '@/api/home'
@@ -16,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import PrinterSortModal from '@/components/home/PrinterSortModal'
 import HomeScanDialog from '@/components/home/HomeScanDialog'
-import FeedbackButton from '@/components/FeedbackButton'
 import FleetPulse from '@/components/home/FleetPulse'
 import { PrinterCard, PrinterHeroCard, PrinterRow } from '@/components/home/PrinterCard'
 import {
@@ -182,16 +180,6 @@ export default function HomeView() {
                 )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-                <FeedbackButton
-                    icon={RefreshCw}
-                    variant="outline"
-                    size="icon"
-                    onAction={fetchData}
-                    disabled={loading}
-                    aria-label="刷新"
-                    title="刷新"
-                    className={cn('cursor-pointer', isMobile && 'size-8')}
-                />
                 <Button
                     type="button"
                     variant={isMobile ? 'outline' : 'default'}

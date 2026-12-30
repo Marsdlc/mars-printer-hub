@@ -344,7 +344,7 @@ export function useSpoolManage() {
         }
     }, [fetchSpoolList, pagination.pageSize, pagination.total, preferredPageSize, searchForm, sortInfo, userConfigLoaded])
 
-    usePageRefresh(() => Promise.all([fetchSpoolList(), fetchApiOptions()]))
+    usePageRefresh(async () => (await Promise.all([fetchSpoolList(), fetchApiOptions()]))[0])
 
     /* ── Handlers ── */
     const { run: runAction, phaseOf, busy: updating } = useActionFeedback<'search' | 'reset'>()

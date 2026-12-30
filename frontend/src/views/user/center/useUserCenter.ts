@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { usePageRefresh } from '@/hooks/usePageRefresh'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
 import {
+    getCurrentUser,
     updateCurrentUserBambuRegion,
     updateUserInfo,
     changePassword,
@@ -85,7 +87,7 @@ const formatSyncPrintersMessage = (message?: string): SyncPrintersToast => {
 }
 
 export function useUserCenter() {
-    const { loginUser, fetchLoginUser } = useLoginUserStore()
+    const { loginUser, fetchLoginUser, setLoginUser } = useLoginUserStore()
 
     // ── Profile form ──
     const [userForm, setUserForm] = useState({
@@ -106,7 +108,8 @@ export function useUserCenter() {
             phone: loginUser.phone || '',
             avatar: loginUser.avatar || '',
         })
-    }, [loginUser])
+        // 只在内容变化时同步，刷新后没有变化就保留正在编辑的内容
+    }, [loginUser.username, loginUser.nickname, loginUser.email, loginUser.phone, loginUser.avatar])
 
     const getInitials = useCallback((name?: string) => {
         if (!name) return ''
@@ -349,15 +352,17 @@ export function useUserCenter() {
     const fetchPasskeys = useCallback(async () => {
         if (!loginUser.username || loginUser.username === '未登录') {
             setPasskeyList([])
-            return
+            return true
         }
 
         setPasskeyLoading(true)
         try {
             const res = await listPasskeys()
             setPasskeyList(res.data.data || [])
+            return true
         } catch (error: unknown) {
             toast.error(error instanceof Error ? error.message : '获取 Passkey 列表失败')
+            return false
         } finally {
             setPasskeyLoading(false)
         }
@@ -441,7 +446,7 @@ export function useUserCenter() {
             setApiKeyItem(null)
             setLatestCreatedApiKey(null)
             setApiKeyForm({ name: '' })
-            return
+            return true
         }
 
         setApiKeyLoading(true)
@@ -450,8 +455,10 @@ export function useUserCenter() {
             const item = res.data.data || null
             setApiKeyItem(item)
             setApiKeyForm(normalizeApiKeyForm(item))
+            return true
         } catch (error: unknown) {
             toast.error(error instanceof Error ? error.message : '获取 API Key 失败')
+            return false
         } finally {
             setApiKeyLoading(false)
         }
@@ -460,6 +467,24 @@ export function useUserCenter() {
     useEffect(() => {
         void fetchCurrentApiKey()
     }, [fetchCurrentApiKey])
+
+    // ── Pull to refresh ──
+    // 不使用 fetchLoginUser：它在请求失败时会当作未登录，网络不稳时会跳到登录页
+    const refreshLoginUser = useCallback(async () => {
+        try {
+            const res = await getCurrentUser()
+            if (!res.data.data) return false
+            setLoginUser(res.data.data)
+            return true
+        } catch (error: unknown) {
+            toast.error(error instanceof Error ? error.message : '获取个人信息失败')
+            return false
+        }
+    }, [setLoginUser])
+
+    usePageRefresh(async () => (
+        await Promise.all([refreshLoginUser(), fetchPasskeys(), fetchCurrentApiKey()])
+    ).every(Boolean))
 
     const validateApiKeyName = useCallback(() => {
         const name = apiKeyForm.name.trim()

@@ -158,10 +158,12 @@ export default function DeviceManageView() {
             const targetId = list.some(p => p.id === routeId) ? routeId : list[0]?.id
             if (targetId) {
                 setSelectedId(targetId);
-                await loadDetail(targetId)
+                return await loadDetail(targetId)
             }
+            return true
         } catch (error) {
             setError(getErrorMessage(error, '加载失败'))
+            return false
         } finally {
             setLoading(false)
         }
@@ -217,8 +219,9 @@ export default function DeviceManageView() {
     }, [completeInfo, searchParams, selectedId])
 
     usePageRefresh(async () => {
-        if (!selectedId) return loadPrinterList()
-        if (!await loadDetail(selectedId, true)) toast.error('刷新失败，请检查网络后重试')
+        const succeeded = selectedId ? await loadDetail(selectedId, true) : await loadPrinterList()
+        if (!succeeded) toast.error('刷新失败，请检查网络后重试')
+        return succeeded
     })
 
     useLiveRefresh(
@@ -666,7 +669,9 @@ export default function DeviceManageView() {
                 onOpenChange={setDetailOpen}
                 printerId={selectedPrinter?.id}
                 isIntranet={isIntranet}
-                onChanged={loadPrinterList}
+                onChanged={async () => {
+                    await loadPrinterList()
+                }}
             />
 
             <AmsEntityDialog

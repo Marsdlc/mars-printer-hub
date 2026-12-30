@@ -260,7 +260,8 @@ export default function OrderDetailView() {
         try {
             const res = await getOrder({ id: orderId })
             if (res.data?.data) setOrder(res.data.data)
-        } catch (error) { showRequestError(error, '获取订单详情失败') }
+            return true
+        } catch (error) { showRequestError(error, '获取订单详情失败'); return false }
         finally { setLoading(false) }
     }, [orderId])
 
@@ -268,11 +269,12 @@ export default function OrderDetailView() {
         try {
             const res = await listSpoolUsedRecordByOrderId({ orderId })
             if (res.data?.data) setRecords(res.data.data)
-        } catch (error) { showRequestError(error, '获取使用历史失败') }
+            return true
+        } catch (error) { showRequestError(error, '获取使用历史失败'); return false }
     }, [orderId])
 
     useEffect(() => { fetchDetail(); fetchHistory() }, [fetchDetail, fetchHistory])
-    usePageRefresh(() => Promise.all([fetchDetail(), fetchHistory()]))
+    usePageRefresh(async () => (await Promise.all([fetchDetail(), fetchHistory()])).every(Boolean))
 
     /* ── Status change ── */
     const handleStatusChange = useCallback(async (newStatus: number) => {

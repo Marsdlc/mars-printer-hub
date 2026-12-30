@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { ArrowDown, Loader2 } from 'lucide-react'
+import { ArrowDown, Check, Loader2 } from 'lucide-react'
 import { getPageRefresh } from '@/hooks/usePageRefresh'
 import { cn } from '@/lib/utils'
 import { isInstalledApp } from '@/utils/pwaInstall'
@@ -7,9 +7,14 @@ import { isInstalledApp } from '@/utils/pwaInstall'
 /** 松手后会刷新的下拉距离 */
 const THRESHOLD = 64
 const MAX_PULL = 96
-const MIN_SPIN_MS = 400
+const FADE_MS = 200
+// 局域网内请求几十毫秒就返回，至少转这么久才看得出刷新过
+const MIN_SPIN_MS = 600
+const DONE_MS = 800
 
-type Phase = 'idle' | 'pulling' | 'ready' | 'refreshing'
+type Phase = 'idle' | 'pulling' | 'ready' | 'refreshing' | 'done'
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 function isInsideScrolledArea(target: Element, root: Element) {
     for (let element: Element | null = target; element && element !== root; element = element.parentElement) {
@@ -40,10 +45,11 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
         let refreshing = false
         let disposed = false
         let distance = 0
+        let idleTimer: ReturnType<typeof setTimeout> | undefined
 
         const move = (next: number, animated: boolean) => {
             distance = next
-            indicator.style.transition = animated ? 'transform 200ms ease-out, opacity 200ms ease-out' : 'none'
+            indicator.style.transition = animated ? `transform ${FADE_MS}ms ease-out, opacity ${FADE_MS}ms ease-out` : 'none'
             indicator.style.transform = `translate(-50%, ${next}px)`
             indicator.style.opacity = String(Math.min(1, next / (THRESHOLD / 2)))
         }
@@ -52,7 +58,9 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
             start = null
             pulling = false
             move(0, true)
-            setPhase('idle')
+            // 完全消失后再换回箭头，避免对勾在淡出时变样
+            clearTimeout(idleTimer)
+            idleTimer = setTimeout(() => setPhase('idle'), FADE_MS)
         }
 
         const handleStart = (event: TouchEvent) => {
@@ -79,6 +87,7 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
                     return
                 }
                 pulling = true
+                clearTimeout(idleTimer)
             }
 
             event.preventDefault()
@@ -102,8 +111,12 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
             refreshing = true
             move(THRESHOLD, true)
             setPhase('refreshing')
-            // 各页面自行提示失败原因；转圈至少显示一小段时间，避免一闪而过
-            await Promise.allSettled([refresh(), new Promise((resolve) => setTimeout(resolve, MIN_SPIN_MS))])
+            const [succeeded] = await Promise.all([refresh().catch(() => false), wait(MIN_SPIN_MS)])
+            // 成功后显示对勾再消失；失败时直接消失，原因由页面提示
+            if (succeeded && !disposed) {
+                setPhase('done')
+                await wait(DONE_MS)
+            }
             refreshing = false
             if (!disposed) reset()
         }
@@ -118,6 +131,7 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
         container.addEventListener('touchcancel', handleCancel)
         return () => {
             disposed = true
+            clearTimeout(idleTimer)
             root.style.overscrollBehaviorY = ''
             container.removeEventListener('touchstart', handleStart)
             container.removeEventListener('touchmove', handleMove)
@@ -130,13 +144,18 @@ export default function PullToRefresh({ containerRef }: { containerRef: RefObjec
         <div
             ref={indicatorRef}
             data-slot="pull-to-refresh"
+            data-phase={phase}
             data-keep-round
             className="pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top)-3rem)] z-40 flex size-10 items-center justify-center rounded-full border bg-background text-foreground opacity-0 shadow-md"
         >
-            {phase === 'refreshing'
-                ? <Loader2 size={18} className="animate-spin" />
-                : <ArrowDown size={18} className={cn('transition-transform duration-200', phase === 'ready' && 'rotate-180')} />}
-            <span role="status" className="sr-only">{phase === 'refreshing' ? '正在刷新' : ''}</span>
+            {phase === 'refreshing' && <Loader2 size={18} className="animate-spin" />}
+            {phase === 'done' && <Check size={18} className="animate-in text-emerald-600 zoom-in-50 dark:text-emerald-400" />}
+            {phase !== 'refreshing' && phase !== 'done' && (
+                <ArrowDown size={18} className={cn('transition-transform duration-200', phase === 'ready' && 'rotate-180')} />
+            )}
+            <span role="status" className="sr-only">
+                {phase === 'refreshing' ? '正在刷新' : phase === 'done' ? '已刷新' : ''}
+            </span>
         </div>
     )
 }

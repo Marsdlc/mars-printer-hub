@@ -240,7 +240,7 @@ export default function OrderManageView() {
         fetchSummary()
     }, [fetchOrders, fetchSummary, hasStatusQuery, pagination, preferredStatus, searchForm, syncSearchParams, userConfigLoaded])
 
-    usePageRefresh(() => Promise.all([fetchOrders(), fetchSummary()]))
+    usePageRefresh(async () => (await Promise.all([fetchOrders(), fetchSummary()]))[0])
 
     /* ── Handlers ── */
     const { run: runAction, phaseOf, busy: updating } = useActionFeedback<'search' | 'reset'>()
